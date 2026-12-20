@@ -2,39 +2,49 @@
 import { SITE } from '../config/site';
 ---
 
-<section class="ed-section" aria-labelledby="gitmap-label">
-  <div class="container ed-grid">
-    <h2 id="gitmap-label" class="section-label">GitMap</h2>
+<section class="home-section" aria-labelledby="github-heading">
+  <div class="container">
+    <div class="section-head-row">
+      <h2 id="github-heading" class="section-heading">Github</h2>
+      <a
+        href={`https://github.com/${SITE.githubUsername}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="section-more"
+      >
+        @{SITE.githubUsername} →
+      </a>
+    </div>
 
-    <div class="gitmap-box" data-gitmap data-username={SITE.githubUsername}>
-      <p class="gitmap-status" data-gitmap-status>
-        loading public activity for @{SITE.githubUsername}…
+    <div class="pixel-card git-card" data-gitmap data-username={SITE.githubUsername}>
+      <p class="git-status" data-gitmap-status>
+        Loading recent public events from GitHub…
       </p>
 
-      <div class="gitmap-grid-wrap" hidden data-gitmap-grid-wrap>
-        <div class="gitmap-grid" role="list" aria-label="Recent 12 weeks public event density" data-gitmap-grid></div>
-        <div class="gitmap-meta-row">
-          <span class="gitmap-caption" data-gitmap-summary></span>
-          <div class="gitmap-legend" aria-hidden="true">
-            <span>less</span>
+      <div class="git-grid-wrap" hidden data-gitmap-grid-wrap>
+        <div class="git-grid" role="list" aria-label="Recent 12 weeks public event density" data-gitmap-grid></div>
+        <div class="git-meta-row">
+          <span class="git-caption" data-gitmap-summary></span>
+          <div class="git-legend" aria-hidden="true">
+            <span>Less</span>
             <span class="cell lv-0"></span>
             <span class="cell lv-1"></span>
             <span class="cell lv-2"></span>
             <span class="cell lv-3"></span>
             <span class="cell lv-4"></span>
-            <span>more</span>
+            <span>More</span>
           </div>
         </div>
       </div>
 
-      <ul class="gitmap-events" hidden data-gitmap-events aria-label="Recent public GitHub events"></ul>
+      <ul class="git-events" hidden data-gitmap-events aria-label="Recent public GitHub events"></ul>
 
-      <div class="gitmap-fallback" hidden data-gitmap-fallback>
+      <div class="git-fallback" hidden data-gitmap-fallback>
         <p>
-          live github feed unavailable right now (offline, rate-limited, or blocked) — no counts fabricated.
+          Live GitHub feed unavailable right now (offline, rate-limited, or blocked) — no counts fabricated.
         </p>
         <a href={`https://github.com/${SITE.githubUsername}`} target="_blank" rel="noopener noreferrer">
-          view @{SITE.githubUsername} on github →
+          View @{SITE.githubUsername} on GitHub →
         </a>
       </div>
     </div>
@@ -135,37 +145,37 @@ import { SITE } from '../config/site';
 </script>
 
 <style>
-  .gitmap-box {
+  .git-card {
+    padding: 0.9rem 1rem;
     display: grid;
-    gap: 0.9rem;
+    gap: 0.7rem;
   }
-  .gitmap-status,
-  .gitmap-caption,
-  .gitmap-fallback {
+  .git-status,
+  .git-caption,
+  .git-fallback {
     font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.72rem;
     color: var(--text-dim);
   }
-  .gitmap-grid-wrap {
+  .git-grid-wrap {
     display: grid;
-    gap: 0.65rem;
+    gap: 0.55rem;
   }
-  .gitmap-grid {
+  .git-grid {
     display: grid;
-    grid-template-columns: repeat(21, minmax(0, 1fr));
-    gap: 4px;
-    max-width: 520px;
+    grid-template-columns: repeat(28, minmax(0, 1fr));
+    gap: 3px;
   }
   @media (max-width: 520px) {
-    .gitmap-grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+    .git-grid {
+      grid-template-columns: repeat(14, minmax(0, 1fr));
     }
   }
   .cell {
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
-    border-radius: 1px;
+    border-radius: 2px;
   }
   .lv-0 { background: var(--git-0); }
   .lv-1 { background: var(--git-1); }
@@ -173,56 +183,40 @@ import { SITE } from '../config/site';
   .lv-3 { background: var(--git-3); }
   .lv-4 { background: var(--git-4); }
 
-  .gitmap-meta-row {
+  .git-meta-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
-    max-width: 520px;
+    gap: 0.5rem;
   }
-  .gitmap-legend {
+  .git-legend {
     display: inline-flex;
     align-items: center;
     gap: 3px;
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     color: var(--text-dim);
   }
-  .gitmap-legend .cell {
-    width: 10px;
-    height: 10px;
-  }
-  .gitmap-events {
+  .git-legend .cell { width: 9px; height: 9px; }
+  .git-events {
     list-style: none;
     margin: 0;
-    padding: 0.6rem 0 0;
-    border-top: 1px dotted var(--border-subtle);
+    padding: 0.55rem 0 0;
+    border-top: 1px solid var(--border-subtle);
     display: grid;
-    gap: 0.4rem;
+    gap: 0.35rem;
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.72rem;
   }
-  .gitmap-events li {
+  .git-events li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.45rem;
   }
-  .ev-type {
-    color: var(--accent-primary);
-    min-width: 58px;
-  }
-  .ev-date {
-    margin-left: auto;
-    color: var(--text-dim);
-    font-size: 0.72rem;
-  }
-  .gitmap-fallback {
-    display: grid;
-    gap: 0.4rem;
-  }
-  .gitmap-fallback a {
-    color: var(--accent-primary);
-  }
+  .ev-type { color: var(--accent-tertiary); min-width: 54px; }
+  .ev-date { margin-left: auto; color: var(--text-dim); }
+  .git-fallback { display: grid; gap: 0.3rem; }
+  .git-fallback a { color: var(--text-primary); }
 </style>

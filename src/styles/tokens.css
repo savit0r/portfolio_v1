@@ -1,8 +1,7 @@
 /* ==========================================================================
-   DESIGN TOKENS — Minimalist Editorial Pixel System (v1 Refinement)
-   Inspired by calm editorial rhythm: tight ~880px column, 1px dotted rules,
-   selective pixel display font (Doto), crisp IBM Plex body/mono, zero loud
-   heavy borders — letting the vibrant 384×216 pixel scenes act as jewels.
+   DESIGN TOKENS — heyalok-inspired Minimalist Pixel Editorial System
+   Tight 672px (max-w-2xl) centered column, clean light/dark paper surfaces,
+   Pixelify Sans headings + crisp IBM Plex body/mono, subtle borders.
    ========================================================================== */
 
 :root {
@@ -15,67 +14,67 @@
     color-scheme: light;
   }
 
-  /* ---- Raw Day Palette (Warm Gallery Paper — lets Day Terrace pop) ---- */
-  --day-surface-primary: #faf9f5;
-  --day-surface-elevated: #f3f1ea;
-  --day-surface-muted: #ebe8df;
-  --day-border-subtle: rgba(20, 28, 32, 0.14);
-  --day-rule: rgba(20, 28, 32, 0.22);
-  --day-border-strong: rgba(20, 28, 32, 0.42);
-  --day-row-hover: rgba(9, 95, 168, 0.05);
-  --day-text-primary: #141c20;
-  --day-text-secondary: #394850;
-  --day-text-dim: #5d6c74;
-  --day-accent-primary: #095fa8;
+  /* ---- Day Palette (Clean Warm White Paper) ---- */
+  --day-surface-primary: #fdfcf9;
+  --day-surface-elevated: #f7f5f0;
+  --day-surface-muted: #efece5;
+  --day-border-subtle: rgba(24, 24, 27, 0.11);
+  --day-rule: rgba(24, 24, 27, 0.16);
+  --day-border-strong: rgba(24, 24, 27, 0.28);
+  --day-row-hover: rgba(24, 24, 27, 0.035);
+  --day-text-primary: #18181b;
+  --day-text-secondary: #52525b;
+  --day-text-dim: #71717a;
+  --day-accent-primary: #0f5da8;
   --day-accent-primary-ink: #ffffff;
-  --day-accent-secondary: #b54708;
+  --day-accent-secondary: #b45309;
   --day-accent-secondary-ink: #ffffff;
-  --day-accent-tertiary: #0e733c;
-  --day-accent-pop: #a61b34;
-  --day-status-done-bg: #e3f5ea;
-  --day-status-done-fg: #0e733c;
-  --day-status-exp-bg: #e3f0fc;
-  --day-status-exp-fg: #095fa8;
-  --day-status-plan-bg: #fbf0dc;
-  --day-status-plan-fg: #8c3d04;
-  --day-status-hot-bg: #fce6ea;
-  --day-status-hot-fg: #a61b34;
-  --day-git-0: #eae7de;
-  --day-git-1: #9ddcb9;
-  --day-git-2: #4eb882;
-  --day-git-3: #149154;
-  --day-git-4: #0b5d38;
+  --day-accent-tertiary: #15803d;
+  --day-accent-pop: #be123c;
+  --day-status-done-bg: #e6f6ec;
+  --day-status-done-fg: #166534;
+  --day-status-exp-bg: #e8f1fb;
+  --day-status-exp-fg: #0f5da8;
+  --day-status-plan-bg: #fef3c7;
+  --day-status-plan-fg: #92400e;
+  --day-status-hot-bg: #ffe4e6;
+  --day-status-hot-fg: #9f1239;
+  --day-git-0: #ebedf0;
+  --day-git-1: #9be9a8;
+  --day-git-2: #40c463;
+  --day-git-3: #30a14e;
+  --day-git-4: #216e39;
 
-  /* ---- Raw Night Palette (Calm Obsidian-Indigo — lets Night Loft glow) ---- */
-  --night-surface-primary: #080a0f;
-  --night-surface-elevated: #0f131c;
-  --night-surface-muted: #161b26;
-  --night-border-subtle: rgba(244, 245, 247, 0.12);
-  --night-rule: rgba(244, 245, 247, 0.22);
-  --night-border-strong: rgba(244, 245, 247, 0.42);
-  --night-row-hover: rgba(255, 255, 255, 0.045);
-  --night-text-primary: #f4f5f7;
-  --night-text-secondary: rgba(244, 245, 247, 0.8);
-  --night-text-dim: rgba(244, 245, 247, 0.58);
-  --night-accent-primary: #ffb74d;
-  --night-accent-primary-ink: #080a0f;
-  --night-accent-secondary: #4fd1d9;
-  --night-accent-secondary-ink: #080a0f;
-  --night-accent-tertiary: #5ee6ad;
-  --night-accent-pop: #ff7a8a;
-  --night-status-done-bg: rgba(94, 230, 173, 0.12);
-  --night-status-done-fg: #5ee6ad;
-  --night-status-exp-bg: rgba(79, 209, 217, 0.12);
-  --night-status-exp-fg: #4fd1d9;
-  --night-status-plan-bg: rgba(255, 183, 77, 0.12);
-  --night-status-plan-fg: #ffb74d;
-  --night-status-hot-bg: rgba(255, 122, 138, 0.12);
-  --night-status-hot-fg: #ff7a8a;
-  --night-git-0: #161b26;
-  --night-git-1: #1d4459;
-  --night-git-2: #24788c;
-  --night-git-3: #36b0c4;
-  --night-git-4: #ffb74d;
+  /* ---- Night Palette (Calm Deep Neutral-Charcoal) ---- */
+  --night-surface-primary: #0b0b0e;
+  --night-surface-elevated: #121217;
+  --night-surface-muted: #18181f;
+  --night-border-subtle: rgba(244, 244, 245, 0.11);
+  --night-rule: rgba(244, 244, 245, 0.16);
+  --night-border-strong: rgba(244, 244, 245, 0.28);
+  --night-row-hover: rgba(255, 255, 255, 0.04);
+  --night-text-primary: #f4f4f5;
+  --night-text-secondary: #c4c4cc;
+  --night-text-dim: #92929e;
+  --night-accent-primary: #e4e4e7;
+  --night-accent-primary-ink: #0b0b0e;
+  --night-accent-secondary: #fbbf24;
+  --night-accent-secondary-ink: #0b0b0e;
+  --night-accent-tertiary: #4ade80;
+  --night-accent-pop: #fb7185;
+  --night-status-done-bg: rgba(74, 222, 128, 0.12);
+  --night-status-done-fg: #86efac;
+  --night-status-exp-bg: rgba(56, 189, 248, 0.12);
+  --night-status-exp-fg: #7dd3fc;
+  --night-status-plan-bg: rgba(251, 191, 36, 0.12);
+  --night-status-plan-fg: #fde68a;
+  --night-status-hot-bg: rgba(251, 113, 133, 0.12);
+  --night-status-hot-fg: #fda4af;
+  --night-git-0: #161b22;
+  --night-git-1: #0e4429;
+  --night-git-2: #006d32;
+  --night-git-3: #26a641;
+  --night-git-4: #39d353;
 
   /* ---- Active Semantic Tokens ---- */
   --surface-primary: var(--day-surface-primary);
@@ -159,7 +158,7 @@
     --accent-pop: light-dark(var(--day-accent-pop), var(--night-accent-pop));
     --status-done-bg: light-dark(var(--day-status-done-bg), var(--night-status-done-bg));
     --status-done-fg: light-dark(var(--day-status-done-fg), var(--night-status-done-fg));
-    --status-exp-bg: light-dark(var(--day-status-exp-bg), var(--night-status-exp-fg));
+    --status-exp-bg: light-dark(var(--day-status-exp-bg), var(--night-status-exp-bg));
     --status-exp-fg: light-dark(var(--day-status-exp-fg), var(--night-status-exp-fg));
     --status-plan-bg: light-dark(var(--day-status-plan-bg), var(--night-status-plan-bg));
     --status-plan-fg: light-dark(var(--day-status-plan-fg), var(--night-status-plan-fg));
@@ -172,31 +171,24 @@
     --git-4: light-dark(var(--day-git-4), var(--night-git-4));
   }
 
-  /* ---- Typography (Subtle Pixel Display + Clean Technical Sans & Mono) ---- */
-  --font-pixel: 'Doto', 'Pixelify Sans', ui-monospace, monospace;
+  /* ---- Typography (matches heyalok's Pixelify Sans + clean Sans/Mono) ---- */
+  --font-pixel: 'Pixelify Sans', ui-monospace, monospace;
   --font-micro: 'IBM Plex Mono', ui-monospace, monospace;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* ---- Spacing & Editorial Width ---- */
-  --container-max: 880px;
-  --prose-max: 720px;
-  --radius-px: 2px;
-  --radius-sm: 3px;
+  /* ---- Tight centered max-w-2xl column ---- */
+  --container-max: 672px;
+  --prose-max: 672px;
+  --radius-px: 4px;
+  --radius-sm: 6px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   accent-color: var(--accent-primary);
   scrollbar-color: var(--border-strong) transparent;
 }
 
-/* Fix exp-bg typo safeguard inside light-dark above */
-:root {
-  @supports (color: light-dark(white, black)) {
-    --status-exp-bg: light-dark(var(--day-status-exp-bg), var(--night-status-exp-bg));
-  }
-}
-
-/* Pure-CSS theme image toggling */
+/* Pure-CSS theme media toggling */
 .only-dark {
   display: none !important;
 }

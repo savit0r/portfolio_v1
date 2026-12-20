@@ -52,11 +52,11 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     <meta property="og:image" content={new URL(ogImage, Astro.site ?? SITE.siteUrl).href} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Subtle editorial pairing: Doto (dot-matrix pixel display), IBM Plex Sans & Mono -->
+    <!-- Pixelify Sans (selective pixel headings & nav) + IBM Plex Sans & Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0,500..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Pixelify+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -88,6 +88,7 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
     <script is:inline>
+      // Sync theme across tabs + playful 'd' shortcut (like heyalok.com!)
       window.addEventListener('storage', (e) => {
         if (e.key !== 'color-scheme') return;
         const meta = document.querySelector('meta[name="color-scheme"]');
@@ -95,6 +96,18 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
         const next = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'light dark';
         meta.setAttribute('content', next);
         window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { mode: e.newValue || 'system' } }));
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target?.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key.toLowerCase() === 'd') {
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          const cur = meta?.getAttribute('content');
+          const isDark = cur === 'dark' || (cur !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          window.dispatchEvent(new CustomEvent('portfolio:set-theme', { detail: { mode: isDark ? 'light' : 'dark' } }));
+        }
       });
     </script>
   </body>

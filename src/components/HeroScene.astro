@@ -3,98 +3,124 @@ import { SITE } from '../config/site';
 import PixelIcon from './PixelIcon.astro';
 ---
 
-<section class="hero-section ed-section" aria-label="Introduction">
-  <div class="container hero-container">
-    <!-- Subtle, compact gallery-framed 384×216 pixel-art plate (zero loud overlays) -->
-    <div class="hero-plate" data-hero-stage>
+<section class="profile-hero" aria-label="Profile">
+  <!-- Full-column crisp pixel banner strip (heyalok-style h-44) -->
+  <div class="banner-box" data-hero-stage>
+    <img
+      src="/assets/day/hero-scene.png"
+      alt="Pixel-art sunlit treehouse terrace overlooking turquoise waterfalls and emerald cliffs."
+      width="384"
+      height="216"
+      class="banner-img pixel-art only-light"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <img
+      src="/assets/night/hero-scene.png"
+      alt="Pixel-art starry observatory loft at night with cyan moonlight rays and warm lantern."
+      width="384"
+      height="216"
+      class="banner-img pixel-art only-dark"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <canvas
+      id="hero-fx-canvas"
+      class="banner-fx pixel-art"
+      width="384"
+      height="216"
+      aria-hidden="true"
+    ></canvas>
+    <div class="banner-fade" aria-hidden="true"></div>
+  </div>
+
+  <!-- Overlapping square pixel avatar + name + slash-grouped links -->
+  <div class="container profile-header">
+    <div class="avatar-frame">
       <img
-        src="/assets/day/hero-scene.png"
-        alt="Pixel-art sunlit treehouse terrace overlooking turquoise waterfalls, emerald cliffs, and a stone viaduct, with Rohit coding at a vintage CRT desk."
-        width="384"
-        height="216"
-        class="plate-img pixel-art only-light"
+        src="/assets/day/avatar.png"
+        alt="Pixel-art portrait of Rohit Satre on the sunlit terrace"
+        width="88"
+        height="88"
+        class="avatar-img pixel-art only-light"
         fetchpriority="high"
-        decoding="async"
       />
       <img
-        src="/assets/night/hero-scene.png"
-        alt="Pixel-art starry observatory loft at night with diagonal cyan moonlight rays, a glowing amber lantern, and Rohit in a crimson hoodie coding at three glowing monitors."
-        width="384"
-        height="216"
-        class="plate-img pixel-art only-dark"
+        src="/assets/night/avatar.png"
+        alt="Pixel-art portrait of Rohit Satre in the starlight loft"
+        width="92"
+        height="92"
+        class="avatar-img pixel-art only-dark"
         fetchpriority="high"
-        decoding="async"
       />
-
-      <!-- Subtle floating integer-grid pixel FX (stars, dust motes, waterfall spray, mug steam) -->
-      <canvas
-        id="hero-fx-canvas"
-        class="plate-fx pixel-art"
-        width="384"
-        height="216"
-        aria-hidden="true"
-      ></canvas>
-
-      <div class="plate-vignette" aria-hidden="true"></div>
     </div>
 
-    <!-- Quiet interactive control bar right below the artwork -->
-    <div class="scene-bar" role="group" aria-label="Scene interactions">
-      <div class="scene-actions">
-        <button type="button" class="scene-btn" data-hotspot="screen">
-          <PixelIcon name="monitor" size={12} />
-          <span>Monitors</span>
-        </button>
-        <button type="button" class="scene-btn" data-hotspot="mug">
-          <PixelIcon name="coffee" size={12} />
-          <span>Coffee</span>
-        </button>
-        <button type="button" class="scene-btn" data-hotspot="lamp">
-          <PixelIcon name="lamp" size={12} />
-          <span>Toggle world</span>
-        </button>
-        <a href="/research" class="scene-btn">
-          <PixelIcon name="book" size={12} />
-          <span>Library</span>
-        </a>
-      </div>
-      <span id="hero-status" class="scene-status" aria-live="polite">
-        384×216 pixel sprite · interactive
-      </span>
-    </div>
-
-    <!-- Calm, minimalist editorial identity block (zero giant hero box) -->
-    <div class="intro-block">
-      <h1 class="pixel-heading intro-name">{SITE.name}</h1>
-      <p class="intro-headline">{SITE.headline}</p>
-      <p class="intro-bio">
-        {SITE.description} Documenting builds, experiments, reading notes, and honest trade-offs.
-      </p>
-      <div class="intro-links">
-        <a href="/projects" class="btn btn-primary">Projects →</a>
-        <a href="/blog" class="btn btn-ghost">Writing</a>
-        <a href="/lab" class="btn btn-ghost">Lab</a>
+    <div class="identity">
+      <div class="name-row">
+        <h1 class="pixel-heading profile-name">{SITE.name.toUpperCase()}</h1>
+        <span class="slash-sep" aria-hidden="true">/</span>
         <a
           href={`https://github.com/${SITE.githubUsername}`}
           target="_blank"
           rel="noopener noreferrer"
-          class="quiet-link"
+          class="handle"
         >
-          <PixelIcon name="github" size={14} />
-          <span>@{SITE.githubUsername}</span>
+          @{SITE.githubUsername}
         </a>
       </div>
+
+      <div class="icon-links" aria-label="Profile links">
+        <a
+          href={`https://github.com/${SITE.githubUsername}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="icon-link"
+          aria-label="GitHub"
+        >
+          <PixelIcon name="github" size={14} />
+        </a>
+        <span class="slash-sep" aria-hidden="true">/</span>
+        <a href="/blog" class="icon-link" aria-label="Blog">
+          <PixelIcon name="terminal" size={14} />
+          <span>Blog</span>
+        </a>
+        <a href="/projects" class="icon-link" aria-label="Works">
+          <PixelIcon name="code" size={14} />
+          <span>Works</span>
+        </a>
+        <span class="slash-sep" aria-hidden="true">/</span>
+        <a href="/research" class="icon-link" aria-label="Research">
+          <PixelIcon name="book" size={14} />
+          <span>Research</span>
+        </a>
+        <a href="/lab" class="icon-link" aria-label="Lab">
+          <PixelIcon name="flask" size={14} />
+          <span>Lab</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calm short bio + subtle scene controls -->
+  <div class="container profile-bio-wrap">
+    <p class="profile-bio">
+      {SITE.description} <em>{SITE.headline}</em>
+    </p>
+    <div class="scene-strip" role="group" aria-label="Interactive banner controls">
+      <button type="button" class="scene-chip" data-hotspot="screen">monitors</button>
+      <button type="button" class="scene-chip" data-hotspot="mug">coffee</button>
+      <button type="button" class="scene-chip" data-hotspot="lamp">switch world</button>
+      <span id="hero-status" class="scene-status" aria-live="polite">384×216 pixel sprite</span>
     </div>
   </div>
 </section>
 
 <script is:inline>
   (() => {
-    const stage = document.querySelector('[data-hero-stage]');
     const canvas = document.getElementById('hero-fx-canvas');
     const statusEl = document.getElementById('hero-status');
     const announcer = document.getElementById('live-announcer');
-    if (!stage || !canvas) return;
+    if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,43 +141,30 @@ import PixelIcon from './PixelIcon.astro';
     function seedParticles() {
       particles = [];
       const dark = isDarkNow();
-      const count = dark ? 38 : 28;
+      const count = dark ? 40 : 30;
       for (let i = 0; i < count; i++) {
-        if (dark) {
-          particles.push({
-            kind: i < 14 ? 'star' : i < 32 ? 'mote' : 'steam',
-            x: i < 14 ? 215 + Math.random() * 115 : i < 32 ? 120 + Math.random() * 190 : 282 + Math.random() * 10,
-            y: i < 14 ? 28 + Math.random() * 68 : i < 32 ? 40 + Math.random() * 125 : 155 + Math.random() * 18,
-            vx: i < 14 ? 0 : i < 32 ? -0.05 - Math.random() * 0.06 : (Math.random() - 0.5) * 0.03,
-            vy: i < 14 ? 0 : i < 32 ? 0.04 + Math.random() * 0.06 : -0.15 - Math.random() * 0.1,
-            phase: Math.random() * Math.PI * 2,
-            size: 1,
-          });
-        } else {
-          particles.push({
-            kind: i < 14 ? 'waterfall' : i < 22 ? 'pollen' : 'steam',
-            x: i < 14 ? 38 + Math.random() * 26 : i < 22 ? Math.random() * W : 254 + Math.random() * 8,
-            y: i < 14 ? 148 + Math.random() * 48 : i < 22 ? 25 + Math.random() * 155 : 140 + Math.random() * 16,
-            vx: i < 14 ? 0 : i < 22 ? 0.06 + Math.random() * 0.1 : (Math.random() - 0.5) * 0.03,
-            vy: i < 14 ? 0.38 + Math.random() * 0.38 : i < 22 ? Math.sin(i) * 0.03 : -0.14 - Math.random() * 0.1,
-            phase: Math.random() * Math.PI * 2,
-            size: 1,
-          });
-        }
+        particles.push({
+          kind: dark ? (i < 16 ? 'star' : 'mote') : (i < 12 ? 'waterfall' : 'pollen'),
+          x: Math.random() * W,
+          y: 25 + Math.random() * 165,
+          vx: dark ? -0.04 - Math.random() * 0.06 : 0.05 + Math.random() * 0.09,
+          vy: dark ? 0.03 + Math.random() * 0.06 : 0,
+          phase: Math.random() * Math.PI * 2,
+          size: i % 5 === 0 ? 2 : 1,
+        });
       }
     }
 
-    function spawnBurst(px, py, colors, count = 16) {
-      for (let i = 0; i < count; i++) {
-        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.35;
-        const spd = 0.45 + Math.random() * 1.15;
+    function spawnBurst(px, py, colors) {
+      for (let i = 0; i < 18; i++) {
+        const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.35;
+        const spd = 0.5 + Math.random() * 1.25;
         bursts.push({
-          x: px,
-          y: py,
+          x: px, y: py,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - 0.3,
-          life: 24 + Math.floor(Math.random() * 16),
-          maxLife: 40,
+          life: 24 + Math.floor(Math.random() * 14),
+          maxLife: 38,
           color: colors[i % colors.length],
         });
       }
@@ -160,135 +173,81 @@ import PixelIcon from './PixelIcon.astro';
     function drawFrame() {
       if (!ctx) return;
       ctx.clearRect(0, 0, W, H);
-      const dark = isDarkNow();
       t += 0.035;
 
       if (!reduced) {
         for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
           if (p.kind === 'star') {
-            if (Math.sin(t * 2 + p.phase) > -0.1) {
+            if (Math.sin(t * 2 + p.phase) > 0.1) {
               ctx.fillStyle = Math.sin(t * 2 + p.phase) > 0.72 ? '#FFE77A' : '#9CEEFF';
               ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
             }
           } else if (p.kind === 'mote') {
-            if (p.y > 165 || p.x < 105) {
-              p.x = 220 + Math.random() * 100;
-              p.y = 35 + Math.random() * 55;
-            }
-            ctx.fillStyle = Math.sin(t + p.phase) > 0 ? 'rgba(79, 209, 217, 0.72)' : 'rgba(255, 225, 130, 0.52)';
-            ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.y > H) { p.x = Math.random() * W; p.y = 20 + Math.random() * 90; }
+            ctx.fillStyle = Math.sin(t + p.phase) > 0 ? 'rgba(79,209,217,0.75)' : 'rgba(255,225,130,0.55)';
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
           } else if (p.kind === 'waterfall') {
-            if (p.y > 196) p.y = 148;
-            ctx.fillStyle = Math.random() > 0.35 ? 'rgba(255, 253, 246, 0.8)' : 'rgba(158, 240, 232, 0.72)';
-            ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 2);
-          } else if (p.kind === 'pollen') {
+            p.y += 0.38;
+            if (p.y > 195) p.y = 148;
+            ctx.fillStyle = 'rgba(255,253,246,0.82)';
+            ctx.fillRect(38 + (p.x % 24), Math.round(p.y), 1, 2);
+          } else {
+            p.x += p.vx;
             if (p.x > W) p.x = 0;
             const py = p.y + Math.sin(t * 1.4 + p.phase) * 3;
-            ctx.fillStyle = 'rgba(255, 245, 214, 0.8)';
-            ctx.fillRect(Math.round(p.x), Math.round(py), 1, 1);
-          } else if (p.kind === 'steam') {
-            if (p.y < (dark ? 132 : 122)) {
-              p.y = dark ? 174 : 156;
-              p.x = (dark ? 284 : 256) + Math.random() * 8;
-            }
-            ctx.fillStyle = dark ? 'rgba(200, 224, 255, 0.42)' : 'rgba(255, 253, 246, 0.58)';
-            ctx.fillRect(Math.round(p.x + Math.sin(t * 2 + p.phase) * 1.2), Math.round(p.y), 2, 1);
+            ctx.fillStyle = p.size === 2 ? 'rgba(255,214,102,0.82)' : 'rgba(255,253,246,0.75)';
+            ctx.fillRect(Math.round(p.x), Math.round(py), p.size, p.size);
           }
-        }
-        if (Math.floor(t * 1.8) % 2 === 0) {
-          ctx.fillStyle = dark ? '#5EE6AD' : '#9EF0E8';
-          ctx.fillRect(dark ? 246 : 272, dark ? 128 : 136, 3, 1);
         }
       }
 
       for (let i = bursts.length - 1; i >= 0; i--) {
         const b = bursts[i];
-        b.x += b.vx;
-        b.y += b.vy;
-        b.vy += 0.03;
-        b.life -= 1;
-        if (b.life <= 0) {
-          bursts.splice(i, 1);
-          continue;
-        }
+        b.x += b.vx; b.y += b.vy; b.vy += 0.03; b.life -= 1;
+        if (b.life <= 0) { bursts.splice(i, 1); continue; }
         ctx.fillStyle = b.color;
         ctx.globalAlpha = Math.max(0.15, b.life / b.maxLife);
         ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
         ctx.globalAlpha = 1;
       }
 
-      if (!reduced || bursts.length > 0) {
-        rafId = requestAnimationFrame(drawFrame);
-      } else {
-        rafId = null;
-      }
+      if (!reduced || bursts.length > 0) rafId = requestAnimationFrame(drawFrame);
+      else rafId = null;
     }
 
-    function startLoop() {
-      if (!rafId) rafId = requestAnimationFrame(drawFrame);
-    }
+    function startLoop() { if (!rafId) rafId = requestAnimationFrame(drawFrame); }
 
     seedParticles();
     startLoop();
+    window.addEventListener('portfolio:theme-change', () => { seedParticles(); startLoop(); });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { seedParticles(); startLoop(); });
 
-    window.addEventListener('portfolio:theme-change', () => {
-      seedParticles();
-      startLoop();
-    });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      seedParticles();
-      startLoop();
-    });
-
-    if (!reduced && window.matchMedia('(pointer: fine)').matches) {
-      stage.addEventListener('pointermove', (e) => {
-        const rect = stage.getBoundingClientRect();
-        const dx = ((e.clientX - rect.left) / rect.width - 0.5) * -6;
-        const dy = ((e.clientY - rect.top) / rect.height - 0.5) * -4;
-        stage.style.setProperty('--px', `${dx.toFixed(1)}px`);
-        stage.style.setProperty('--py', `${dy.toFixed(1)}px`);
-      });
-      stage.addEventListener('pointerleave', () => {
-        stage.style.setProperty('--px', '0px');
-        stage.style.setProperty('--py', '0px');
-      });
-    }
-
-    let statusTimer = null;
-    function flashStatus(msg) {
+    let timer = null;
+    function flash(msg) {
       if (statusEl) statusEl.textContent = msg;
       if (announcer) announcer.textContent = msg;
-      clearTimeout(statusTimer);
-      statusTimer = setTimeout(() => {
-        if (statusEl) statusEl.textContent = '384×216 pixel sprite · interactive';
-      }, 3200);
+      clearTimeout(timer);
+      timer = setTimeout(() => { if (statusEl) statusEl.textContent = '384×216 pixel sprite'; }, 2800);
     }
 
-    const screenNotes = [
-      'monitors → see /projects for builds',
-      'evals → honest notes live in /lab',
-      'tip → press ⌘K to jump anywhere',
-    ];
-    let screenIdx = 0;
-
-    document.querySelectorAll('.scene-bar [data-hotspot]').forEach((btn) => {
+    document.querySelectorAll('.scene-strip [data-hotspot]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const kind = btn.dataset.hotspot;
         if (kind === 'screen') {
-          flashStatus(screenNotes[screenIdx++ % screenNotes.length]);
-          spawnBurst(isDarkNow() ? 255 : 275, isDarkNow() ? 125 : 132, ['#4FD1D9', '#5EE6AD', '#FFB74D'], 20);
+          flash('monitors → check Works & Lab below');
+          spawnBurst(isDarkNow() ? 255 : 275, isDarkNow() ? 112 : 120, ['#4FD1D9', '#5EE6AD', '#FFB74D']);
           startLoop();
         } else if (kind === 'mug') {
-          flashStatus('coffee → steam puff deployed');
-          spawnBurst(isDarkNow() ? 286 : 258, isDarkNow() ? 168 : 152, ['#FFFDF6', '#FFB74D', '#FF7A1A'], 16);
+          flash('fresh brew → steam deployed');
+          spawnBurst(isDarkNow() ? 286 : 258, isDarkNow() ? 150 : 140, ['#FFFDF6', '#FFB74D', '#FF7A1A']);
           startLoop();
         } else if (kind === 'lamp') {
           const next = isDarkNow() ? 'light' : 'dark';
           window.dispatchEvent(new CustomEvent('portfolio:set-theme', { detail: { mode: next } }));
-          flashStatus(next === 'light' ? 'world → sunlit terrace' : 'world → starlight loft');
-          spawnBurst(316, 68, ['#FFB74D', '#FFE77A', '#4FD1D9'], 22);
+          flash(next === 'light' ? 'switched → day terrace' : 'switched → night loft');
+          spawnBurst(300, 68, ['#FFB74D', '#FFE77A', '#4FD1D9']);
           startLoop();
         }
       });
@@ -297,160 +256,188 @@ import PixelIcon from './PixelIcon.astro';
 </script>
 
 <style>
-  .hero-container {
-    padding-block: 1.75rem 2.25rem;
-  }
-
-  /* Compact, elegant pixel gallery plate (~260-340px tall, never overwhelming) */
-  .hero-plate {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 7;
-    max-height: 360px;
-    overflow: hidden;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-px);
-    background: var(--surface-muted);
-    --px: 0px;
-    --py: 0px;
-  }
-
-  .plate-img,
-  .plate-fx {
-    position: absolute;
-    inset: -8px;
-    width: calc(100% + 16px);
-    height: calc(100% + 16px);
-    object-fit: cover;
-    object-position: 62% 52%;
-    transform: translate(var(--px), var(--py));
-    transition: transform 200ms var(--ease-out);
-    pointer-events: none;
-  }
-
-  .plate-fx {
-    z-index: 2;
-  }
-
-  .plate-vignette {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background: linear-gradient(to top, color-mix(in srgb, var(--surface-primary) 26%, transparent), transparent 36%);
-  }
-
-  /* Quiet micro interaction bar beneath the plate */
-  .scene-bar {
+  .profile-hero {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding-block: 0.55rem;
-    border-bottom: 1px dotted var(--border-subtle);
-  }
-
-  .scene-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.9rem;
-  }
-
-  .scene-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.15rem 0;
-    border: 0;
-    background: transparent;
-    color: var(--text-dim);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    text-decoration: none;
-    cursor: pointer;
-    transition: color 140ms var(--ease-out);
-  }
-
-  .scene-btn:hover {
-    color: var(--accent-primary);
-  }
-
-  .scene-status {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--text-dim);
-    letter-spacing: 0.03em;
-  }
-
-  /* Clean minimalist intro copy right beneath */
-  .intro-block {
-    padding-top: 1.65rem;
-    display: grid;
+    flex-direction: column;
     gap: 0.65rem;
   }
 
-  .intro-name {
-    font-size: clamp(2.1rem, 5.2vw, 3.35rem);
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-primary);
+  /* Compact h-44 banner inside max-w-2xl container (exact heyalok proportion) */
+  .banner-box {
+    position: relative;
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0.5rem auto 0;
+    height: clamp(148px, 28vw, 188px);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface-muted);
+  }
+  @media (min-width: 700px) {
+    .banner-box {
+      width: calc(var(--container-max) - 1.8rem);
+    }
   }
 
-  .intro-headline {
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--accent-primary);
+  .banner-img,
+  .banner-fx {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 48%;
+    pointer-events: none;
+  }
+  .banner-fx { z-index: 2; }
+  .banner-fade {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 44px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(to top, color-mix(in srgb, var(--surface-primary) 55%, transparent), transparent);
   }
 
-  .intro-bio {
-    max-width: 60ch;
-    color: var(--text-secondary);
-    font-size: 0.98rem;
-    line-height: 1.65;
+  /* Overlapping avatar row */
+  .profile-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    position: relative;
+    z-index: 5;
   }
 
-  .intro-links {
+  .avatar-frame {
+    margin-top: -3.2rem;
+    margin-left: 0.35rem;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 3px solid var(--surface-primary);
+    background: var(--surface-elevated);
+  }
+
+  @media (min-width: 520px) {
+    .avatar-frame {
+      width: 108px;
+      height: 108px;
+      margin-top: -3.6rem;
+    }
+  }
+
+  .avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .identity {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.1rem;
+  }
+
+  .name-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 0.5rem;
+    align-items: baseline;
+    gap: 0.4rem 0.5rem;
   }
 
-  .quiet-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-left: 0.35rem;
-    font-family: var(--font-mono);
+  .profile-name {
+    font-size: clamp(1.35rem, 4vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .slash-sep {
+    color: var(--text-dim);
+    opacity: 0.45;
+    font-family: var(--font-pixel);
+    font-size: 0.85rem;
+  }
+
+  .handle {
+    font-family: var(--font-pixel);
     font-size: 0.78rem;
     color: var(--text-dim);
     text-decoration: none;
   }
+  .handle:hover { color: var(--text-primary); }
 
-  .quiet-link:hover {
+  .icon-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.55rem;
+    font-family: var(--font-pixel);
+    font-size: 0.84rem;
     color: var(--text-primary);
-    text-decoration: underline;
   }
 
-  @media (max-width: 576px) {
-    .hero-plate {
-      aspect-ratio: 16 / 9;
-    }
-    .plate-img,
-    .plate-fx {
-      object-position: 76% 50%;
-    }
-    .scene-status {
-      display: none;
-    }
+  .icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: opacity 140ms var(--ease-out);
+  }
+  .icon-link:hover { opacity: 0.65; }
+
+  /* Short bio & whisper-quiet sprite buttons */
+  .profile-bio-wrap {
+    display: grid;
+    gap: 0.45rem;
+    padding-top: 0.25rem;
+  }
+
+  .profile-bio {
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+    line-height: 1.58;
+  }
+
+  .scene-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.85rem;
+    padding-top: 0.2rem;
+  }
+
+  .scene-chip {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .scene-chip:hover { color: var(--text-primary); }
+
+  .scene-status {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    opacity: 0.8;
+  }
+
+  @media (max-width: 480px) {
+    .scene-status { display: none; }
   }
 </style>

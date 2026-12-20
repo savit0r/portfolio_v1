@@ -28,7 +28,9 @@
 | Asset ID | Workspace Path | Dimensions | Palette / Size | Theme | Source | Status |
 |---|---|---|---|---|---|---|
 | `hero-day-pixel` | [hero-scene.png](file:///Users/rohit/Desktop/Portfolio/public/assets/day/hero-scene.png) | 384×216 (16:9) | 48 colors · **26 KB** | Day | Quantized from approved `hero-day-concept-v2` | **Active (Prod)** |
+| `avatar-day-pixel` | [avatar.png](file:///Users/rohit/Desktop/Portfolio/public/assets/day/avatar.png) | 88×88 (1:1) | Indexed · **3.2 KB** | Day | Cropped portrait from `hero-day-pixel` | **Active (Prod)** |
 | `hero-night-pixel` | [hero-scene.png](file:///Users/rohit/Desktop/Portfolio/public/assets/night/hero-scene.png) | 384×216 (16:9) | 48 colors · **25 KB** | Night | Quantized from approved `hero-night-concept-v2` | **Active (Prod)** |
+| `avatar-night-pixel` | [avatar.png](file:///Users/rohit/Desktop/Portfolio/public/assets/night/avatar.png) | 92×92 (1:1) | Indexed · **3.2 KB** | Night | Cropped portrait from `hero-night-pixel` | **Active (Prod)** |
 | `library-banner-pixel` | [library-banner.png](file:///Users/rohit/Desktop/Portfolio/public/assets/shared/library-banner.png) | 384×216 (16:9) | 52 colors · **39 KB** | Both (`/research`, `/books`) | Quantized from approved `library-banner-concept-v1` | **Active (Prod)** |
 
 ---
