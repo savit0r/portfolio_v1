@@ -1,0 +1,22 @@
+# Dependencies & builds
+node_modules/
+dist/
+.astro/
+.output/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+*.log
+.vscode/
+.idea/
+
+# Internal unconfirmed third-party inspiration assets (do not publish)
+references_rawdata/
+
+# Superseded/raw Phase 1 concept JPEGs (keep local; ship crisp pixel-art assets)
+public/assets/concepts/
