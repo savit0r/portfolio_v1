@@ -21,7 +21,19 @@
 
 ---
 
-## 2. Active Phase 1 v2 Concepts (Awaiting Approval)
+## 2. Production Crisp Pixel-Art Sprites (`384×216` Lossless PNG)
+
+> Quantized with ImageMagick `box` downscale → limited indexed palette (`-dither None`, slight vibrancy boost) → lossless PNG. Rendered in-browser with `image-rendering: pixelated; image-rendering: crisp-edges;` for genuine sharp pixel-art squares at blazing-fast file sizes!
+
+| Asset ID | Workspace Path | Dimensions | Palette / Size | Theme | Source | Status |
+|---|---|---|---|---|---|---|
+| `hero-day-pixel` | [hero-scene.png](file:///Users/rohit/Desktop/Portfolio/public/assets/day/hero-scene.png) | 384×216 (16:9) | 48 colors · **26 KB** | Day | Quantized from approved `hero-day-concept-v2` | **Active (Prod)** |
+| `hero-night-pixel` | [hero-scene.png](file:///Users/rohit/Desktop/Portfolio/public/assets/night/hero-scene.png) | 384×216 (16:9) | 48 colors · **25 KB** | Night | Quantized from approved `hero-night-concept-v2` | **Active (Prod)** |
+| `library-banner-pixel` | [library-banner.png](file:///Users/rohit/Desktop/Portfolio/public/assets/shared/library-banner.png) | 384×216 (16:9) | 52 colors · **39 KB** | Both (`/research`, `/books`) | Quantized from approved `library-banner-concept-v1` | **Active (Prod)** |
+
+---
+
+## 3. Source Concept Renders (Local Only — Gitignored)
 
 | Asset ID | Workspace Path | Dimensions | Format / Size | Role / Theme | Source | Status |
 |---|---|---|---|---|---|---|
