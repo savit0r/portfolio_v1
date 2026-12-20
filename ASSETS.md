@@ -39,9 +39,9 @@
 
 | Asset ID | Workspace Path | Dimensions | Format / Size | Role / Theme | Source | Status |
 |---|---|---|---|---|---|---|
-| `hero-day-concept-v2` | [day-hero-concept-v2.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/day-hero-concept-v2.jpg) | 1344×756 (16:9) | JPEG · 906 KB | Day Hero — "Sunlit Solarpunk Terrace" | `image-generator` (Nano Banana) | **Pending approval** |
-| `hero-night-concept-v2` | [night-hero-concept-v2.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/night-hero-concept-v2.jpg) | 1344×756 (16:9) | JPEG · 690 KB | Night Hero — "Starlight Electric Loft" | `image-generator` (Nano Banana) | **Pending approval** |
-| `library-banner-concept-v1` | [library-banner-concept-v1.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/library-banner-concept-v1.jpg) | 1344×756 (16:9) | JPEG · 991 KB | `/research` & `/books` banner concept | `image-generator` (Nano Banana) | **Pending approval** |
+| `hero-day-concept-v2` | [day-hero-concept-v2.jpg](file:///Users/rohit/Desktop/Portfolio/design-concepts/day-hero-concept-v2.jpg) | 1344×756 (16:9) | JPEG · 906 KB | Day Hero — "Sunlit Solarpunk Terrace" | `image-generator` (Nano Banana) | **Pending approval** |
+| `hero-night-concept-v2` | [night-hero-concept-v2.jpg](file:///Users/rohit/Desktop/Portfolio/design-concepts/night-hero-concept-v2.jpg) | 1344×756 (16:9) | JPEG · 690 KB | Night Hero — "Starlight Electric Loft" | `image-generator` (Nano Banana) | **Pending approval** |
+| `library-banner-concept-v1` | [library-banner-concept-v1.jpg](file:///Users/rohit/Desktop/Portfolio/design-concepts/library-banner-concept-v1.jpg) | 1344×756 (16:9) | JPEG · 991 KB | `/research` & `/books` banner concept | `image-generator` (Nano Banana) | **Pending approval** |
 
 ### Review Notes on Active v2 Concepts
 - **`hero-day-concept-v2`**: Rich S-tier indie pixel art fusing turquoise waterfalls, arched stone bridge, golden-lit emerald cliffs, peach-cream cumulus clouds, peacock-teal wooden treehouse terrace, hanging ferns, potted tangerine/coral marigolds, vintage CRT showing abstract wave/eval graph, steaming terracotta mug, and Rohit in a vivid royal-teal overshirt with golden sunlight rim light. Wide clean cerulean-to-aqua negative space on the left ~42%. Zero text, logos, or watermarks.
@@ -55,8 +55,8 @@
 
 | Asset ID | Workspace Path | Dimensions | Size | Status |
 |---|---|---|---|---|
-| `hero-day-concept-v1` | [day-hero-concept-v1.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/day-hero-concept-v1.jpg) | 1344×756 | 567 KB | Superseded by `hero-day-concept-v2` (too sparse/muted vs new moodboard) |
-| `hero-night-concept-v3` | [night-hero-concept-v3.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/night-hero-concept-v3.jpg) | 1344×756 | 494 KB | Superseded by `hero-night-concept-v2` (too muted/empty + cable-book overlap) |
+| `hero-day-concept-v1` | [day-hero-concept-v1.jpg](file:///Users/rohit/Desktop/Portfolio/design-concepts/day-hero-concept-v1.jpg) | 1344×756 | 567 KB | Superseded by `hero-day-concept-v2` (too sparse/muted vs new moodboard) |
+| `hero-night-concept-v3` | [night-hero-concept-v3.jpg](file:///Users/rohit/Desktop/Portfolio/design-concepts/night-hero-concept-v3.jpg) | 1344×756 | 494 KB | Superseded by `hero-night-concept-v2` (too muted/empty + cable-book overlap) |
 
 ---
 

@@ -18,5 +18,5 @@ dist/
 # Internal unconfirmed third-party inspiration assets (do not publish)
 references_rawdata/
 
-# Superseded/raw Phase 1 concept JPEGs (keep local; ship crisp pixel-art assets)
-public/assets/concepts/
+# Superseded/raw Phase 1 concept JPEGs (kept outside public/ so dist/ stays clean)
+design-concepts/

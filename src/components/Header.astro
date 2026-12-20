@@ -155,9 +155,12 @@ const navItems = [
     const line = document.querySelector('[data-nav-underline]');
     if (wrap && line) {
       const links = Array.from(wrap.querySelectorAll('.nav-link'));
-      const active = wrap.querySelector('[aria-current="page"]') || links[0];
+      const active = wrap.querySelector('[aria-current="page"]');
       const move = (el) => {
-        if (!el) return;
+        if (!el) {
+          line.style.width = '0px';
+          return;
+        }
         const wr = wrap.getBoundingClientRect();
         const er = el.getBoundingClientRect();
         line.style.left = `${er.left - wr.left}px`;

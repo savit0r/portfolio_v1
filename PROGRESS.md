@@ -18,8 +18,8 @@
 | Phase 5 | Blog, Research, Books, Lab & Now | **Completed (MVP)** | Zod MDX collections, draft exclusion verified in `/blog`, RSS & sitemap |
 | Phase 6 | GitMap Integration & Error States | **Completed (Client MVP)** | Public GitHub API feed with session cache & graceful offline/rate-limit fallback |
 | Phase 7 | Sprite FX & Optional Interactions | **Completed (MVP)** | Integer-grid canvas FX, clickable hotspots, pointer parallax, `⌘K` `<dialog>` command palette |
-| Phase 8 | Verification & QA | **Desktop Verified (Screenshot)** | Fixed `[hidden]` override & `GitMap` `:global()` scoping; verified live `@savit0r` heatmap & `heyalok`-style polish |
-| Phase 9 | Deployment & Maintenance Docs | Not started | Requires explicit owner deploy approval + real content |
+| Phase 8 | Verification & QA | **Completed** | Audited all 13 HTML pages: **0 broken links, 0 SEO/img issues, 0 draft leaks**; moved raw concepts out of `public/` (`dist/` now `748 KB`) |
+| Phase 9 | Deployment & Maintenance Docs | **Ready (Not Deployed)** | Added `README.md`, `public/_headers`, and optional `functions/api/gitmap.ts`; awaiting real content + explicit deploy approval |
 
 ---
 
@@ -29,8 +29,9 @@
 |---|---|
 | `git push origin main` | Baseline (`8370dad`), pixel sprites (`5bad948`), shell (`e084f3f`) pushed cleanly. |
 | `file public/assets/{day,night,shared}/*.png` | Confirmed exact `384×216` 8-bit indexed lossless PNGs (`26 KB`, `25 KB`, `39 KB`). |
-| `ASTRO_TELEMETRY_DISABLED=1 npm run build` | `astro check`: **0 errors, 0 warnings, 0 hints** (24 files). **13 pages built in 1.27s**. |
-| Draft exclusion (`dist/rss.xml`, `dist/sitemap-0.xml`) | Verified `draft-llm-eval-notes` is excluded from HTML routes, RSS, and sitemap. |
+| `ASTRO_TELEMETRY_DISABLED=1 npm run build` | `astro check`: **0 errors, 0 warnings, 0 hints** (`25` files incl. `functions/api/gitmap.ts`). **13 pages built in `1.33s`**. |
+| `dist/` link, SEO, a11y & leak audit | **13 HTML files — `0` issues.** Zero broken links, missing meta/alt/dimensions, draft leaks, or raw concepts. Total `dist/`: **`748 KB`** (`assets/`: `104 KB`, `_astro/`: `36 KB`). |
+| Inner-page screenshots (`/blog/...`, `/projects/`, `/research/`) | Verified Shiki `tokyo-night` code blocks, Starlight Library banner, and clean spacing; fixed fallback nav underline on `/research`. |
 | WCAG AA contrast audit | Day `5.13:1`–`14.34:1`, Night `6.92:1`–`17.84:1`, Day hero card `>12:1`. |
 | Content honesty | Zero fabricated stats, stars, benchmarks, emails, books, or publications. |
 
