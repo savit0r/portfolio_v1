@@ -1,0 +1,243 @@
+---
+import { SITE } from '../config/site';
+import PixelIcon from './PixelIcon.astro';
+---
+
+<section class="section" aria-labelledby="gitmap-heading">
+  <div class="container">
+    <div class="gitmap-head">
+      <div>
+        <p class="eyebrow">
+          <PixelIcon name="code" size={14} />
+          <span>GitMap · Live Public Feed</span>
+        </p>
+        <h2 id="gitmap-heading" class="pixel-heading section-title">GitHub Activity</h2>
+      </div>
+      <a
+        href={`https://github.com/${SITE.githubUsername}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-ghost"
+      >
+        <PixelIcon name="github" size={15} />
+        <span>@{SITE.githubUsername}</span>
+        <PixelIcon name="external" size={13} />
+      </a>
+    </div>
+
+    <div class="pixel-card gitmap-card" data-gitmap data-username={SITE.githubUsername}>
+      <p class="gitmap-status" data-gitmap-status>
+        Loading recent public events from GitHub API…
+      </p>
+
+      <div class="gitmap-grid-wrap" hidden data-gitmap-grid-wrap>
+        <p class="gitmap-caption" data-gitmap-summary></p>
+        <div class="gitmap-grid" role="list" aria-label="Recent 12 weeks public event density" data-gitmap-grid></div>
+        <div class="gitmap-legend" aria-hidden="true">
+          <span>Less</span>
+          <span class="cell lv-0"></span>
+          <span class="cell lv-1"></span>
+          <span class="cell lv-2"></span>
+          <span class="cell lv-3"></span>
+          <span class="cell lv-4"></span>
+          <span>More</span>
+        </div>
+      </div>
+
+      <ul class="gitmap-events" hidden data-gitmap-events aria-label="Recent public GitHub events"></ul>
+
+      <div class="gitmap-fallback" hidden data-gitmap-fallback>
+        <p>
+          <strong>Live GitHub data is temporarily unavailable</strong> (offline, rate-limited, or blocked by browser privacy settings). No counts or stars are fabricated.
+        </p>
+        <a href={`https://github.com/${SITE.githubUsername}`} target="_blank" rel="noopener noreferrer">
+          View real contribution graph directly on GitHub →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-gitmap]');
+    if (!root) return;
+    const username = root.dataset.username;
+    const status = root.querySelector('[data-gitmap-status]');
+    const gridWrap = root.querySelector('[data-gitmap-grid-wrap]');
+    const grid = root.querySelector('[data-gitmap-grid]');
+    const summary = root.querySelector('[data-gitmap-summary]');
+    const eventsList = root.querySelector('[data-gitmap-events]');
+    const fallback = root.querySelector('[data-gitmap-fallback]');
+    if (!username || !status || !gridWrap || !grid || !summary || !eventsList || !fallback) return;
+
+    const CACHE_KEY = `gitmap_cache_${username}_v1`;
+    const TTL = 15 * 60 * 1000;
+
+    function renderEvents(events, cachedLabel) {
+      status.hidden = true;
+      if (!Array.isArray(events) || events.length === 0) {
+        fallback.hidden = false;
+        return;
+      }
+
+      // Build 84-day (12-week) public-event count map (honest: API returns up to ~30 recent public events)
+      const counts = new Map();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      for (const ev of events) {
+        if (!ev?.created_at) continue;
+        const d = ev.created_at.slice(0, 10);
+        counts.set(d, (counts.get(d) || 0) + 1);
+      }
+
+      grid.innerHTML = '';
+      for (let i = 83; i >= 0; i--) {
+        const dt = new Date(today);
+        dt.setDate(today.getDate() - i);
+        const key = dt.toISOString().slice(0, 10);
+        const c = counts.get(key) || 0;
+        const lv = c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4;
+        const cell = document.createElement('span');
+        cell.className = `cell lv-${lv}`;
+        cell.setAttribute('role', 'listitem');
+        cell.setAttribute('aria-label', `${key}: ${c} public event${c === 1 ? '' : 's'}`);
+        cell.title = `${key}: ${c} public event${c === 1 ? '' : 's'}`;
+        grid.appendChild(cell);
+      }
+
+      summary.textContent = `Showing ${events.length} most recent public events returned by GitHub (${cachedLabel}). Full yearly graph lives on GitHub.`;
+      gridWrap.hidden = false;
+
+      // Render up to 4 latest events
+      eventsList.innerHTML = '';
+      events.slice(0, 4).forEach((ev) => {
+        const li = document.createElement('li');
+        const repoName = ev.repo?.name || 'repository';
+        const typeLabel = (ev.type || 'Event').replace(/Event$/, '');
+        const dateStr = ev.created_at ? ev.created_at.slice(0, 10) : '';
+        li.innerHTML = `<span class="tag">${typeLabel}</span> <a href="https://github.com/${repoName}" target="_blank" rel="noopener noreferrer">${repoName}</a> <span class="ev-date">${dateStr}</span>`;
+        eventsList.appendChild(li);
+      });
+      eventsList.hidden = false;
+    }
+
+    async function load() {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < TTL && Array.isArray(parsed.data)) {
+            renderEvents(parsed.data, 'cached');
+            return;
+          }
+        }
+      } catch {}
+
+      try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=30`, {
+          headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+        } catch {}
+        renderEvents(data, 'live');
+      } catch {
+        status.hidden = true;
+        fallback.hidden = false;
+      }
+    }
+
+    load();
+  })();
+</script>
+
+<style>
+  .gitmap-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .section-title {
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    margin-top: 0.25rem;
+  }
+  .gitmap-card {
+    padding: clamp(1.1rem, 2.5vw, 1.6rem);
+    display: grid;
+    gap: 1rem;
+  }
+  .gitmap-status,
+  .gitmap-caption {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+  .gitmap-grid-wrap {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .gitmap-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 5px;
+    max-width: 540px;
+  }
+  .cell {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 2px;
+    border: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+  }
+  .lv-0 { background: var(--git-0); }
+  .lv-1 { background: var(--git-1); }
+  .lv-2 { background: var(--git-2); }
+  .lv-3 { background: var(--git-3); }
+  .lv-4 { background: var(--git-4); }
+
+  .gitmap-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+  .gitmap-legend .cell {
+    width: 12px;
+    height: 12px;
+  }
+  .gitmap-events {
+    list-style: none;
+    margin: 0;
+    padding: 0.85rem 0 0;
+    border-top: 1.5px dashed var(--border-subtle);
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.88rem;
+  }
+  .gitmap-events li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .ev-date {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+  }
+  .gitmap-fallback {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+</style>

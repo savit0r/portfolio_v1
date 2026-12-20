@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+
+const experiments = await getCollection('lab');
+---
+
+<BaseLayout title="Lab" description="Experiments, reproducible LLM inference & eval notes, failed attempts, and lessons learned.">
+  <section class="section">
+    <div class="container">
+      <p class="eyebrow"><PixelIcon name="flask" size={14} /><span>Experiments</span></p>
+      <h1 class="pixel-heading page-title">Lab</h1>
+      <p class="page-lead">
+        Reproducible configurations, honest failure logs, and verified benchmark numbers only. Zero fabricated metrics.
+      </p>
+
+      <div class="grid">
+        {experiments.map((exp) => (
+          <article class="pixel-card card">
+            <div class="badges">
+              <span class={`badge badge--${exp.data.status}`}>{exp.data.status}</span>
+              {exp.data.placeholder && <span class="badge badge--planned">placeholder</span>}
+            </div>
+            <h2 class="pixel-heading h2">{exp.data.title}</h2>
+            <p class="desc">{exp.data.summary}</p>
+            {exp.data.hypothesis && <p class="meta"><strong>Hypothesis:</strong> {exp.data.hypothesis}</p>}
+            {exp.data.lesson && <p class="meta"><strong>Lesson:</strong> {exp.data.lesson}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
+  .page-lead { color: var(--text-secondary); margin-top: 0.6rem; max-width: 60ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+  .card { padding: 1.35rem; display: grid; gap: 0.65rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .h2 { font-size: 1.35rem; }
+  .desc { color: var(--text-secondary); }
+  .meta { font-size: 0.88rem; color: var(--text-primary); }
+</style>

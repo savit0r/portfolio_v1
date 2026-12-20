@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title="About" description="About Rohit Satre — software engineer exploring AI engineering, LLM inference, and evaluation systems.">
+  <section class="section">
+    <div class="prose-container">
+      <p class="eyebrow"><PixelIcon name="sparkles" size={14} /><span>Profile</span></p>
+      <h1 class="pixel-heading page-title">About {SITE.name}</h1>
+      <p class="page-lead">
+        {SITE.description}
+      </p>
+
+      <div class="placeholder-note" style="margin-block: 1.5rem;">
+        <PixelIcon name="terminal" size={18} />
+        <p>
+          <strong>Content awaiting owner verification:</strong> Biography, education, experience timeline, proficiency-grouped skills, verified email, and downloadable <code>public/resume.pdf</code> have intentionally not been fabricated. Supply real details in <code>PLAN.md §3</code> to populate these blocks.
+        </p>
+      </div>
+
+      <div class="pixel-card block">
+        <h2 class="pixel-heading h2">Verified Links</h2>
+        <ul class="links">
+          <li>
+            <a href={`https://github.com/${SITE.githubUsername}`} target="_blank" rel="noopener noreferrer">
+              GitHub — @{SITE.githubUsername}
+            </a>
+          </li>
+          <li>
+            <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">
+              Portfolio Source Repository
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="pixel-card block">
+        <h2 class="pixel-heading h2">Resume</h2>
+        <p style="color: var(--text-secondary);">
+          Place your accessible PDF at <code>public/resume.pdf</code> and this section will expose a direct download button.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
+  .page-lead { color: var(--text-secondary); font-size: 1.05rem; margin-top: 0.6rem; }
+  .block { padding: 1.35rem; margin-top: 1.25rem; display: grid; gap: 0.7rem; }
+  .h2 { font-size: 1.35rem; }
+  .links { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
+</style>

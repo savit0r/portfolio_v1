@@ -1,0 +1,52 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const words = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
+const readMins = Math.max(1, Math.round(words / 220));
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="section">
+    <div class="prose-container">
+      <a href="/blog" class="back-link">← All posts</a>
+      <header class="post-head">
+        <div class="meta">
+          <time datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toISOString().slice(0, 10)}
+          </time>
+          <span>·</span>
+          <span>{readMins} min read</span>
+        </div>
+        <h1 class="pixel-heading post-title">{post.data.title}</h1>
+        <p class="post-desc">{post.data.description}</p>
+        <div class="tags">
+          {post.data.tags.map((t) => <span class="tag">#{t}</span>)}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .back-link { font-family: var(--font-mono); font-size: 0.85rem; }
+  .post-head { margin-block: 1.25rem 2rem; display: grid; gap: 0.65rem; border-bottom: 2px solid var(--border-subtle); padding-bottom: 1.25rem; }
+  .meta { display: flex; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-secondary); }
+  .post-title { font-size: clamp(1.9rem, 4vw, 2.75rem); }
+  .post-desc { color: var(--text-secondary); font-size: 1.04rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+</style>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+---
+
+<BaseLayout title="404 — Lost in the Pixels" description="Page not found.">
+  <section class="section">
+    <div class="prose-container center">
+      <div class="pixel-card card-404">
+        <img
+          src="/assets/day/hero-scene.png"
+          alt=""
+          width="384"
+          height="216"
+          class="art-404 pixel-art only-light"
+        />
+        <img
+          src="/assets/night/hero-scene.png"
+          alt=""
+          width="384"
+          height="216"
+          class="art-404 pixel-art only-dark"
+        />
+        <div class="copy">
+          <p class="eyebrow"><PixelIcon name="sparkles" size={14} /><span>Off the map</span></p>
+          <h1 class="pixel-heading title-404">404</h1>
+          <p class="desc">That portal doesn’t exist in this world yet.</p>
+          <a href="/" class="btn btn-primary">Return Home</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .center { display: flex; justify-content: center; }
+  .card-404 { overflow: hidden; width: 100%; max-width: 560px; border-width: 3px; }
+  .art-404 { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 75% 50%; display: block; }
+  .copy { padding: 1.75rem; text-align: center; display: grid; gap: 0.75rem; justify-items: center; }
+  .title-404 { font-size: clamp(3rem, 8vw, 4.5rem); color: var(--accent-primary); }
+  .desc { color: var(--text-secondary); }
+</style>

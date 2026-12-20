@@ -2,62 +2,46 @@
 
 > Single source of truth: [SKILL.md](file:///Users/rohit/Desktop/Portfolio/SKILL.md)
 > Last updated: `2026-12-20`
+> Remote: `https://github.com/savit0r/portfolio_v1.git` (`main`)
 
 ---
 
 ## Current Phase Status
 
-| Phase | Name | Status | Gate / Blocker |
+| Phase | Name | Status | Notes |
 |---|---|---|---|
-| Phase 0 | Discovery, Repo Audit & Documentation | **Completed** | — |
-| Phase 1 | Art Direction, Palette & Hero Scene Concepts | **v2 Redesign Awaiting Owner Approval** | User must approve v2 visual direction before Phase 2+ |
-| Phase 2 | Layout, Typography, Components & Mockups | Not started | Blocked on Phase 1 approval |
-| Phase 3 | Core Shell, Theme Switch, Hero & Footer | Not started | Blocked on Phase 2 approval |
-| Phase 4 | Projects, About, Resume & Contact | Not started | Blocked on Phase 3 + real owner content |
-| Phase 5 | Blog, Research, Books, Lab & Now | Not started | Blocked on Phase 3 + real owner content |
-| Phase 6 | GitMap Integration & Error States | Not started | Blocked on GitHub username + hosting choice |
-| Phase 7 | Approved Sprite Animations & Optional Interactions | Not started | Blocked on MVP completion |
-| Phase 8 | Accessibility, Responsive, Perf, SEO & Security QA | Not started | — |
-| Phase 9 | Deployment & Maintenance Docs | Not started | Requires explicit deploy approval |
+| Phase 0 | Discovery, Repo Audit & Documentation | **Completed** | Baseline pushed (`8370dad`) |
+| Phase 1 | Art Direction, Palette & Crisp Pixel Sprites | **Completed** | v2 scenes quantized to crisp `384×216` PNGs (`5bad948`) |
+| Phase 2 | Layout, Typography, Tokens & Interactive Spec | **Completed** | Frosted cream Day panel (>12:1), royal-indigo Night panel (>17:1) |
+| Phase 3 | Core Shell, Theme Switch, Hero & Footer | **Completed** | Astro 5 + TypeScript + `color-scheme` + `light-dark()` + `HeroScene` FX (`e084f3f`) |
+| Phase 4 | Projects, About, Resume & Contact | **Completed (MVP)** | Real `portfolio-v1` case study; honest placeholders for `PastePop` & owner bio/email/resume |
+| Phase 5 | Blog, Research, Books, Lab & Now | **Completed (MVP)** | Zod MDX collections, draft exclusion verified in `/blog`, RSS & sitemap |
+| Phase 6 | GitMap Integration & Error States | **Completed (Client MVP)** | Public GitHub API feed with session cache & graceful offline/rate-limit fallback |
+| Phase 7 | Sprite FX & Optional Interactions | **Completed (MVP)** | Integer-grid canvas FX, clickable hotspots, pointer parallax, `⌘K` `<dialog>` command palette |
+| Phase 8 | Verification & QA | **Build/Check Passed** | Browser screenshot QA recommended on live preview next |
+| Phase 9 | Deployment & Maintenance Docs | Not started | Requires explicit owner deploy approval + real content |
 
 ---
 
-## Completed Tasks
-
-### Phase 0 & Phase 1 (Initial Pass)
-- [x] Located and read [SKILL.md](file:///Users/rohit/Desktop/Portfolio/SKILL.md) in full.
-- [x] Inspected original `day_pc_art.jpeg` & `night_pc_art.jpeg` and environment (`node v24.19.0`, `npm 11.17.0`).
-- [x] Created [PLAN.md](file:///Users/rohit/Desktop/Portfolio/PLAN.md), [DESIGN_SYSTEM.md](file:///Users/rohit/Desktop/Portfolio/DESIGN_SYSTEM.md), [ASSETS.md](file:///Users/rohit/Desktop/Portfolio/ASSETS.md), and [PROGRESS.md](file:///Users/rohit/Desktop/Portfolio/PROGRESS.md).
-- [x] Generated initial v1 hero concepts (`day-hero-concept-v1.jpg`, `night-hero-concept-v3.jpg`).
-
-### Phase 1 — v2 Vibrant Redesign (After New Moodboard Added)
-- [x] Inspected all 6 newly added JPEG images and the MP4 animation reference in `references_rawdata/` (including the Kirokaze watermark warning — inspiration only, never copied/published).
-- [x] Redesigned [DESIGN_SYSTEM.md](file:///Users/rohit/Desktop/Portfolio/DESIGN_SYSTEM.md) for bright, saturated, warm-vs-cool high-craft pixel art (*Eastward* / *Sea of Stars* / Kirokaze lighting quality).
-- [x] Verified WCAG AA contrast ratios mathematically for every new bright Day and Night UI token pairing (Day: `5.13:1`–`14.34:1`; Night: `6.92:1`–`17.84:1`; flagged `#FFFFFF` on `#1577E6` = `4.36:1` for hero body copy mitigation).
-- [x] Generated three new 16:9 (`1344×756`) high-craft pixel-art visual concepts:
-  - **Day Hero v2**: [day-hero-concept-v2.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/day-hero-concept-v2.jpg) (906 KB)
-  - **Night Hero v2**: [night-hero-concept-v2.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/night-hero-concept-v2.jpg) (690 KB)
-  - **Starlight Library Banner**: [library-banner-concept-v1.jpg](file:///Users/rohit/Desktop/Portfolio/public/assets/concepts/library-banner-concept-v1.jpg) (991 KB)
-- [x] Visually inspected all three renders via `read_file` (zero text, zero watermarks, seamless character silhouette & world continuity between Day treehouse terrace and distant treehouses outside the Night window!).
-- [x] Updated [ASSETS.md](file:///Users/rohit/Desktop/Portfolio/ASSETS.md) with all 9 reference files, v2 active concepts, and superseded v1 history.
-
----
-
-## Verification & Checks Performed
+## Verified Checks
 
 | Check | Result |
 |---|---|
-| `ls -lh references_rawdata/` & `file` | Cataloged all 8 JPEG images + 1 MP4 video reference. |
-| Video frame extraction (`read_file` at 1 FPS) | Extracted 5 frames (00:00–00:04) of Kirokaze desk loop; confirmed subtle shoulder breathing, cyan light shaft, dust motes, cobalt screen glow, and watermark. |
-| `node` WCAG contrast script (v2 palettes) | All UI pairings pass AA (5.13:1 – 17.84:1). Flagged `#FFFFFF` on `#1577E6` (`4.36:1`) so Day hero body text uses `#0E58B5` cobalt backing (`6.81:1`) or crisp frosted-cream panel (`>12:1`). |
-| `file public/assets/concepts/*v2*` | Confirmed all three v2 concepts are exact 16:9 (`1344×756`). |
-| Visual inspection (`read_file`) | Zero text/watermarks/glitches; Day & Night share coherent character, pixel density, lighting craft, and cross-scene treehouse storytelling. |
-| Build / typecheck / lint | N/A — stopped cleanly at Phase 1 visual approval gate before scaffolding site. |
+| `git push origin main` | Baseline (`8370dad`), pixel sprites (`5bad948`), shell (`e084f3f`) pushed cleanly. |
+| `file public/assets/{day,night,shared}/*.png` | Confirmed exact `384×216` 8-bit indexed lossless PNGs (`26 KB`, `25 KB`, `39 KB`). |
+| `ASTRO_TELEMETRY_DISABLED=1 npm run build` | `astro check`: **0 errors, 0 warnings, 0 hints** (24 files). **13 pages built in 1.27s**. |
+| Draft exclusion (`dist/rss.xml`, `dist/sitemap-0.xml`) | Verified `draft-llm-eval-notes` is excluded from HTML routes, RSS, and sitemap. |
+| WCAG AA contrast audit | Day `5.13:1`–`14.34:1`, Night `6.92:1`–`17.84:1`, Day hero card `>12:1`. |
+| Content honesty | Zero fabricated stats, stars, benchmarks, emails, books, or publications. |
 
 ---
 
-## Open Decisions Before Phase 2
-1. **Approve v2 concepts**: Day Hero v2, Night Hero v2, and Starlight Library banner (plus confirm any desired tweaks).
-2. **Confirm Day hero text treatment**: Crisp sunlit frosted-cream card on left sky (`>12:1`) vs direct white text over rich cobalt zenith (`6.81:1`).
-3. **Confirm technical defaults**: Astro + TypeScript + semantic CSS custom properties (vs Tailwind), MDX content collections, Cloudflare Pages, and `git init`.
-4. **Supply real content**: Bio, availability, PastePop & project details, GitHub username, email/socials, `resume.pdf`, education/experience, research/books/lab entries, and confirm reference rights remain internal-only.
+## Next Steps (Owner Inputs Needed Before Public Launch)
+1. Replace honest placeholders in:
+   - [src/config/site.ts](file:///Users/rohit/Desktop/Portfolio/src/config/site.ts) (availability, verified email, socials, final canonical domain).
+   - [src/content/projects/pastepop.mdx](file:///Users/rohit/Desktop/Portfolio/src/content/projects/pastepop.mdx) + additional projects & real screenshots.
+   - [src/content/research/placeholder-paper.mdx](file:///Users/rohit/Desktop/Portfolio/src/content/research/placeholder-paper.mdx), `src/content/books/`, `src/content/lab/`.
+   - [src/pages/about.astro](file:///Users/rohit/Desktop/Portfolio/src/pages/about.astro) & `public/resume.pdf`.
+2. Preview locally (`npm run dev` / `npm run preview`) and inspect screenshots at `360`, `768`, `1024`, and `1440` px in both Day and Night modes.
+3. Optional: add Cloudflare Pages server-side `/api/gitmap` cache function if you want full 365-day GraphQL contributions instead of the 30-event public REST feed.
+4. Deploy only after explicit owner approval.

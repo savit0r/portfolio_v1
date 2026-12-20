@@ -1,0 +1,253 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroScene from '../components/HeroScene.astro';
+import GitMap from '../components/GitMap.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+
+const projects = (await getCollection('projects'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout preloadHero={true}>
+  <HeroScene />
+
+  <!-- Featured Projects -->
+  <section class="section" aria-labelledby="projects-heading">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">
+            <PixelIcon name="code" size={14} />
+            <span>Selected Work</span>
+          </p>
+          <h2 id="projects-heading" class="pixel-heading section-title">Projects &amp; Builds</h2>
+        </div>
+        <a href="/projects" class="btn btn-ghost">
+          <span>All projects</span>
+          <PixelIcon name="arrow-right" size={14} />
+        </a>
+      </div>
+
+      <div class="card-grid">
+        {projects.map((project) => (
+          <article class="pixel-card project-card">
+            <div class="card-top">
+              <span class={`badge badge--${project.data.status}`}>{project.data.status}</span>
+              {project.data.featured && <span class="badge badge--featured">featured</span>}
+            </div>
+            <h3 class="pixel-heading card-title">
+              <a href={`/projects/${project.id}`}>{project.data.title}</a>
+            </h3>
+            <p class="card-desc">{project.data.summary}</p>
+            {project.data.stack.length > 0 && (
+              <ul class="tag-row" aria-label="Tech stack">
+                {project.data.stack.slice(0, 4).map((tech) => (
+                  <li class="tag">{tech}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Starlight Library Banner — Knowledge World -->
+  <section class="section library-band" aria-labelledby="library-heading">
+    <div class="container">
+      <div class="library-panel pixel-card">
+        <img
+          src="/assets/shared/library-banner.png"
+          alt="Pixel-art Starlight Research Library with curved peacock-teal bookshelves, golden lanterns, a swirling starry skylight dome, and a reading table."
+          width="384"
+          height="216"
+          class="library-art pixel-art"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="library-copy">
+          <p class="eyebrow library-eyebrow">
+            <PixelIcon name="book" size={14} />
+            <span>Knowledge &amp; Experiments</span>
+          </p>
+          <h2 id="library-heading" class="pixel-heading library-title">The Starlight Library</h2>
+          <p class="library-desc">
+            Papers read &amp; implemented, honest lab logs, books in rotation, and a live snapshot of what I am learning right now.
+          </p>
+          <div class="library-ctas">
+            <a href="/research" class="btn btn-primary">Research</a>
+            <a href="/books" class="btn btn-ghost">Books</a>
+            <a href="/now" class="btn btn-ghost">Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Writing -->
+  {posts.length > 0 && (
+    <section class="section" aria-labelledby="writing-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">
+              <PixelIcon name="terminal" size={14} />
+              <span>Engineering Log</span>
+            </p>
+            <h2 id="writing-heading" class="pixel-heading section-title">Latest Writing</h2>
+          </div>
+          <a href="/blog" class="btn btn-ghost">
+            <span>All posts</span>
+            <PixelIcon name="arrow-right" size={14} />
+          </a>
+        </div>
+
+        <ul class="post-list">
+          {posts.map((post) => (
+            <li class="pixel-card post-item">
+              <time datetime={post.data.pubDate.toISOString()} class="post-date">
+                {post.data.pubDate.toISOString().slice(0, 10)}
+              </time>
+              <div>
+                <h3 class="pixel-heading card-title">
+                  <a href={`/blog/${post.id}`}>{post.data.title}</a>
+                </h3>
+                <p class="card-desc">{post.data.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <GitMap />
+</BaseLayout>
+
+<style>
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    margin-top: 0.25rem;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+  .project-card {
+    padding: 1.25rem;
+    display: grid;
+    gap: 0.85rem;
+    align-content: start;
+  }
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .card-title {
+    font-size: 1.35rem;
+  }
+  .card-title a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .card-title a:hover {
+    color: var(--accent-primary);
+    text-decoration: underline;
+  }
+  .card-desc {
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+  .tag-row {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  /* Library Showcase Band */
+  .library-panel {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr;
+    border-width: 3px;
+  }
+  @media (min-width: 860px) {
+    .library-panel {
+      grid-template-columns: 1.25fr 1fr;
+      align-items: stretch;
+    }
+  }
+  .library-art {
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+  }
+  .library-copy {
+    padding: clamp(1.35rem, 3vw, 2.1rem);
+    display: grid;
+    align-content: center;
+    gap: 0.9rem;
+    background: var(--surface-elevated);
+  }
+  .library-title {
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+  }
+  .library-desc {
+    color: var(--text-secondary);
+    font-size: 0.96rem;
+  }
+  .library-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 0.25rem;
+  }
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .post-item {
+    padding: 1.15rem 1.25rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+  @media (min-width: 680px) {
+    .post-item {
+      grid-template-columns: 130px 1fr;
+      gap: 1.25rem;
+      align-items: baseline;
+    }
+  }
+  .post-date {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title="Contact" description="Contact and social links for Rohit Satre.">
+  <section class="section">
+    <div class="prose-container">
+      <p class="eyebrow"><PixelIcon name="mail" size={14} /><span>Reach Out</span></p>
+      <h1 class="pixel-heading page-title">Contact</h1>
+      <p class="page-lead">
+        Want to talk about AI engineering, LLM inference, evaluation systems, or open source?
+      </p>
+
+      <div class="pixel-card block">
+        <h2 class="pixel-heading h2">Verified Channels</h2>
+        <ul class="links">
+          <li>
+            <a href={`https://github.com/${SITE.githubUsername}`} target="_blank" rel="noopener noreferrer">
+              GitHub (@{SITE.githubUsername})
+            </a>
+          </li>
+        </ul>
+        <div class="placeholder-note">
+          <PixelIcon name="mail" size={16} />
+          <p>
+            Verified email address and additional social URLs are pending owner input in <code>src/config/site.ts</code>. Optional contact form with Turnstile spam protection can be wired once a form endpoint is chosen.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
+  .page-lead { color: var(--text-secondary); margin-top: 0.6rem; }
+  .block { padding: 1.35rem; margin-top: 1.5rem; display: grid; gap: 1rem; }
+  .h2 { font-size: 1.35rem; }
+  .links { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
+</style>

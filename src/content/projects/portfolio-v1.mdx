@@ -1,0 +1,23 @@
+---
+title: Pixel Portfolio v1
+summary: Dual-theme 384×216 pixel-art engineering portfolio built with Astro, TypeScript, MDX collections, WCAG AA contrast tokens, and interactive canvas sprites.
+status: completed
+featured: true
+order: 2
+stack: ['Astro 5', 'TypeScript', 'MDX', 'CSS Variables', 'ImageMagick']
+repoUrl: 'https://github.com/savit0r/portfolio_v1'
+problem: Present engineering work, experiments, and writing inside an authentic retro pixel-art world without sacrificing readability, accessibility, or speed.
+architecture: Static-first Astro site with typed Zod MDX collections, zero-FOUC color-scheme switching using CSS light-dark(), lossless 384×216 indexed PNG scenes (~25–39 KB each), integer-grid canvas FX, and a native HTML dialog command palette.
+tradeoffs: Chose 384×216 nearest-neighbor pixel art over heavy WebGL or smooth hi-res illustrations to keep sprites razor-crisp and sub-40 KB, with reduced-motion fallbacks and stacked mobile framing.
+outcomes: Two distinct Day/Night pixel-art worlds plus a Starlight Library banner (~90 KB combined PNGs), verified WCAG AA contrast across UI tokens, and zero client framework bloat.
+placeholder: false
+updatedAt: 2026-12-20
+---
+
+This very site (`portfolio_v1`) serves as an end-to-end engineering showcase combining retro indie pixel craft with modern semantic web standards.
+
+## Key Engineering Highlights
+- **True 384×216 Pixel Art Pipeline**: Box-downscaled and palette-quantized via ImageMagick (`48` colors Day/Night, `52` colors Starlight Library), rendered with `image-rendering: pixelated` and `crisp-edges`.
+- **Zero-Flash Day / Night / System Theme**: Inline `<head>` script updates `<meta name="color-scheme">` before paint, paired with CSS `light-dark()` tokens and cross-tab `storage` sync.
+- **Interactive Hero Stage**: Integer-grid `<canvas>` ambient FX (drifting cyan moonlight motes, twinkling stars, waterfall droplets, pollen, coffee steam), clickable hotspots with live-region announcements, and subtle desktop pointer parallax.
+- **Native Command Palette**: Built directly on `<dialog>.showModal()` (`⌘K` / `Ctrl+K`) with `Esc` and light-dismiss support.

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PixelIcon from '../components/PixelIcon.astro';
+---
+
+<BaseLayout title="Now" description="What Rohit Satre is currently building, learning, and reading.">
+  <section class="section">
+    <div class="prose-container">
+      <p class="eyebrow"><PixelIcon name="sparkles" size={14} /><span>Last updated: 2026-12-20</span></p>
+      <h1 class="pixel-heading page-title">Now</h1>
+      <p class="page-lead">A live snapshot of current focus areas.</p>
+
+      <div class="pixel-card block">
+        <h2 class="pixel-heading h2">Building</h2>
+        <p style="color: var(--text-secondary);">
+          Launching this dual-theme <code>384×216</code> pixel-art engineering portfolio (<code>portfolio_v1</code>) with Astro, MDX, WCAG AA contrast tokens, and interactive sprites.
+        </p>
+      </div>
+
+      <div class="pixel-card block">
+        <h2 class="pixel-heading h2">Learning &amp; Reading</h2>
+        <p style="color: var(--text-secondary);">
+          <em>[Owner to confirm current study topics, papers, and books — no placeholders invented.]</em>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
+  .page-lead { color: var(--text-secondary); margin-top: 0.55rem; }
+  .block { padding: 1.35rem; margin-top: 1.25rem; display: grid; gap: 0.55rem; }
+  .h2 { font-size: 1.35rem; }
+</style>
