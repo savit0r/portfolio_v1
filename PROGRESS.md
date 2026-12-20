@@ -18,7 +18,7 @@
 | Phase 5 | Blog, Research, Books, Lab & Now | **Completed (MVP)** | Zod MDX collections, draft exclusion verified in `/blog`, RSS & sitemap |
 | Phase 6 | GitMap Integration & Error States | **Completed (Client MVP)** | Public GitHub API feed with session cache & graceful offline/rate-limit fallback |
 | Phase 7 | Sprite FX & Optional Interactions | **Completed (MVP)** | Integer-grid canvas FX, clickable hotspots, pointer parallax, `⌘K` `<dialog>` command palette |
-| Phase 8 | Verification & QA | **Build/Check Passed** | Browser screenshot QA recommended on live preview next |
+| Phase 8 | Verification & QA | **Desktop Verified (Screenshot)** | Fixed `[hidden]` override & `GitMap` `:global()` scoping; verified live `@savit0r` heatmap & `heyalok`-style polish |
 | Phase 9 | Deployment & Maintenance Docs | Not started | Requires explicit owner deploy approval + real content |
 
 ---

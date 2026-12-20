@@ -265,18 +265,20 @@ import PixelIcon from './PixelIcon.astro';
   /* Compact h-44 banner inside max-w-2xl container (exact heyalok proportion) */
   .banner-box {
     position: relative;
-    width: 100%;
-    max-width: var(--container-max);
-    margin: 0.5rem auto 0;
-    height: clamp(148px, 28vw, 188px);
+    width: calc(100% - 1.5rem);
+    max-width: calc(var(--container-max) - 1.5rem);
+    margin: 0 auto;
+    height: clamp(156px, 28vw, 196px);
     overflow: hidden;
-    border-radius: var(--radius-sm);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
     background: var(--surface-muted);
+    border-inline: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
   }
-  @media (min-width: 700px) {
-    .banner-box {
-      width: calc(var(--container-max) - 1.8rem);
-    }
+  .profile-bio,
+  .exp-sub,
+  .icon-links {
+    overflow-wrap: anywhere;
   }
 
   .banner-img,
