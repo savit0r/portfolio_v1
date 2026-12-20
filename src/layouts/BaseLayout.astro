@@ -52,11 +52,11 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     <meta property="og:image" content={new URL(ogImage, Astro.site ?? SITE.siteUrl).href} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Fonts: Pixelify Sans & Silkscreen (accents), Plus Jakarta Sans (body), JetBrains Mono (code) -->
+    <!-- Subtle editorial pairing: Doto (dot-matrix pixel display), IBM Plex Sans & Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0,500..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
 
@@ -85,11 +85,9 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     <Footer />
     <CommandPalette />
 
-    <!-- Shared live region for polite interactive announcements -->
     <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
     <script is:inline>
-      // Sync theme override across browser tabs per modern-web-guidance
       window.addEventListener('storage', (e) => {
         if (e.key !== 'color-scheme') return;
         const meta = document.querySelector('meta[name="color-scheme"]');

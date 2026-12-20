@@ -12,8 +12,8 @@
 |---|---|---|---|
 | Phase 0 | Discovery, Repo Audit & Documentation | **Completed** | Baseline pushed (`8370dad`) |
 | Phase 1 | Art Direction, Palette & Crisp Pixel Sprites | **Completed** | v2 scenes quantized to crisp `384×216` PNGs (`5bad948`) |
-| Phase 2 | Layout, Typography, Tokens & Interactive Spec | **Completed** | Frosted cream Day panel (>12:1), royal-indigo Night panel (>17:1) |
-| Phase 3 | Core Shell, Theme Switch, Hero & Footer | **Completed** | Astro 5 + TypeScript + `color-scheme` + `light-dark()` + `HeroScene` FX (`e084f3f`) |
+| Phase 2 | Layout, Typography, Tokens & Interactive Spec | **Completed (v1 Minimalist)** | Refined to calm `880px` editorial grid, `1px dotted` rules, `Doto` + `IBM Plex` |
+| Phase 3 | Core Shell, Theme Switch, Hero & Footer | **Completed (v1 Minimalist)** | Compact `16:7` unobstructed gallery plate + quiet interaction strip |
 | Phase 4 | Projects, About, Resume & Contact | **Completed (MVP)** | Real `portfolio-v1` case study; honest placeholders for `PastePop` & owner bio/email/resume |
 | Phase 5 | Blog, Research, Books, Lab & Now | **Completed (MVP)** | Zod MDX collections, draft exclusion verified in `/blog`, RSS & sitemap |
 | Phase 6 | GitMap Integration & Error States | **Completed (Client MVP)** | Public GitHub API feed with session cache & graceful offline/rate-limit fallback |

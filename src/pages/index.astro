@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroScene from '../components/HeroScene.astro';
 import GitMap from '../components/GitMap.astro';
-import PixelIcon from '../components/PixelIcon.astro';
 
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
@@ -12,242 +11,246 @@ const projects = (await getCollection('projects'))
 const posts = (await getCollection('blog'))
   .filter((p) => !p.data.draft)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+  .slice(0, 4);
 ---
 
 <BaseLayout preloadHero={true}>
   <HeroScene />
 
-  <!-- Featured Projects -->
-  <section class="section" aria-labelledby="projects-heading">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">
-            <PixelIcon name="code" size={14} />
-            <span>Selected Work</span>
-          </p>
-          <h2 id="projects-heading" class="pixel-heading section-title">Projects &amp; Builds</h2>
-        </div>
-        <a href="/projects" class="btn btn-ghost">
-          <span>All projects</span>
-          <PixelIcon name="arrow-right" size={14} />
+  <!-- [Work] — indexed dotted rows -->
+  <section class="ed-section" aria-labelledby="work-label">
+    <div class="container ed-grid">
+      <h2 id="work-label" class="section-label">Work</h2>
+      <div class="ed-list">
+        {projects.map((project, i) => (
+          <a href={`/projects/${project.id}`} class="ed-row ed-row--indexed">
+            <span class="ed-index">{String(i + 1).padStart(2, '0')}</span>
+            <span class="row-body">
+              <span class="row-head">
+                <span class="pixel-heading row-title">{project.data.title}</span>
+                {project.data.stack.length > 0 && (
+                  <span class="row-stack">{project.data.stack.slice(0, 4).join(' · ')}</span>
+                )}
+              </span>
+              <span class="row-desc">{project.data.summary}</span>
+            </span>
+            <span class="row-right">
+              <span class={`badge badge--${project.data.status}`}>{project.data.status}</span>
+              <span class="ed-row-arrow" aria-hidden="true">→</span>
+            </span>
+          </a>
+        ))}
+        <a href="/projects" class="ed-row more-row">
+          <span class="more-text">All projects →</span>
         </a>
       </div>
-
-      <div class="card-grid">
-        {projects.map((project) => (
-          <article class="pixel-card project-card">
-            <div class="card-top">
-              <span class={`badge badge--${project.data.status}`}>{project.data.status}</span>
-              {project.data.featured && <span class="badge badge--featured">featured</span>}
-            </div>
-            <h3 class="pixel-heading card-title">
-              <a href={`/projects/${project.id}`}>{project.data.title}</a>
-            </h3>
-            <p class="card-desc">{project.data.summary}</p>
-            {project.data.stack.length > 0 && (
-              <ul class="tag-row" aria-label="Tech stack">
-                {project.data.stack.slice(0, 4).map((tech) => (
-                  <li class="tag">{tech}</li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))}
-      </div>
     </div>
   </section>
 
-  <!-- Starlight Library Banner — Knowledge World -->
-  <section class="section library-band" aria-labelledby="library-heading">
-    <div class="container">
-      <div class="library-panel pixel-card">
-        <img
-          src="/assets/shared/library-banner.png"
-          alt="Pixel-art Starlight Research Library with curved peacock-teal bookshelves, golden lanterns, a swirling starry skylight dome, and a reading table."
-          width="384"
-          height="216"
-          class="library-art pixel-art"
-          loading="lazy"
-          decoding="async"
-        />
-        <div class="library-copy">
-          <p class="eyebrow library-eyebrow">
-            <PixelIcon name="book" size={14} />
-            <span>Knowledge &amp; Experiments</span>
-          </p>
-          <h2 id="library-heading" class="pixel-heading library-title">The Starlight Library</h2>
-          <p class="library-desc">
-            Papers read &amp; implemented, honest lab logs, books in rotation, and a live snapshot of what I am learning right now.
-          </p>
-          <div class="library-ctas">
-            <a href="/research" class="btn btn-primary">Research</a>
-            <a href="/books" class="btn btn-ghost">Books</a>
-            <a href="/now" class="btn btn-ghost">Now</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Recent Writing -->
+  <!-- [Writing] — clean chronological dotted rows -->
   {posts.length > 0 && (
-    <section class="section" aria-labelledby="writing-heading">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">
-              <PixelIcon name="terminal" size={14} />
-              <span>Engineering Log</span>
-            </p>
-            <h2 id="writing-heading" class="pixel-heading section-title">Latest Writing</h2>
-          </div>
-          <a href="/blog" class="btn btn-ghost">
-            <span>All posts</span>
-            <PixelIcon name="arrow-right" size={14} />
+    <section class="ed-section" aria-labelledby="writing-label">
+      <div class="container ed-grid">
+        <h2 id="writing-label" class="section-label">Writing</h2>
+        <div class="ed-list">
+          {posts.map((post) => (
+            <a href={`/blog/${post.id}`} class="ed-row">
+              <span class="post-row-title">{post.data.title}</span>
+              <span class="post-row-meta">
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {post.data.pubDate.toISOString().slice(0, 7)}
+                </time>
+                <span class="ed-row-arrow" aria-hidden="true">→</span>
+              </span>
+            </a>
+          ))}
+          <a href="/blog" class="ed-row more-row">
+            <span class="more-text">All posts →</span>
           </a>
         </div>
-
-        <ul class="post-list">
-          {posts.map((post) => (
-            <li class="pixel-card post-item">
-              <time datetime={post.data.pubDate.toISOString()} class="post-date">
-                {post.data.pubDate.toISOString().slice(0, 10)}
-              </time>
-              <div>
-                <h3 class="pixel-heading card-title">
-                  <a href={`/blog/${post.id}`}>{post.data.title}</a>
-                </h3>
-                <p class="card-desc">{post.data.description}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   )}
 
+  <!-- [Library] — compact Starlight Library pixel strip + quiet links -->
+  <section class="ed-section" aria-labelledby="library-label">
+    <div class="container ed-grid">
+      <h2 id="library-label" class="section-label">Library</h2>
+      <div class="library-wrap">
+        <a href="/research" class="library-strip" aria-label="Explore the Starlight Research Library">
+          <img
+            src="/assets/shared/library-banner.png"
+            alt="Pixel-art Starlight Research Library with curved peacock-teal bookshelves, golden lanterns, and a swirling starry skylight dome."
+            width="384"
+            height="216"
+            class="library-img pixel-art"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="library-scrim" aria-hidden="true"></span>
+          <span class="library-caption">
+            <span class="pixel-heading library-title">Starlight Library</span>
+            <span class="library-sub">Papers, books, lab notes &amp; current reading</span>
+          </span>
+        </a>
+        <div class="library-links">
+          <a href="/research">Research →</a>
+          <a href="/books">Books →</a>
+          <a href="/lab">Lab →</a>
+          <a href="/now">Now →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- [GitMap] — live quiet contribution feed -->
   <GitMap />
 </BaseLayout>
 
 <style>
-  .section-head {
+  .row-body {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
   }
-  .section-title {
-    font-size: clamp(1.65rem, 3vw, 2.2rem);
-    margin-top: 0.25rem;
-  }
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 1.25rem;
-  }
-  .project-card {
-    padding: 1.25rem;
-    display: grid;
-    gap: 0.85rem;
-    align-content: start;
-  }
-  .card-top {
+  .row-head {
     display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
     flex-wrap: wrap;
-    gap: 0.45rem;
   }
-  .card-title {
-    font-size: 1.35rem;
-  }
-  .card-title a {
+  .row-title {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
     color: var(--text-primary);
+  }
+  .row-stack {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+  }
+  .row-desc {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 56ch;
+  }
+  .row-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.45rem;
+    padding-top: 0.1rem;
+  }
+  .post-row-title {
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .post-row-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .more-row {
+    grid-template-columns: 1fr;
+    padding-block: 0.75rem 0.25rem;
+  }
+  .more-text {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .more-row:hover .more-text {
+    color: var(--accent-primary);
+  }
+
+  /* Compact Starlight Library strip */
+  .library-wrap {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .library-strip {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 168px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-px);
     text-decoration: none;
   }
-  .card-title a:hover {
-    color: var(--accent-primary);
-    text-decoration: underline;
-  }
-  .card-desc {
-    color: var(--text-secondary);
-    font-size: 0.94rem;
-    line-height: 1.55;
-  }
-  .tag-row {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  /* Library Showcase Band */
-  .library-panel {
-    position: relative;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: 1fr;
-    border-width: 3px;
-  }
-  @media (min-width: 860px) {
-    .library-panel {
-      grid-template-columns: 1.25fr 1fr;
-      align-items: stretch;
-    }
-  }
-  .library-art {
+  .library-img {
     width: 100%;
     height: 100%;
-    min-height: 240px;
-    aspect-ratio: 16 / 9;
     object-fit: cover;
+    object-position: 50% 42%;
     display: block;
+    transition: transform 280ms var(--ease-out);
   }
-  .library-copy {
-    padding: clamp(1.35rem, 3vw, 2.1rem);
-    display: grid;
-    align-content: center;
-    gap: 0.9rem;
-    background: var(--surface-elevated);
+  .library-strip:hover .library-img {
+    transform: scale(1.025);
+  }
+  .library-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(8, 10, 15, 0.82), rgba(8, 10, 15, 0.25) 62%, rgba(8, 10, 15, 0.1));
+  }
+  .library-caption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-inline: 1.25rem;
+    gap: 0.25rem;
+    color: #f4f5f7;
   }
   .library-title {
-    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #ffb74d;
   }
-  .library-desc {
-    color: var(--text-secondary);
-    font-size: 0.96rem;
+  .library-sub {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: rgba(244, 245, 247, 0.84);
   }
-  .library-ctas {
+  .library-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-top: 0.25rem;
-  }
-  .post-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-  }
-  .post-item {
-    padding: 1.15rem 1.25rem;
-    display: grid;
-    gap: 0.45rem;
-  }
-  @media (min-width: 680px) {
-    .post-item {
-      grid-template-columns: 130px 1fr;
-      gap: 1.25rem;
-      align-items: baseline;
-    }
-  }
-  .post-date {
+    gap: 0.5rem 1.35rem;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--text-secondary);
+    font-size: 0.76rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .library-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+  }
+  .library-links a:hover {
+    color: var(--accent-primary);
+  }
+  @media (max-width: 576px) {
+    .ed-row--indexed {
+      grid-template-columns: 24px 1fr;
+    }
+    .row-right {
+      grid-column: 2;
+      flex-direction: row;
+      align-items: center;
+      margin-top: 0.25rem;
+    }
   }
 </style>

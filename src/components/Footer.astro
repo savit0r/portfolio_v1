@@ -5,46 +5,23 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <hr class="pixel-divider" />
   <div class="container footer-inner">
-    <div class="footer-brand">
-      <p class="eyebrow">
-        <PixelIcon name="terminal" size={14} />
-        <span>Transmission</span>
-      </p>
-      <p id="footer-quote" class="footer-quote">
-        “{SITE.quotes[0].text}”
-      </p>
-      <button type="button" id="next-quote-btn" class="quote-btn">
-        Next note ↻
-      </button>
+    <div class="footer-note">
+      <p id="footer-quote" class="footer-quote">“{SITE.quotes[0].text}”</p>
+      <button type="button" id="next-quote-btn" class="quote-btn">next note ↻</button>
     </div>
 
-    <nav aria-label="Footer" class="footer-nav">
-      <ul class="footer-links">
-        {SITE.nav.map((item) => (
-          <li><a href={item.href}>{item.label}</a></li>
-        ))}
-        <li><a href="/contact">Contact</a></li>
-        <li>
-          <a href="/rss.xml" class="inline-icon-link">
-            <PixelIcon name="rss" size={14} />
-            <span>RSS</span>
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </div>
-
-  <div class="footer-bottom">
-    <div class="container footer-bottom-inner">
-      <p>© {year} {SITE.name}. Built with Astro, crisp 384×216 pixel art &amp; honest data.</p>
-      <p class="footer-links-right">
-        <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" class="inline-icon-link">
-          <PixelIcon name="github" size={14} />
-          <span>Source</span>
-        </a>
-      </p>
+    <div class="footer-meta">
+      <a href="/rss.xml" class="inline-icon-link">
+        <PixelIcon name="rss" size={12} />
+        <span>RSS</span>
+      </a>
+      <a href="/contact">Contact</a>
+      <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" class="inline-icon-link">
+        <PixelIcon name="github" size={12} />
+        <span>Source</span>
+      </a>
+      <span class="copy">© {year} {SITE.name}</span>
     </div>
   </div>
 </footer>
@@ -69,85 +46,69 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    margin-top: var(--space-16);
-    background: var(--surface-elevated);
+    margin-top: 2rem;
+    padding-block: 2rem 2.5rem;
   }
   .footer-inner {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem;
-    padding-block: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
   }
-  @media (min-width: 768px) {
+  @media (min-width: 680px) {
     .footer-inner {
-      grid-template-columns: 1.4fr 1fr;
-      align-items: start;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
     }
   }
-  .footer-brand {
-    display: grid;
+  .footer-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     gap: 0.65rem;
-    justify-items: start;
   }
   .footer-quote {
-    font-family: var(--font-pixel);
-    font-size: 1.15rem;
-    color: var(--text-primary);
-    max-width: 44ch;
-  }
-  .quote-btn {
-    padding: 0.3rem 0.65rem;
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    background: var(--surface-muted);
-    color: var(--text-primary);
-    border: 1.5px solid var(--border-subtle);
-    border-radius: var(--radius-px);
-    cursor: pointer;
+    color: var(--text-dim);
   }
-  .quote-btn:hover {
-    border-color: var(--accent-primary);
-  }
-  .footer-links {
-    list-style: none;
-    margin: 0;
+  .quote-btn {
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem 1rem;
-    font-size: 0.9rem;
-  }
-  .footer-links a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .footer-links a:hover {
+    border: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     color: var(--accent-primary);
+    cursor: pointer;
     text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+  }
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .footer-meta a {
+    color: var(--text-dim);
+    text-decoration: none;
+  }
+  .footer-meta a:hover {
+    color: var(--text-primary);
   }
   .inline-icon-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.3rem;
   }
-  .footer-bottom {
-    border-top: 1.5px solid var(--border-subtle);
-    background: var(--surface-muted);
-    padding-block: 1rem;
-    font-size: 0.82rem;
-    color: var(--text-secondary);
-  }
-  .footer-bottom-inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-  .footer-links-right a {
-    color: var(--text-primary);
-    text-decoration: none;
-    font-weight: 600;
+  .copy {
+    color: var(--text-dim);
+    opacity: 0.78;
   }
 </style>
