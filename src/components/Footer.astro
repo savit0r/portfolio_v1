@@ -1,0 +1,153 @@
+---
+import { SITE } from '../config/site';
+import PixelIcon from './PixelIcon.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <hr class="pixel-divider" />
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <p class="eyebrow">
+        <PixelIcon name="terminal" size={14} />
+        <span>Transmission</span>
+      </p>
+      <p id="footer-quote" class="footer-quote">
+        “{SITE.quotes[0].text}”
+      </p>
+      <button type="button" id="next-quote-btn" class="quote-btn">
+        Next note ↻
+      </button>
+    </div>
+
+    <nav aria-label="Footer" class="footer-nav">
+      <ul class="footer-links">
+        {SITE.nav.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+        <li><a href="/contact">Contact</a></li>
+        <li>
+          <a href="/rss.xml" class="inline-icon-link">
+            <PixelIcon name="rss" size={14} />
+            <span>RSS</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© {year} {SITE.name}. Built with Astro, crisp 384×216 pixel art &amp; honest data.</p>
+      <p class="footer-links-right">
+        <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" class="inline-icon-link">
+          <PixelIcon name="github" size={14} />
+          <span>Source</span>
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script is:inline define:vars={{ quotes: SITE.quotes }}>
+  (() => {
+    const el = document.getElementById('footer-quote');
+    const btn = document.getElementById('next-quote-btn');
+    if (!el || !btn || !quotes.length) return;
+    let idx = Math.floor(Math.random() * quotes.length);
+    const render = () => {
+      const q = quotes[idx];
+      el.textContent = q.author ? `“${q.text}” — ${q.author}` : `“${q.text}”`;
+    };
+    render();
+    btn.addEventListener('click', () => {
+      idx = (idx + 1) % quotes.length;
+      render();
+    });
+  })();
+</script>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-16);
+    background: var(--surface-elevated);
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-block: 2.5rem;
+  }
+  @media (min-width: 768px) {
+    .footer-inner {
+      grid-template-columns: 1.4fr 1fr;
+      align-items: start;
+    }
+  }
+  .footer-brand {
+    display: grid;
+    gap: 0.65rem;
+    justify-items: start;
+  }
+  .footer-quote {
+    font-family: var(--font-pixel);
+    font-size: 1.15rem;
+    color: var(--text-primary);
+    max-width: 44ch;
+  }
+  .quote-btn {
+    padding: 0.3rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    background: var(--surface-muted);
+    color: var(--text-primary);
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-px);
+    cursor: pointer;
+  }
+  .quote-btn:hover {
+    border-color: var(--accent-primary);
+  }
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+  .footer-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .footer-links a:hover {
+    color: var(--accent-primary);
+    text-decoration: underline;
+  }
+  .inline-icon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .footer-bottom {
+    border-top: 1.5px solid var(--border-subtle);
+    background: var(--surface-muted);
+    padding-block: 1rem;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+  .footer-bottom-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .footer-links-right a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>

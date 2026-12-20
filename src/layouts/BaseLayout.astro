@@ -1,0 +1,103 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  preloadHero?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.siteUrl).href,
+  ogImage = '/assets/day/hero-scene.png',
+  preloadHero = false,
+} = Astro.props;
+
+const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem('color-scheme');
+        if (stored === 'light' || stored === 'dark') {
+          document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', stored);
+        }
+      } catch {}
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS Feed`} href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site ?? SITE.siteUrl).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Pixelify Sans & Silkscreen (accents), Plus Jakarta Sans (body), JetBrains Mono (code) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    {preloadHero && (
+      <link rel="preload" as="image" href="/assets/day/hero-scene.png" media="(prefers-color-scheme: light)" />
+    )}
+    {preloadHero && (
+      <link rel="preload" as="image" href="/assets/night/hero-scene.png" media="(prefers-color-scheme: dark)" />
+    )}
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      name: SITE.name,
+      url: SITE.siteUrl,
+      jobTitle: 'Software Engineer',
+      sameAs: SITE.socials.map((s) => s.href),
+    })} />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <CommandPalette />
+
+    <!-- Shared live region for polite interactive announcements -->
+    <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <script is:inline>
+      // Sync theme override across browser tabs per modern-web-guidance
+      window.addEventListener('storage', (e) => {
+        if (e.key !== 'color-scheme') return;
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (!meta) return;
+        const next = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'light dark';
+        meta.setAttribute('content', next);
+        window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { mode: e.newValue || 'system' } }));
+      });
+    </script>
+  </body>
+</html>

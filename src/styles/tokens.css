@@ -1,0 +1,237 @@
+/* ==========================================================================
+   DESIGN TOKENS — Day ("Sunlit Solarpunk Terrace") & Night ("Starlight Loft")
+   Verified WCAG AA contrast ratios documented in DESIGN_SYSTEM.md
+   Follows modern-web-guidance: color-scheme + <meta> override + light-dark()
+   ========================================================================== */
+
+:root {
+  /* Base declaration follows system preference without JS */
+  color-scheme: light dark;
+
+  /* Reflect <meta name="color-scheme"> override back into CSS */
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  /* ---- Raw Day Palette ---- */
+  --day-surface-primary: #fffdf6;
+  --day-surface-elevated: #f2fcf9;
+  --day-surface-muted: #e2f3ec;
+  --day-border-subtle: #a9d6c6;
+  --day-border-strong: #1e8275;
+  --day-text-primary: #0a2e2b;
+  --day-text-secondary: #1d5650;
+  --day-accent-primary: #095fa8;
+  --day-accent-primary-ink: #ffffff;
+  --day-accent-secondary: #bf4304;
+  --day-accent-secondary-ink: #ffffff;
+  --day-accent-tertiary: #0e733c;
+  --day-accent-pop: #b01e35;
+  --day-hero-panel: rgba(255, 253, 246, 0.92);
+  --day-hero-panel-border: #0a2e2b;
+  --day-shadow-pixel: #0a2e2b;
+  --day-status-done-bg: #ddf7e8;
+  --day-status-done-fg: #0e733c;
+  --day-status-exp-bg: #dceeff;
+  --day-status-exp-fg: #095fa8;
+  --day-status-plan-bg: #fff0d6;
+  --day-status-plan-fg: #9a3d04;
+  --day-status-hot-bg: #ffe2e7;
+  --day-status-hot-fg: #b01e35;
+  --day-git-0: #e5f3ee;
+  --day-git-1: #9fe0bd;
+  --day-git-2: #4bc286;
+  --day-git-3: #149657;
+  --day-git-4: #0b5d38;
+
+  /* ---- Raw Night Palette ---- */
+  --night-surface-primary: #090f24;
+  --night-surface-elevated: #111c3b;
+  --night-surface-muted: #182852;
+  --night-border-subtle: #28417a;
+  --night-border-strong: #2ce6ff;
+  --night-text-primary: #f4f8ff;
+  --night-text-secondary: #9cc2f0;
+  --night-accent-primary: #2ce6ff;
+  --night-accent-primary-ink: #090f24;
+  --night-accent-secondary: #ffbc2e;
+  --night-accent-secondary-ink: #090f24;
+  --night-accent-tertiary: #4ef2b2;
+  --night-accent-pop: #ff6b7c;
+  --night-hero-panel: rgba(9, 15, 36, 0.84);
+  --night-hero-panel-border: #2ce6ff;
+  --night-shadow-pixel: #040814;
+  --night-status-done-bg: #0d2c26;
+  --night-status-done-fg: #4ef2b2;
+  --night-status-exp-bg: #0e283b;
+  --night-status-exp-fg: #2ce6ff;
+  --night-status-plan-bg: #2e220d;
+  --night-status-plan-fg: #ffbc2e;
+  --night-status-hot-bg: #34131e;
+  --night-status-hot-fg: #ff6b7c;
+  --night-git-0: #162447;
+  --night-git-1: #16496e;
+  --night-git-2: #197ca3;
+  --night-git-3: #1ab7d9;
+  --night-git-4: #4ef2c8;
+
+  /* ---- Active Semantic Tokens (with fallback for older engines) ---- */
+  --surface-primary: var(--day-surface-primary);
+  --surface-elevated: var(--day-surface-elevated);
+  --surface-muted: var(--day-surface-muted);
+  --border-subtle: var(--day-border-subtle);
+  --border-strong: var(--day-border-strong);
+  --text-primary: var(--day-text-primary);
+  --text-secondary: var(--day-text-secondary);
+  --accent-primary: var(--day-accent-primary);
+  --accent-primary-ink: var(--day-accent-primary-ink);
+  --accent-secondary: var(--day-accent-secondary);
+  --accent-secondary-ink: var(--day-accent-secondary-ink);
+  --accent-tertiary: var(--day-accent-tertiary);
+  --accent-pop: var(--day-accent-pop);
+  --hero-panel: var(--day-hero-panel);
+  --hero-panel-border: var(--day-hero-panel-border);
+  --shadow-pixel: var(--day-shadow-pixel);
+  --status-done-bg: var(--day-status-done-bg);
+  --status-done-fg: var(--day-status-done-fg);
+  --status-exp-bg: var(--day-status-exp-bg);
+  --status-exp-fg: var(--day-status-exp-fg);
+  --status-plan-bg: var(--day-status-plan-bg);
+  --status-plan-fg: var(--day-status-plan-fg);
+  --status-hot-bg: var(--day-status-hot-bg);
+  --status-hot-fg: var(--day-status-hot-fg);
+  --git-0: var(--day-git-0);
+  --git-1: var(--day-git-1);
+  --git-2: var(--day-git-2);
+  --git-3: var(--day-git-3);
+  --git-4: var(--day-git-4);
+
+  @media (prefers-color-scheme: dark) {
+    --surface-primary: var(--night-surface-primary);
+    --surface-elevated: var(--night-surface-elevated);
+    --surface-muted: var(--night-surface-muted);
+    --border-subtle: var(--night-border-subtle);
+    --border-strong: var(--night-border-strong);
+    --text-primary: var(--night-text-primary);
+    --text-secondary: var(--night-text-secondary);
+    --accent-primary: var(--night-accent-primary);
+    --accent-primary-ink: var(--night-accent-primary-ink);
+    --accent-secondary: var(--night-accent-secondary);
+    --accent-secondary-ink: var(--night-accent-secondary-ink);
+    --accent-tertiary: var(--night-accent-tertiary);
+    --accent-pop: var(--night-accent-pop);
+    --hero-panel: var(--night-hero-panel);
+    --hero-panel-border: var(--night-hero-panel-border);
+    --shadow-pixel: var(--night-shadow-pixel);
+    --status-done-bg: var(--night-status-done-bg);
+    --status-done-fg: var(--night-status-done-fg);
+    --status-exp-bg: var(--night-status-exp-bg);
+    --status-exp-fg: var(--night-status-exp-fg);
+    --status-plan-bg: var(--night-status-plan-bg);
+    --status-plan-fg: var(--night-status-plan-fg);
+    --status-hot-bg: var(--night-status-hot-bg);
+    --status-hot-fg: var(--night-status-hot-fg);
+    --git-0: var(--night-git-0);
+    --git-1: var(--night-git-1);
+    --git-2: var(--night-git-2);
+    --git-3: var(--night-git-3);
+    --git-4: var(--night-git-4);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-primary: light-dark(var(--day-surface-primary), var(--night-surface-primary));
+    --surface-elevated: light-dark(var(--day-surface-elevated), var(--night-surface-elevated));
+    --surface-muted: light-dark(var(--day-surface-muted), var(--night-surface-muted));
+    --border-subtle: light-dark(var(--day-border-subtle), var(--night-border-subtle));
+    --border-strong: light-dark(var(--day-border-strong), var(--night-border-strong));
+    --text-primary: light-dark(var(--day-text-primary), var(--night-text-primary));
+    --text-secondary: light-dark(var(--day-text-secondary), var(--night-text-secondary));
+    --accent-primary: light-dark(var(--day-accent-primary), var(--night-accent-primary));
+    --accent-primary-ink: light-dark(var(--day-accent-primary-ink), var(--night-accent-primary-ink));
+    --accent-secondary: light-dark(var(--day-accent-secondary), var(--night-accent-secondary));
+    --accent-secondary-ink: light-dark(var(--day-accent-secondary-ink), var(--night-accent-secondary-ink));
+    --accent-tertiary: light-dark(var(--day-accent-tertiary), var(--night-accent-tertiary));
+    --accent-pop: light-dark(var(--day-accent-pop), var(--night-accent-pop));
+    --hero-panel: light-dark(var(--day-hero-panel), var(--night-hero-panel));
+    --hero-panel-border: light-dark(var(--day-hero-panel-border), var(--night-hero-panel-border));
+    --shadow-pixel: light-dark(var(--day-shadow-pixel), var(--night-shadow-pixel));
+    --status-done-bg: light-dark(var(--day-status-done-bg), var(--night-status-done-bg));
+    --status-done-fg: light-dark(var(--day-status-done-fg), var(--night-status-done-fg));
+    --status-exp-bg: light-dark(var(--day-status-exp-bg), var(--night-status-exp-bg));
+    --status-exp-fg: light-dark(var(--day-status-exp-fg), var(--night-status-exp-fg));
+    --status-plan-bg: light-dark(var(--day-status-plan-bg), var(--night-status-plan-bg));
+    --status-plan-fg: light-dark(var(--day-status-plan-fg), var(--night-status-plan-fg));
+    --status-hot-bg: light-dark(var(--day-status-hot-bg), var(--night-status-hot-bg));
+    --status-hot-fg: light-dark(var(--day-status-hot-fg), var(--night-status-hot-fg));
+    --git-0: light-dark(var(--day-git-0), var(--night-git-0));
+    --git-1: light-dark(var(--day-git-1), var(--night-git-1));
+    --git-2: light-dark(var(--day-git-2), var(--night-git-2));
+    --git-3: light-dark(var(--day-git-3), var(--night-git-3));
+    --git-4: light-dark(var(--day-git-4), var(--night-git-4));
+  }
+
+  /* ---- Typography ---- */
+  --font-pixel: 'Pixelify Sans', 'Silkscreen', ui-monospace, monospace;
+  --font-micro: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---- Spacing & Layout ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --radius-px: 2px;
+  --radius-sm: 4px;
+  --container-max: 1160px;
+  --prose-max: 720px;
+
+  /* Browser UI theming */
+  accent-color: var(--accent-primary);
+  scrollbar-color: var(--border-strong) var(--surface-muted);
+}
+
+/* Explicit selector overrides for theme-branching HTML media & non-color rules */
+:root {
+  --is-dark: 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+    --is-dark: 1;
+  }
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) {
+  --is-dark: 1;
+}
+
+/* Display toggles for Day/Night paired scenes without relying purely on JS classes */
+.only-dark {
+  display: none !important;
+}
+.only-light {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .only-light {
+    display: none !important;
+  }
+  :root:not(:has(> head > meta[name='color-scheme'][content='light'])) .only-dark {
+    display: block !important;
+  }
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) .only-light {
+  display: none !important;
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) .only-dark {
+  display: block !important;
+}

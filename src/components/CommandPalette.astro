@@ -1,0 +1,263 @@
+---
+import { SITE } from '../config/site';
+import PixelIcon from './PixelIcon.astro';
+
+const items = [
+  { label: 'Home', href: '/', desc: 'Hero world & overview', kind: 'page' },
+  { label: 'Projects', href: '/projects', desc: 'Featured builds & archive', kind: 'page' },
+  { label: 'PastePop', href: '/projects/pastepop', desc: 'Project case study', kind: 'page' },
+  { label: 'Blog', href: '/blog', desc: 'Notes & engineering essays', kind: 'page' },
+  { label: 'Lab', href: '/lab', desc: 'Inference & eval experiments', kind: 'page' },
+  { label: 'Research', href: '/research', desc: 'Papers read & implemented', kind: 'page' },
+  { label: 'Books', href: '/books', desc: 'Reading log', kind: 'page' },
+  { label: 'About', href: '/about', desc: 'Bio, skills & resume', kind: 'page' },
+  { label: 'Now', href: '/now', desc: 'Currently building & learning', kind: 'page' },
+  { label: 'Contact', href: '/contact', desc: 'Get in touch', kind: 'page' },
+  { label: 'Switch to Day World', action: 'theme-light', desc: 'Sunlit Solarpunk Terrace', kind: 'action' },
+  { label: 'Switch to Night World', action: 'theme-dark', desc: 'Starlight Electric Loft', kind: 'action' },
+  { label: 'Use System Theme', action: 'theme-system', desc: 'Follow OS preference', kind: 'action' },
+  { label: 'Open GitHub Profile', href: `https://github.com/${SITE.githubUsername}`, desc: `@${SITE.githubUsername}`, kind: 'external' },
+];
+---
+
+<dialog id="command-palette" closedby="any" aria-labelledby="cmd-palette-title" class="cmd-dialog">
+  <div class="cmd-header">
+    <PixelIcon name="search" size={18} />
+    <h1 id="cmd-palette-title" class="visually-hidden">Command Palette</h1>
+    <label for="cmd-input" class="visually-hidden">Search pages and actions</label>
+    <input
+      id="cmd-input"
+      type="search"
+      placeholder="Jump to page or switch world..."
+      autocomplete="off"
+      autofocus
+    />
+    <form method="dialog">
+      <button type="submit" class="cmd-close" aria-label="Close command palette">
+        <kbd>Esc</kbd>
+      </button>
+    </form>
+  </div>
+
+  <ul id="cmd-list" class="cmd-list" role="listbox" aria-label="Commands">
+    {items.map((item, idx) => (
+      <li
+        class="cmd-item"
+        data-label={item.label.toLowerCase()}
+        data-desc={item.desc.toLowerCase()}
+        data-href={item.href ?? ''}
+        data-action={item.action ?? ''}
+        data-external={item.kind === 'external' ? '1' : '0'}
+        role="option"
+        aria-selected={idx === 0 ? 'true' : 'false'}
+      >
+        <button type="button" class="cmd-btn">
+          <span class="cmd-main">
+            <PixelIcon name={item.kind === 'action' ? 'sparkles' : item.kind === 'external' ? 'external' : 'arrow-right'} size={14} />
+            <strong>{item.label}</strong>
+          </span>
+          <span class="cmd-desc">{item.desc}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <p id="cmd-empty" class="cmd-empty" hidden>No matching commands.</p>
+</dialog>
+
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById('command-palette');
+    const input = document.getElementById('cmd-input');
+    const list = document.getElementById('cmd-list');
+    const empty = document.getElementById('cmd-empty');
+    if (!dialog || !input || !list || !empty) return;
+
+    // Fallback light-dismiss for Safari where closedby may be unsupported
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+      dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+    }
+
+    const items = Array.from(list.querySelectorAll('.cmd-item'));
+    let activeIdx = 0;
+
+    function getVisible() {
+      return items.filter((el) => !el.hidden);
+    }
+
+    function updateActive(nextIdx) {
+      const visible = getVisible();
+      if (!visible.length) return;
+      activeIdx = ((nextIdx % visible.length) + visible.length) % visible.length;
+      items.forEach((el) => el.setAttribute('aria-selected', 'false'));
+      visible[activeIdx].setAttribute('aria-selected', 'true');
+      visible[activeIdx].scrollIntoView({ block: 'nearest' });
+    }
+
+    function filter() {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      items.forEach((el) => {
+        const hay = `${el.dataset.label} ${el.dataset.desc}`;
+        const match = !q || hay.includes(q);
+        el.hidden = !match;
+        if (match) shown++;
+      });
+      empty.hidden = shown > 0;
+      updateActive(0);
+    }
+
+    function runItem(el) {
+      const action = el.dataset.action;
+      const href = el.dataset.href;
+      dialog.close();
+      if (action && action.startsWith('theme-')) {
+        const mode = action.replace('theme-', '');
+        window.dispatchEvent(new CustomEvent('portfolio:set-theme', { detail: { mode } }));
+        return;
+      }
+      if (href) {
+        if (el.dataset.external === '1') {
+          window.open(href, '_blank', 'noopener,noreferrer');
+        } else {
+          window.location.href = href;
+        }
+      }
+    }
+
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', (e) => {
+      const visible = getVisible();
+      if (!visible.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateActive(activeIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateActive(activeIdx - 1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        runItem(visible[activeIdx]);
+      }
+    });
+
+    items.forEach((el) => {
+      el.querySelector('button')?.addEventListener('click', () => runItem(el));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dialog.open) {
+          dialog.close();
+        } else {
+          input.value = '';
+          filter();
+          dialog.showModal();
+        }
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-open-palette]');
+      if (btn) {
+        input.value = '';
+        filter();
+        dialog.showModal();
+      }
+    });
+  })();
+</script>
+
+<style>
+  .cmd-dialog {
+    width: min(560px, calc(100vw - 2rem));
+    padding: 0;
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    box-shadow: 6px 6px 0 var(--shadow-pixel);
+    margin: min(14vh, 7rem) auto auto;
+  }
+  .cmd-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 2px solid var(--border-subtle);
+  }
+  .cmd-header input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+  }
+  .cmd-header input:focus {
+    outline: none;
+  }
+  .cmd-close {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+  .cmd-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  .cmd-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.75rem;
+    background: transparent;
+    border: 1.5px solid transparent;
+    border-radius: var(--radius-px);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+  }
+  .cmd-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .cmd-desc {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .cmd-item[aria-selected='true'] .cmd-btn,
+  .cmd-btn:hover {
+    background: var(--surface-muted);
+    border-color: var(--accent-primary);
+  }
+  .cmd-empty {
+    padding: 1.25rem;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+  @media (max-width: 480px) {
+    .cmd-desc {
+      display: none;
+    }
+  }
+</style>
