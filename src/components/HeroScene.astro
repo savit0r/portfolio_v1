@@ -194,11 +194,6 @@ import MenuIcon from './MenuIcon.astro';
             if (p.x < 0 || p.y > H) { p.x = Math.random() * W; p.y = 20 + Math.random() * 90; }
             ctx.fillStyle = Math.sin(t + p.phase) > 0 ? 'rgba(79,209,217,0.75)' : 'rgba(255,225,130,0.55)';
             ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
-          } else if (p.kind === 'waterfall') {
-            p.y += 0.38;
-            if (p.y > 195) p.y = 148;
-            ctx.fillStyle = 'rgba(255,253,246,0.82)';
-            ctx.fillRect(38 + (p.x % 24), Math.round(p.y), 1, 2);
           } else {
             p.x += p.vx;
             if (p.x > W) p.x = 0;
@@ -281,34 +276,6 @@ import MenuIcon from './MenuIcon.astro';
     border-inline: 1px solid var(--border-subtle);
     border-bottom: 1px solid var(--border-subtle);
   }
-  .profile-bio,
-  .exp-sub,
-  .social-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem 0.72rem;
-    padding-block: 0.05rem;
-  }
-
-  .social-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 4px;
-    color: var(--text-secondary);
-    text-decoration: none;
-    flex-shrink: 0;
-    transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
-  }
-  .social-link:hover {
-    color: var(--text-primary);
-    background: var(--surface-muted);
-    transform: translateY(-1px);
-  }
-
   .icon-links {
     overflow-wrap: anywhere;
   }
