@@ -1,17 +1,24 @@
 export const SITE = {
   name: 'Rohit Satre',
-  title: 'Rohit Satre — Pixel-Art AI Engineering Portfolio',
+  title: 'Rohit Satre — Software Engineer & AI Portfolio',
   headline: 'Building intelligence. One experiment at a time.',
   description:
-    'Software engineer exploring AI engineering, LLM inference, and evaluation systems.',
-  role: 'Software Engineer · AI Engineering, LLM Inference & Evals',
-  availability: 'PLACEHOLDER — Confirm current availability before launch',
-  email: '', // Owner to supply verified email
-  githubUsername: 'savit0r', // From provided repo URL https://github.com/savit0r/portfolio_v1.git
+    'Computer Engineering graduate skilled in backend development, AI-powered applications, and microservices architecture.',
+  role: 'Software Engineer · Backend, AI & Microservices',
+  availability: 'Seeking a Software Developer role focused on backend engineering and AI-driven products.',
+  email: 'rohitsatre05@gmail.com',
+  githubUsername: 'savit0r',
+  linkedinUrl: 'https://www.linkedin.com/in/rohit-satre/',
   repoUrl: 'https://github.com/savit0r/portfolio_v1',
-  siteUrl: 'https://rohitsatre.dev', // Placeholder canonical domain — update before deploy
+  siteUrl: 'https://rohitsatre.dev', // Update before public deploy if using a custom domain
   socials: [
+    { label: 'X', href: 'https://x.com/techrow_v0', icon: 'x' as const },
     { label: 'GitHub', href: 'https://github.com/savit0r', icon: 'github' as const },
+    { label: 'Instagram', href: 'https://www.instagram.com/techrow_v0/', icon: 'instagram' as const },
+    { label: 'Threads', href: 'https://www.threads.com/@techrow_v0', icon: 'threads' as const },
+    { label: 'Medium', href: 'https://medium.com/@techrow_v0', icon: 'medium' as const },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rohit-satre/', icon: 'linkedin' as const },
+    { label: 'Email', href: 'mailto:rohitsatre05@gmail.com', icon: 'mail' as const },
   ],
   nav: [
     { label: 'Projects', href: '/projects' },

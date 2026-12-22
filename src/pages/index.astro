@@ -3,26 +3,36 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroScene from '../components/HeroScene.astro';
 import GitMap from '../components/GitMap.astro';
+import PixelIcon from '../components/PixelIcon.astro';
 
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 4);
+  .slice(0, 2);
 
 const posts = (await getCollection('blog'))
   .filter((p) => !p.data.draft)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 4);
+  .slice(0, 3);
+
+const routes = [
+  { idx: '01', cat: 'LIBRARY', label: 'Starlight Research Library', href: '/research', cta: 'Open library', desc: 'Papers tracked honestly as Reading, Read, Implemented, or Authored.', preview: 'library' },
+  { idx: '02', cat: 'SHELF', label: 'Books I read', href: '/books', cta: 'View shelf', desc: 'Verified selections with notes and reading status.', preview: 'book' },
+  { idx: '03', cat: 'LAB', label: 'Experiments & evals', href: '/lab', cta: 'Enter lab', desc: 'Reproducible LLM inference & eval logs, failures, and lessons.', preview: 'flask' },
+  { idx: '04', cat: 'ARCHIVE', label: 'Projects I built', href: '/projects', cta: 'Browse work', desc: 'Completed builds, active experiments, and planned ideas.', preview: 'code' },
+  { idx: '05', cat: 'JOURNAL', label: 'Posts I wrote', href: '/blog', cta: 'Read blog', desc: 'MDX engineering essays, design write-ups, and notes.', preview: 'terminal' },
+  { idx: '06', cat: 'NOW', label: 'What I am doing now', href: '/now', cta: 'See snapshot', desc: 'Current building, learning, and reading focus.', preview: 'sparkles' },
+];
 ---
 
 <BaseLayout preloadHero={true}>
   <HeroScene />
 
-  <!-- Experience — signature dashed wireframe box with + corner marks -->
+  <!-- Experience -->
   <section class="home-section" aria-labelledby="experience-heading">
     <div class="container">
       <h2 id="experience-heading" class="section-heading">Experience</h2>
 
-      <div class="corner-box exp-box">
+      <div class="corner-box">
         <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
         <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
         <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
@@ -31,17 +41,17 @@ const posts = (await getCollection('blog'))
         <ol class="exp-list">
           <li class="exp-item">
             <div class="exp-row">
-              <h3 class="exp-role">Software Engineer · AI Systems</h3>
-              <span class="exp-date">Dates pending</span>
+              <h3 class="exp-role">Cybotronics — Frontend Intern</h3>
+              <span class="exp-date">Dec 2024 – Feb 2025</span>
             </div>
-            <p class="exp-sub">Supply verified role, organization &amp; factual highlights in <code>src/pages/about.astro</code></p>
+            <p class="exp-sub">Built 10+ reusable ReactJS &amp; Tailwind CSS components (-25% dev time), integrated REST APIs, and cut rendering delays by 20–30%.</p>
           </li>
           <li class="exp-item">
             <div class="exp-row">
-              <h3 class="exp-role">Open Source &amp; Experiments</h3>
-              <span class="exp-date">Active</span>
+              <h3 class="exp-role">PG-Diploma in DAC · CDAC Pune</h3>
+              <span class="exp-date">Feb 2026</span>
             </div>
-            <p class="exp-sub">Building LLM inference, evaluation tooling &amp; pixel-art web systems on GitHub (<code>@savit0r</code>)</p>
+            <p class="exp-sub">Score: 82.75% · B.E. Computer Engineering, MMIT Pune (Jun 2024, GPA: 8.79)</p>
           </li>
         </ol>
       </div>
@@ -55,67 +65,85 @@ const posts = (await getCollection('blog'))
     </div>
   </section>
 
-  <!-- Subtle wave divider -->
   <div class="wave-divider" aria-hidden="true">
     <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
       <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
     </svg>
   </div>
 
-  <!-- GitHub Activity -->
+  <!-- Borderless Github heatmap -->
   <GitMap />
 
-  <!-- Subtle wave divider -->
   <div class="wave-divider" aria-hidden="true">
     <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
       <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
     </svg>
   </div>
 
-  <!-- Projects — crisp 2-col preview cards with subtle schematic pixel art tops -->
+  <!-- Projects — heyalok dashed + corner-mark cards with SOURCE pill -->
   <section class="home-section" aria-labelledby="projects-heading">
     <div class="container">
-      <div class="section-head-row">
-        <h2 id="projects-heading" class="section-heading">Projects</h2>
-        <a href="/projects" class="section-more">All projects →</a>
-      </div>
+      <h2 id="projects-heading" class="section-heading">Projects</h2>
 
       <div class="proj-grid">
         {projects.map((p, i) => (
-          <a href={`/projects/${p.id}`} class="pixel-card proj-card">
-            <div class={`proj-preview proj-preview--${i % 2}`} aria-hidden="true">
+          <article class="corner-box proj-card">
+            <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+            <a href={`/projects/${p.id}`} class={`proj-preview proj-preview--${i % 2}`} aria-label={`View ${p.data.title}`}>
               {i % 2 === 0 ? (
                 <div class="mini-ui">
-                  <div class="mini-bar"><span class="mini-dot"></span><span class="mini-label">CLIPBOARD</span><span class="mini-badge">DRAFT</span></div>
+                  <div class="mini-bar"><span class="mini-label">5+ SERVICES</span><span class="mini-badge">JWT/IPFS</span></div>
                   <div class="mini-slots">
-                    <span class="mini-slot">item:1</span>
-                    <span class="mini-slot">item:2</span>
-                    <span class="mini-slot mini-slot--dash">+</span>
+                    <span class="mini-slot">gateway</span>
+                    <span class="mini-slot">eureka</span>
+                    <span class="mini-slot mini-slot--dash">lms</span>
                   </div>
                 </div>
               ) : (
                 <div class="mini-ui">
-                  <div class="mini-bar"><span class="mini-dot mini-dot--cyan"></span><span class="mini-label">SPRITE 384×216</span><span class="mini-badge">PNG</span></div>
+                  <div class="mini-bar"><span class="mini-label">API KEYS</span><span class="mini-badge">PG 17</span></div>
                   <div class="mini-bars">
                     <span class="b1"></span><span class="b2"></span><span class="b3"></span>
                   </div>
                 </div>
               )}
-            </div>
+            </a>
+
             <div class="proj-body">
-              <div class="proj-top">
-                <h3 class="pixel-heading proj-title">{p.data.title}</h3>
-                <span class={`badge badge--${p.data.status}`}>{p.data.status}</span>
-              </div>
+              <h3 class="proj-title">
+                <a href={`/projects/${p.id}`}>{p.data.title}</a>
+              </h3>
               <p class="proj-desc">{p.data.summary}</p>
-              {p.data.stack.length > 0 && (
-                <div class="proj-tags">
-                  {p.data.stack.slice(0, 4).map((t) => <span class="tag">{t}</span>)}
-                </div>
+            </div>
+
+            <div class="proj-foot">
+              <span class="proj-lang">
+                <span class={`lang-dot lang-dot--${p.data.status}`} aria-hidden="true"></span>
+                <span>{p.data.stack[0] ?? p.data.status}</span>
+              </span>
+              {p.data.repoUrl ? (
+                <a href={p.data.repoUrl} target="_blank" rel="noopener noreferrer" class="src-pill">
+                  <span>Source ↗</span>
+                </a>
+              ) : (
+                <a href={`/projects/${p.id}`} class="src-pill">
+                  <span>Details →</span>
+                </a>
               )}
             </div>
-          </a>
+          </article>
         ))}
+      </div>
+
+      <div class="pill-cta-row">
+        <a href="/projects" class="pill-cta">
+          <span>Show all projects</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </section>
@@ -124,164 +152,257 @@ const posts = (await getCollection('blog'))
   {posts.length > 0 && (
     <section class="home-section" aria-labelledby="writing-heading">
       <div class="container">
-        <div class="section-head-row">
-          <h2 id="writing-heading" class="section-heading">Writing</h2>
-          <a href="/blog" class="section-more">All posts →</a>
-        </div>
-        <div class="corner-box list-box">
+        <h2 id="writing-heading" class="section-heading">Writing</h2>
+        <p class="sub-eyebrow">Engineering notes, pixel-art pipeline guides, and experiments.</p>
+
+        <div class="corner-box">
           <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
           <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
           <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
           <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
-          <div class="ed-list">
+
+          <div class="extras-list">
             {posts.map((post) => (
-              <a href={`/blog/${post.id}`} class="ed-row writing-row">
-                <span class="post-title">{post.data.title}</span>
-                <time datetime={post.data.pubDate.toISOString()} class="post-date">
-                  {post.data.pubDate.toISOString().slice(0, 10)}
-                </time>
+              <a href={`/blog/${post.id}`} class="extra-row">
+                <span class="extra-icon" aria-hidden="true">
+                  <PixelIcon name="terminal" size={14} />
+                </span>
+                <span class="extra-body">
+                  <span class="extra-top">
+                    <span class="extra-title">{post.data.title}</span>
+                    <time datetime={post.data.pubDate.toISOString()} class="extra-date">
+                      {post.data.pubDate.toISOString().slice(0, 10)}
+                    </time>
+                  </span>
+                  <span class="extra-desc">{post.data.description}</span>
+                </span>
+                <span class="extra-arrow" aria-hidden="true">→</span>
               </a>
             ))}
           </div>
+        </div>
+
+        <div class="pill-cta-row">
+          <a href="/blog" class="pill-cta">
+            <span>All posts</span>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>
   )}
 
-  <!-- More to explore — Starlight Library strip -->
+  <!-- Interactive ROUTE INDEX ("More to explore") — matches heyalok.com signature index! -->
   <section class="home-section" aria-labelledby="explore-heading">
     <div class="container">
-      <h2 id="explore-heading" class="section-heading">More to explore</h2>
-      <a href="/research" class="lib-strip" aria-label="Open the Starlight Research Library">
-        <img
-          src="/assets/shared/library-banner.png"
-          alt="Pixel-art Starlight Research Library beneath a starry skylight dome."
-          width="384"
-          height="216"
-          class="lib-img pixel-art"
-          loading="lazy"
-          decoding="async"
-        />
-        <span class="lib-scrim" aria-hidden="true"></span>
-        <span class="lib-copy">
-          <span class="pixel-heading lib-title">Starlight Library</span>
-          <span class="lib-sub">Research notes, books, lab experiments &amp; now</span>
-        </span>
-      </a>
-      <div class="explore-links">
-        <a href="/research">Research</a>
-        <a href="/books">Books</a>
-        <a href="/lab">Lab</a>
-        <a href="/now">Now</a>
-        <a href="/about">About</a>
-        <a href="/contact">Contact</a>
+      <div class="index-head">
+        <div>
+          <p class="section-label">Index</p>
+          <h2 id="explore-heading" class="section-heading" style="margin-bottom: 0;">More to explore</h2>
+        </div>
+        <p class="index-sub">The rest of the site, one door at a time.</p>
+      </div>
+
+      <div class="corner-box index-box" data-route-index>
+        <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+        <div class="index-bar">
+          <span class="index-bar-left"><span class="idx-dot" aria-hidden="true"></span>ROUTE INDEX</span>
+          <span class="index-bar-right">{String(routes.length).padStart(2, '0')} entries</span>
+        </div>
+
+        <div class="index-split">
+          <ul class="index-list">
+            {routes.map((r, i) => (
+              <li>
+                <a
+                  href={r.href}
+                  class="index-row"
+                  data-route-row
+                  data-active={i === 0 ? 'true' : 'false'}
+                  data-cat={r.cat}
+                  data-idx={r.idx}
+                  data-label={r.label}
+                  data-desc={r.desc}
+                  data-cta={r.cta}
+                  data-href={r.href}
+                  data-preview={r.preview}
+                >
+                  <span class="idx-num">{r.idx}</span>
+                  <span class="idx-cat">{r.cat}</span>
+                  <span class="idx-label">{r.label}</span>
+                  <span class="idx-arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div class="index-preview" aria-live="polite">
+            <div class="prev-top">
+              <span id="prev-cat">{routes[0].cat}</span>
+              <span id="prev-idx">{routes[0].idx}</span>
+            </div>
+            <div class="prev-visual" id="prev-visual">
+              <img
+                src="/assets/shared/library-banner.png"
+                alt="Starlight Research Library pixel-art preview"
+                width="384"
+                height="216"
+                class="prev-img pixel-art"
+              />
+            </div>
+            <div class="prev-copy">
+              <h3 id="prev-title" class="pixel-heading prev-title">{routes[0].label}</h3>
+              <p id="prev-desc" class="prev-desc">{routes[0].desc}</p>
+              <a id="prev-link" href={routes[0].href} class="src-pill">
+                <span id="prev-cta">{routes[0].cta} →</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </BaseLayout>
 
-<style>
-  .exp-box { padding: 0; }
-  .exp-list { list-style: none; margin: 0; padding: 0; }
-  .exp-item { padding: 1rem 1.25rem; }
-  .exp-item + .exp-item { border-top: 1px dashed var(--border-subtle); }
-  .exp-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.35rem 0.75rem;
-  }
-  .exp-role { font-family: var(--font-sans); font-size: 0.98rem; font-weight: 600; color: var(--text-primary); }
-  .exp-date { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); font-variant-numeric: tabular-nums; }
-  .exp-sub { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem; }
+<script is:inline>
+  (() => {
+    const rows = Array.from(document.querySelectorAll('[data-route-row]'));
+    const prevCat = document.getElementById('prev-cat');
+    const prevIdx = document.getElementById('prev-idx');
+    const prevTitle = document.getElementById('prev-title');
+    const prevDesc = document.getElementById('prev-desc');
+    const prevLink = document.getElementById('prev-link');
+    const prevCta = document.getElementById('prev-cta');
+    const prevVisual = document.getElementById('prev-visual');
+    if (!rows.length || !prevCat || !prevIdx || !prevTitle || !prevDesc || !prevLink || !prevCta || !prevVisual) return;
 
-  .proj-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.85rem;
-  }
-  @media (min-width: 560px) {
-    .proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .proj-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    text-decoration: none;
-  }
+    const libImg = prevVisual.innerHTML;
+    const glyphMap = {
+      book: 'BOOK',
+      flask: 'LAB',
+      code: 'DEV',
+      terminal: 'LOG',
+      sparkles: 'NOW',
+    };
+
+    function activate(row) {
+      rows.forEach((r) => r.setAttribute('data-active', r === row ? 'true' : 'false'));
+      prevCat.textContent = row.dataset.cat || '';
+      prevIdx.textContent = row.dataset.idx || '';
+      prevTitle.textContent = row.dataset.label || '';
+      prevDesc.textContent = row.dataset.desc || '';
+      prevLink.setAttribute('href', row.dataset.href || '/');
+      prevCta.textContent = `${row.dataset.cta || 'Open'} →`;
+      if (row.dataset.preview === 'library') {
+        prevVisual.innerHTML = libImg;
+      } else {
+        const tag = glyphMap[row.dataset.preview] || 'OPEN';
+        prevVisual.innerHTML = `<div class="prev-glyph"><span class="pixel-heading">[ ${tag} ]</span></div>`;
+      }
+    }
+
+    rows.forEach((row) => {
+      row.addEventListener('mouseenter', () => activate(row));
+      row.addEventListener('focus', () => activate(row));
+    });
+  })();
+</script>
+
+<style>
+  .exp-list { list-style: none; margin: 0; padding: 0; }
+  .exp-item { padding: 1.05rem 1.2rem; }
+  .exp-item + .exp-item { border-top: 1px dashed var(--border-subtle); }
+  .exp-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 0.75rem; }
+  .exp-role { font-family: var(--font-sans); font-size: 0.96rem; font-weight: 600; color: var(--text-primary); }
+  .exp-date { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+  .exp-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); margin-top: 0.25rem; }
+
+  .sub-eyebrow { font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin: -0.45rem 0 0.75rem; }
+
+  /* Projects dashed + corner cards */
+  .proj-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+  @media (min-width: 560px) { .proj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .proj-card { display: flex; flex-direction: column; }
   .proj-preview {
-    height: 112px;
-    padding: 0.75rem;
+    height: 120px;
+    padding: 0.85rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-bottom: 1px solid var(--border-subtle);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 8%, var(--surface-muted)), var(--surface-elevated));
+    text-decoration: none;
+    border-bottom: 1px dashed var(--border-subtle);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 8%, var(--surface-muted)), transparent);
   }
   .proj-preview--1 {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-tertiary) 10%, var(--surface-muted)), var(--surface-elevated));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-tertiary) 10%, var(--surface-muted)), transparent);
   }
-  .mini-ui {
-    width: 100%;
-    height: 100%;
-    border: 1px dashed var(--border-strong);
-    border-radius: 4px;
-    padding: 0.5rem 0.6rem;
-    display: grid;
-    gap: 0.45rem;
-    background: color-mix(in srgb, var(--surface-primary) 72%, transparent);
-  }
+  .mini-ui { width: 100%; height: 100%; border: 1px dashed var(--border-strong); border-radius: 4px; padding: 0.5rem 0.65rem; display: grid; gap: 0.45rem; background: color-mix(in srgb, var(--surface-primary) 62%, transparent); }
   .mini-bar { display: flex; align-items: center; gap: 0.35rem; font-family: var(--font-mono); font-size: 0.58rem; color: var(--text-dim); letter-spacing: 0.06em; }
-  .mini-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent-primary); }
-  .mini-dot--cyan { background: var(--accent-tertiary); }
   .mini-badge { margin-left: auto; border: 1px solid var(--border-subtle); padding: 0 4px; border-radius: 2px; }
   .mini-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; align-items: center; }
-  .mini-slot {
-    font-family: var(--font-mono);
-    font-size: 0.6rem;
-    text-align: center;
-    padding: 0.5rem 0.25rem;
-    border: 1px solid var(--border-subtle);
-    border-radius: 3px;
-    color: var(--text-secondary);
-    background: var(--surface-elevated);
-  }
+  .mini-slot { font-family: var(--font-mono); font-size: 0.6rem; text-align: center; padding: 0.45rem 0.25rem; border: 1px solid var(--border-subtle); border-radius: 3px; color: var(--text-secondary); background: var(--surface-elevated); }
   .mini-slot--dash { border-style: dashed; color: var(--text-dim); }
   .mini-bars { display: flex; flex-direction: column; gap: 5px; justify-content: center; }
-  .mini-bars span { display: block; height: 6px; border-radius: 1px; background: var(--accent-tertiary); opacity: 0.55; }
+  .mini-bars span { display: block; height: 6px; border-radius: 1px; background: var(--accent-tertiary); opacity: 0.6; }
   .mini-bars .b1 { width: 82%; background: var(--accent-primary); }
   .mini-bars .b2 { width: 58%; }
   .mini-bars .b3 { width: 92%; background: var(--accent-secondary); }
 
-  .proj-body { padding: 0.85rem 0.95rem; display: grid; gap: 0.45rem; }
-  .proj-top { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .proj-title { font-size: 1.08rem; font-weight: 600; color: var(--text-primary); }
+  .proj-body { padding: 0.9rem 1rem 0.65rem; display: grid; gap: 0.35rem; flex: 1; }
+  .proj-title { font-family: var(--font-sans); font-size: 1.05rem; font-weight: 600; }
+  .proj-title a { text-decoration: none; color: var(--text-primary); }
+  .proj-title a:hover { text-decoration: underline; }
   .proj-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.48; }
-  .proj-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.1rem; }
+  .proj-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 1rem; border-top: 1px dashed var(--border-subtle); }
+  .proj-lang { display: inline-flex; align-items: center; gap: 0.38rem; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); text-transform: capitalize; }
+  .lang-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--accent-primary); }
+  .lang-dot--completed { background: var(--accent-tertiary); }
+  .lang-dot--experimental { background: #38bdf8; }
+  .src-pill { display: inline-flex; align-items: center; padding: 0.25rem 0.6rem; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); text-decoration: none; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--surface-primary); }
+  .src-pill:hover { color: var(--text-primary); border-color: var(--border-strong); }
 
-  .list-box { padding: 0.25rem 0.9rem; }
-  .writing-row { margin-inline: 0; padding-inline: 0; }
-  .post-title { font-size: 0.92rem; font-weight: 500; color: var(--text-primary); }
-  .post-date { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); white-space: nowrap; }
+  /* Writing / Extras card */
+  .extras-list { display: grid; }
+  .extra-row { display: grid; grid-template-columns: 34px 1fr auto; gap: 0.75rem; align-items: center; padding: 0.85rem 1rem; text-decoration: none; transition: background-color 140ms var(--ease-out); }
+  .extra-row + .extra-row { border-top: 1px dashed var(--border-subtle); }
+  .extra-row:hover { background: var(--row-hover); }
+  .extra-icon { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-dim); background: var(--surface-primary); }
+  .extra-body { display: grid; gap: 0.2rem; min-width: 0; }
+  .extra-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.4rem; }
+  .extra-title { font-size: 0.94rem; font-weight: 600; color: var(--text-primary); }
+  .extra-date { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); }
+  .extra-desc { font-size: 0.78rem; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .extra-arrow { color: var(--text-dim); }
 
-  .lib-strip {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 128px;
-    overflow: hidden;
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    text-decoration: none;
-  }
-  .lib-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; transition: transform 280ms var(--ease-out); }
-  .lib-strip:hover .lib-img { transform: scale(1.025); }
-  .lib-scrim { position: absolute; inset: 0; background: linear-gradient(to right, rgba(11, 11, 14, 0.82), rgba(11, 11, 14, 0.25) 65%, transparent); }
-  .lib-copy { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding-inline: 1rem; gap: 0.15rem; }
-  .lib-title { font-size: 1.2rem; font-weight: 600; color: #f4f4f5; }
-  .lib-sub { font-family: var(--font-mono); font-size: 0.7rem; color: rgba(244, 244, 245, 0.82); }
-  .explore-links { display: flex; flex-wrap: wrap; gap: 0.35rem 1.05rem; margin-top: 0.75rem; font-family: var(--font-pixel); font-size: 0.9rem; }
-  .explore-links a { color: var(--text-dim); text-decoration: none; }
-  .explore-links a:hover { color: var(--text-primary); }
+  /* ROUTE INDEX ("More to explore") */
+  .index-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; }
+  .index-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); max-width: 24ch; text-align: right; }
+  .index-box { padding: 0; }
+  .index-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.9rem; border-bottom: 1px dashed var(--border-subtle); font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; color: var(--text-dim); }
+  .index-bar-left { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .idx-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent-tertiary); }
+  .index-split { display: grid; grid-template-columns: 1fr; }
+  @media (min-width: 580px) { .index-split { grid-template-columns: 1.45fr 1fr; } }
+  .index-list { list-style: none; margin: 0; padding: 0; }
+  .index-row { display: grid; grid-template-columns: 24px 68px 1fr auto; gap: 0.5rem; align-items: center; padding: 0.72rem 0.9rem; text-decoration: none; border-bottom: 1px dashed var(--border-subtle); color: var(--text-dim); font-size: 0.86rem; transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out); }
+  .index-list li:last-child .index-row { border-bottom: 0; }
+  .index-row[data-active='true'], .index-row:hover { background: var(--row-hover); color: var(--text-primary); }
+  .idx-num, .idx-cat { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.06em; color: var(--text-dim); }
+  .idx-label { font-weight: 500; }
+  .idx-arrow { color: var(--text-dim); }
+  .index-row[data-active='true'] .idx-arrow { color: var(--text-primary); }
+
+  .index-preview { display: none; border-left: 1px dashed var(--border-subtle); padding: 0.85rem; flex-direction: column; justify-content: space-between; gap: 0.75rem; }
+  @media (min-width: 580px) { .index-preview { display: flex; } }
+  .prev-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; color: var(--text-dim); }
+  .prev-visual { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 3px; background: var(--surface-muted); display: flex; align-items: center; justify-content: center; }
+  .prev-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  :global(.prev-glyph) { font-size: 1.4rem; color: var(--text-dim); letter-spacing: 0.08em; }
+  .prev-copy { display: grid; gap: 0.45rem; justify-items: start; }
+  .prev-title { font-size: 1.15rem; font-weight: 600; color: var(--text-primary); }
+  .prev-desc { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; }
 </style>

@@ -2,27 +2,133 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelIcon from '../components/PixelIcon.astro';
 import { SITE } from '../config/site';
+
+const skills = [
+  { group: 'Programming Languages', items: ['Java', 'JavaScript', 'Python'] },
+  {
+    group: 'Frameworks & Technologies',
+    items: ['ReactJS', 'NodeJS', 'Express.js', 'Spring', 'Spring Boot', 'FastAPI', 'MongoDB', 'MySQL', 'Tailwind CSS'],
+  },
+  { group: 'Tools & Platforms', items: ['Git', 'GitHub', 'Vercel', 'Render', 'Docker'] },
+  {
+    group: 'Coursework',
+    items: [
+      'OOP',
+      'DBMS',
+      'Data Structures & Algorithms',
+      'Operating Systems',
+      'Information Security',
+      'Web Technology',
+      'AI/ML',
+      'System Design',
+    ],
+  },
+];
+
+const education = [
+  {
+    degree: 'PG-Diploma in DAC',
+    school: 'Advance Computing Training School (CDAC Pune)',
+    date: 'Feb 2026',
+    score: '82.75%',
+  },
+  {
+    degree: 'B.E. in Computer Engineering',
+    school: "Marathwada Mitra Mandal's Institute of Technology, Pune",
+    date: 'Jun 2024',
+    score: 'GPA: 8.79',
+  },
+  {
+    degree: 'Higher Secondary (HSC)',
+    school: 'Yashwantrao Chavan Institute of Science, Satara',
+    date: 'Mar 2020',
+    score: '81.38%',
+  },
+  {
+    degree: 'Secondary (SSC)',
+    school: 'Hanuman Vidyalaya, Nidhal',
+    date: 'Mar 2018',
+    score: '94.80%',
+  },
+];
 ---
 
-<BaseLayout title="About" description="About Rohit Satre — software engineer exploring AI engineering, LLM inference, and evaluation systems.">
+<BaseLayout title="About" description="About Rohit Satre — Computer Engineering graduate focused on backend engineering, microservices, and AI-driven products.">
   <section class="section">
     <div class="prose-container">
       <p class="eyebrow"><PixelIcon name="sparkles" size={14} /><span>Profile</span></p>
       <h1 class="pixel-heading page-title">About {SITE.name}</h1>
       <p class="page-lead">
-        {SITE.description}
+        Computer Engineering graduate skilled in backend development, AI-powered applications, and microservices
+        architecture, with hands-on experience building REST APIs and full-stack applications. Proficient in Java,
+        Spring Boot, and Python, with foundational knowledge of AI/ML, databases, and system design. Seeking a
+        Software Developer role focused on backend engineering and AI-driven products.
       </p>
 
-      <div class="placeholder-note" style="margin-block: 1.5rem;">
-        <PixelIcon name="terminal" size={18} />
-        <p>
-          <strong>Content awaiting owner verification:</strong> Biography, education, experience timeline, proficiency-grouped skills, verified email, and downloadable <code>public/resume.pdf</code> have intentionally not been fabricated. Supply real details in <code>PLAN.md §3</code> to populate these blocks.
-        </p>
+      <div class="pixel-card block">
+        <div class="block-head">
+          <h2 class="pixel-heading h2">Experience</h2>
+        </div>
+        <div class="exp-entry">
+          <div class="entry-top">
+            <h3 class="entry-title">Cybotronics — Frontend Intern</h3>
+            <span class="entry-meta">Dec 2024 – Feb 2025</span>
+          </div>
+          <ul class="bullet-list">
+            <li>Developed <strong>10+ reusable ReactJS and Tailwind CSS components</strong>, reducing development time by 25%.</li>
+            <li>Integrated frontend and backend through <strong>REST APIs</strong> for seamless data exchange.</li>
+            <li>Built internal dashboards to improve team workflow efficiency.</li>
+            <li>Optimized component structure and state management, reducing rendering delays by <strong>20–30%</strong>.</li>
+            <li>Collaborated with <strong>3–5 team members</strong> to maintain UI consistency across modules.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pixel-card block">
+        <h2 class="pixel-heading h2">Technical Skills</h2>
+        <div class="skills-grid">
+          {skills.map((s) => (
+            <div class="skill-group">
+              <h3 class="skill-label">{s.group}</h3>
+              <div class="tag-row">
+                {s.items.map((item) => (
+                  <span class="tag">{item}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="pixel-card block">
+        <h2 class="pixel-heading h2">Education</h2>
+        <ol class="edu-list">
+          {education.map((ed) => (
+            <li class="edu-item">
+              <div class="entry-top">
+                <h3 class="entry-title">{ed.degree}</h3>
+                <span class="entry-meta">{ed.date}</span>
+              </div>
+              <div class="edu-sub">
+                <span>{ed.school}</span>
+                <span class="edu-score">{ed.score}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div class="pixel-card block">
         <h2 class="pixel-heading h2">Verified Links</h2>
         <ul class="links">
+          <li>
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          </li>
+          <li>
+            <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">
+              LinkedIn — linkedin.com/in/rohit-satre
+            </a>
+          </li>
           <li>
             <a href={`https://github.com/${SITE.githubUsername}`} target="_blank" rel="noopener noreferrer">
               GitHub — @{SITE.githubUsername}
@@ -35,21 +141,28 @@ import { SITE } from '../config/site';
           </li>
         </ul>
       </div>
-
-      <div class="pixel-card block">
-        <h2 class="pixel-heading h2">Resume</h2>
-        <p style="color: var(--text-secondary);">
-          Place your accessible PDF at <code>public/resume.pdf</code> and this section will expose a direct download button.
-        </p>
-      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
-  .page-lead { color: var(--text-secondary); font-size: 1.05rem; margin-top: 0.6rem; }
-  .block { padding: 1.35rem; margin-top: 1.25rem; display: grid; gap: 0.7rem; }
+  .page-lead { color: var(--text-secondary); font-size: 0.98rem; line-height: 1.65; margin-top: 0.65rem; }
+  .block { padding: 1.25rem; margin-top: 1.25rem; display: grid; gap: 0.85rem; }
   .h2 { font-size: 1.35rem; }
-  .links { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
+  .exp-entry { display: grid; gap: 0.5rem; }
+  .entry-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 1rem; }
+  .entry-title { font-size: 0.98rem; font-weight: 600; color: var(--text-primary); }
+  .entry-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); white-space: nowrap; }
+  .bullet-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55; }
+  .skills-grid { display: grid; gap: 0.9rem; }
+  .skill-group { display: grid; gap: 0.4rem; }
+  .skill-label { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .edu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
+  .edu-item { padding-bottom: 0.75rem; border-bottom: 1px dashed var(--border-subtle); display: grid; gap: 0.25rem; }
+  .edu-item:last-child { padding-bottom: 0; border-bottom: 0; }
+  .edu-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; font-size: 0.85rem; color: var(--text-secondary); }
+  .edu-score { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-primary); }
+  .links { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; font-size: 0.9rem; }
 </style>
