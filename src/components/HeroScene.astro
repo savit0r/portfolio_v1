@@ -1,26 +1,27 @@
 ---
 import { SITE } from '../config/site';
-import PixelIcon from './PixelIcon.astro';
+import SocialIcon from './SocialIcon.astro';
+import MenuIcon from './MenuIcon.astro';
 ---
 
 <section class="profile-hero" aria-label="Profile">
   <!-- Full-column crisp pixel banner strip (heyalok-style h-44) -->
   <div class="banner-box" data-hero-stage>
     <img
-      src="/assets/day/hero-scene.png"
-      alt="Pixel-art sunlit treehouse terrace overlooking turquoise waterfalls and emerald cliffs."
-      width="384"
-      height="216"
-      class="banner-img pixel-art only-light"
+      src="/assets/day/hero-scene.webp"
+      alt="Sunlit samurai standing in a windswept pink meadow overlooking a snow-capped mountain and drifting petals."
+      width="1280"
+      height="720"
+      class="banner-img banner-img--day only-light"
       fetchpriority="high"
       decoding="async"
     />
     <img
-      src="/assets/night/hero-scene.png"
-      alt="Pixel-art starry observatory loft at night with cyan moonlight rays and warm lantern."
-      width="384"
-      height="216"
-      class="banner-img pixel-art only-dark"
+      src="/assets/night/hero-scene.webp"
+      alt="Moonlit samurai holding a glowing crimson blade in a dark red field beneath a full moon and silhouetted tree."
+      width="1280"
+      height="720"
+      class="banner-img banner-img--night only-dark"
       fetchpriority="high"
       decoding="async"
     />
@@ -38,19 +39,19 @@ import PixelIcon from './PixelIcon.astro';
   <div class="container profile-header">
     <div class="avatar-frame">
       <img
-        src="/assets/day/avatar.png"
-        alt="Pixel-art portrait of Rohit Satre on the sunlit terrace"
-        width="88"
-        height="88"
-        class="avatar-img pixel-art only-light"
+        src="/assets/day/avatar.webp"
+        alt="Profile avatar for Rohit Satre in bright mode"
+        width="108"
+        height="108"
+        class="avatar-img only-light"
         fetchpriority="high"
       />
       <img
-        src="/assets/night/avatar.png"
-        alt="Pixel-art portrait of Rohit Satre in the starlight loft"
-        width="92"
-        height="92"
-        class="avatar-img pixel-art only-dark"
+        src="/assets/night/avatar.webp"
+        alt="Profile avatar for Rohit Satre in dark mode"
+        width="108"
+        height="108"
+        class="avatar-img only-dark"
         fetchpriority="high"
       />
     </div>
@@ -69,32 +70,37 @@ import PixelIcon from './PixelIcon.astro';
         </a>
       </div>
 
-      <div class="icon-links" aria-label="Profile links">
-        <a
-          href={`https://github.com/${SITE.githubUsername}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="icon-link"
-          aria-label="GitHub"
-        >
-          <PixelIcon name="github" size={14} />
-        </a>
-        <span class="slash-sep" aria-hidden="true">/</span>
+      <div class="social-links" aria-label="Social links">
+        {SITE.socials.map((s) => (
+          <a
+            href={s.href}
+            target={s.href.startsWith('http') ? '_blank' : undefined}
+            rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            class="social-link"
+            aria-label={s.label}
+            title={s.label}
+          >
+            <SocialIcon name={s.icon} size={15} />
+          </a>
+        ))}
+      </div>
+
+      <div class="icon-links" aria-label="Profile navigation">
         <a href="/blog" class="icon-link" aria-label="Blog">
-          <PixelIcon name="terminal" size={14} />
+          <MenuIcon name="blog" size={16} />
           <span>Blog</span>
         </a>
         <a href="/projects" class="icon-link" aria-label="Works">
-          <PixelIcon name="code" size={14} />
+          <MenuIcon name="works" size={16} />
           <span>Works</span>
         </a>
         <span class="slash-sep" aria-hidden="true">/</span>
         <a href="/research" class="icon-link" aria-label="Research">
-          <PixelIcon name="book" size={14} />
+          <MenuIcon name="research" size={16} />
           <span>Research</span>
         </a>
         <a href="/lab" class="icon-link" aria-label="Lab">
-          <PixelIcon name="flask" size={14} />
+          <MenuIcon name="lab" size={16} />
           <span>Lab</span>
         </a>
       </div>
@@ -110,7 +116,7 @@ import PixelIcon from './PixelIcon.astro';
       <button type="button" class="scene-chip" data-hotspot="screen">monitors</button>
       <button type="button" class="scene-chip" data-hotspot="mug">coffee</button>
       <button type="button" class="scene-chip" data-hotspot="lamp">switch world</button>
-      <span id="hero-status" class="scene-status" aria-live="polite">384×216 pixel sprite</span>
+      <span id="hero-status" class="scene-status" aria-live="polite">1280×720 hero banner</span>
     </div>
   </div>
 </section>
@@ -144,7 +150,7 @@ import PixelIcon from './PixelIcon.astro';
       const count = dark ? 40 : 30;
       for (let i = 0; i < count; i++) {
         particles.push({
-          kind: dark ? (i < 16 ? 'star' : 'mote') : (i < 12 ? 'waterfall' : 'pollen'),
+          kind: dark ? (i < 16 ? 'star' : 'mote') : 'pollen',
           x: Math.random() * W,
           y: 25 + Math.random() * 165,
           vx: dark ? -0.04 - Math.random() * 0.06 : 0.05 + Math.random() * 0.09,
@@ -229,7 +235,7 @@ import PixelIcon from './PixelIcon.astro';
       if (statusEl) statusEl.textContent = msg;
       if (announcer) announcer.textContent = msg;
       clearTimeout(timer);
-      timer = setTimeout(() => { if (statusEl) statusEl.textContent = '384×216 pixel sprite'; }, 2800);
+      timer = setTimeout(() => { if (statusEl) statusEl.textContent = '1280×720 hero banner'; }, 2800);
     }
 
     document.querySelectorAll('.scene-strip [data-hotspot]').forEach((btn) => {
@@ -277,6 +283,32 @@ import PixelIcon from './PixelIcon.astro';
   }
   .profile-bio,
   .exp-sub,
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.72rem;
+    padding-block: 0.05rem;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .social-link:hover {
+    color: var(--text-primary);
+    background: var(--surface-muted);
+    transform: translateY(-1px);
+  }
+
   .icon-links {
     overflow-wrap: anywhere;
   }
@@ -288,9 +320,10 @@ import PixelIcon from './PixelIcon.astro';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 62% 48%;
     pointer-events: none;
   }
+  .banner-img--day { object-position: 50% 48%; }
+  .banner-img--night { object-position: 50% 54%; }
   .banner-fx { z-index: 2; }
   .banner-fade {
     position: absolute;
@@ -376,22 +409,50 @@ import PixelIcon from './PixelIcon.astro';
   }
   .handle:hover { color: var(--text-primary); }
 
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.72rem;
+    padding-block: 0.05rem;
+  }
+
+  .social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .social-link:hover {
+    color: var(--text-primary);
+    background: var(--surface-muted);
+    transform: translateY(-1px);
+  }
+
   .icon-links {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 0.55rem;
+    gap: 0.4rem 0.72rem;
     font-family: var(--font-pixel);
-    font-size: 0.84rem;
+    font-size: 0.96rem;
+    line-height: 1;
     color: var(--text-primary);
   }
 
   .icon-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.34rem;
     color: var(--text-primary);
     text-decoration: none;
+    line-height: 1;
     transition: opacity 140ms var(--ease-out);
   }
   .icon-link:hover { opacity: 0.65; }

@@ -1,15 +1,16 @@
 ---
 import PixelIcon from './PixelIcon.astro';
+import MenuIcon from './MenuIcon.astro';
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) =>
   href === '/' ? currentPath === '/' : currentPath.startsWith(href);
 
 const navItems = [
-  { label: 'Home', href: '/', icon: 'sparkles' as const },
-  { label: 'Blog', href: '/blog', icon: 'terminal' as const },
-  { label: 'Works', href: '/projects', icon: 'code' as const },
-  { label: 'Lab', href: '/lab', icon: 'flask' as const },
+  { label: 'Home', href: '/', icon: 'home' as const },
+  { label: 'Blog', href: '/blog', icon: 'blog' as const },
+  { label: 'Works', href: '/projects', icon: 'works' as const },
+  { label: 'Lab', href: '/lab', icon: 'lab' as const },
 ];
 ---
 
@@ -58,7 +59,7 @@ const navItems = [
             class="nav-link"
             aria-current={isActive(item.href) ? 'page' : undefined}
           >
-            <PixelIcon name={item.icon} size={13} />
+            <MenuIcon name={item.icon} size={15} />
             <span>{item.label}</span>
           </a>
         ))}
@@ -268,10 +269,11 @@ const navItems = [
   .nav-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.28rem;
-    padding-block: 0.2rem;
+    gap: 0.34rem;
+    padding-block: 0.22rem;
     font-family: var(--font-pixel);
-    font-size: 0.95rem;
+    font-size: 1.04rem;
+    line-height: 1;
     color: var(--text-dim);
     text-decoration: none;
     white-space: nowrap;
@@ -355,7 +357,26 @@ const navItems = [
     font-size: 0.72rem;
     line-height: 1.3;
     margin-top: 14px;
-    opacity: 0.85;
+    padding: 0.28rem 0.5rem;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--surface-primary) 92%, transparent);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    opacity: 0.92;
+  }
+  .theme-callout svg {
+    color: var(--text-primary);
+    background: transparent;
+  }
+  @media (prefers-color-scheme: light) {
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='dark']))) .theme-callout svg {
+      color: #efead2;
+      filter: drop-shadow(0 1px 2px rgba(9, 36, 68, 0.75));
+    }
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .theme-callout svg {
+    color: #efead2;
+    filter: drop-shadow(0 1px 2px rgba(9, 36, 68, 0.75));
   }
   @media (min-width: 1120px) {
     .theme-callout {
