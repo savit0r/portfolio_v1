@@ -1,0 +1,648 @@
+---
+// "pixel" — interactive pet cat resting at top-right of .page-sheet, continuously
+// playing with a pink woolen yarn ball (no cursor chasing).
+// - Bright (Day) mode: Black cat + Pink woolen ball
+// - Dark (Night) mode: White cat + Pink woolen ball
+// - Cycles through 4 gentle moves (tail-watch, paw bat, crouch/pounce, double-tap nudge).
+// - Hovering Pixel reveals its name pill: "pixel".
+---
+
+<div class="pixel-cat-layer" id="pixel-cat-layer" aria-hidden="true">
+  <div
+    class="visit-badge"
+    id="pixel-visit-badge"
+    title="Visitor count activates after deployment"
+    aria-label="Portfolio visitors"
+  >
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+    <span id="pixel-visit-count">—</span>
+  </div>
+  <canvas id="pixel-cat-canvas" class="pixel-cat-canvas pixel-art"></canvas>
+  <button
+    type="button"
+    id="pixel-cat-hitbox"
+    class="pixel-cat-hitbox"
+    tabindex="-1"
+    aria-label="pixel the cat"
+    title="pixel"
+  >
+    <span class="pixel-name-tag" id="pixel-name-tag">pixel</span>
+  </button>
+</div>
+
+<script is:inline>
+  (() => {
+    const layer = document.getElementById('pixel-cat-layer');
+    const canvas = document.getElementById('pixel-cat-canvas');
+    const hitbox = document.getElementById('pixel-cat-hitbox');
+    const nameTag = document.getElementById('pixel-name-tag');
+    const visitBadge = document.getElementById('pixel-visit-badge');
+    const visitCount = document.getElementById('pixel-visit-count');
+    const sheet = document.querySelector('.page-sheet');
+    if (!layer || !canvas || !hitbox || !nameTag || !sheet) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const PX = 2; // Crisp 2× pixel scale -> cat is ~42×32px (slightly bigger than cursor, subtle & cute!)
+
+    function isDarkNow() {
+      const c = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
+      if (c === 'dark') return true;
+      if (c === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    // Color legend:
+    //  'B' = main fur (black in Day / white in Night)
+    //  'S' = subtle shaded fur / stripes
+    //  'H' = soft fur highlight
+    //  'E' = eye
+    //  'I' = inner ear / tiny nose blush (pink)
+    function palette() {
+      if (isDarkNow()) {
+        // Dark mode: WHITE cat
+        return {
+          B: '#f4f4f8',
+          S: '#d2d4e2',
+          H: '#ffffff',
+          E: '#1f2333',
+          I: '#f4a3c0',
+          ballMain: '#ee7ca6',
+          ballLight: '#ffb8d2',
+          ballDark: '#bd4a76',
+          string: '#f499ba',
+          shadow: 'rgba(255, 255, 255, 0.11)',
+        };
+      }
+      // Bright mode: BLACK cat
+      return {
+        B: '#1d1e24',
+        S: '#111217',
+        H: '#383a47',
+        E: '#fde68a',
+        I: '#f29ab9',
+        ballMain: '#ec6e9b',
+        ballLight: '#ffb5cf',
+        ballDark: '#b33f6b',
+        string: '#e66e99',
+        shadow: 'rgba(24, 24, 27, 0.12)',
+      };
+    }
+
+    // Hand-crafted compact 18×16 realistic kitten matrices (shorter body, softer round head, arched S-tail, facing RIGHT)
+    const FRAMES = {
+      sit: [
+        '..................',
+        '...........B...B..',
+        '..........BII.BIB.',
+        '..........BBBBBBB.',
+        '.SH.......BHBHBBB.',
+        '..B.......BBBBEBB.',
+        '..B.......BBBBBI..',
+        '..B..SSSS.BBBBB...',
+        '..B.BBBBBBBBBBB...',
+        '..BBBBBBBSBBBBB...',
+        '...BBBBBBBBBBBB...',
+        '...BBBBBBBBBBBB...',
+        '....SBBBBBB..BB...',
+        '....BB..BBB..BB...',
+        '....BB...BB..BB...',
+        '....HH...HH..HH...',
+      ],
+      blink: [
+        '..................',
+        '...........B...B..',
+        '..........BII.BIB.',
+        '..........BBBBBBB.',
+        '.SH.......BHBHBBB.',
+        '..B.......BEEEBBB.',
+        '..B.......BBBBBI..',
+        '..B..SSSS.BBBBB...',
+        '..B.BBBBBBBBBBB...',
+        '..BBBBBBBSBBBBB...',
+        '...BBBBBBBBBBBB...',
+        '...BBBBBBBBBBBB...',
+        '....SBBBBBB..BB...',
+        '....BB..BBB..BB...',
+        '....BB...BB..BB...',
+        '....HH...HH..HH...',
+      ],
+      bat: [
+        '..................',
+        '...........B...B..',
+        '..........BII.BIB.',
+        '..........BBBBBBB.',
+        '..SH......BHBHBBB.',
+        '..B.......BBBBEBB.',
+        '..B.......BBBBBI..',
+        '..B..SSSS.BBBBB...',
+        '..B.BBBBBBBBBBB...',
+        '..BBBBBBBSBBBBBB..',
+        '...BBBBBBBBBBBBBB.',
+        '...BBBBBBBB..BBBH.',
+        '....SBBBBB...BB...',
+        '....BB..BBB..BB...',
+        '....BB...BB..HH...',
+        '....HH...HH.......',
+      ],
+      crouch: [
+        '..................',
+        '..................',
+        '..................',
+        'SH................',
+        '.B.........B...B..',
+        '..B.......BII.BIB.',
+        '..BB.SSSS.BBBBBBB.',
+        '...BBBBBBBBHBHBBB.',
+        '...BBBBBBBSBBBEBB.',
+        '....BBBBBBBBBBBI..',
+        '....BBBBBBBBBBB...',
+        '....SBBBBBBBBBBB..',
+        '.....BB.BBB..BBH..',
+        '.....BB..BB..HH...',
+        '.....HH..HH.......',
+        '..................',
+      ],
+      hop1: [
+        '..................',
+        '..................',
+        '...........B...B..',
+        'SH........BII.BIB.',
+        '.BB..SSSS.BBBBBBB.',
+        '..BBBBBBBBBBBBBBB.',
+        '...BBBBBBBSBBBEBB.',
+        '...BBBBBBBBBBBBBI.',
+        '....BBBBBBBBBBBB..',
+        '...BB.BBBBBBB.BB..',
+        '..BB...BBBB...BB..',
+        '..HH...B..B...HH..',
+        '..................',
+        '..................',
+        '..................',
+        '..................',
+      ],
+      hop2: [
+        '..................',
+        '...........B...B..',
+        '..........BII.BIB.',
+        '..........BBBBBBB.',
+        '.SH.......BHBHBBB.',
+        '..B..SSSS.BBBBEBB.',
+        '..B.BBBBBBBBBBBI..',
+        '..BBBBBBBSBBBBB...',
+        '...BBBBBBBBBBBB...',
+        '...BBBBBBBBBBB....',
+        '....BB.BBB..BB....',
+        '....BB..BB..BB....',
+        '....HH..HH..HH....',
+        '..................',
+        '..................',
+        '..................',
+      ],
+      tailL: [
+        '..................',
+        '...........B...B..',
+        '..........BII.BIB.',
+        '..........BBBBBBB.',
+        '..HS......BHBHBBB.',
+        '...B......BBBBEBB.',
+        '..B.......BBBBBI..',
+        '..B..SSSS.BBBBB...',
+        '..B.BBBBBBBBBBB...',
+        '..BBBBBBBSBBBBB...',
+        '...BBBBBBBBBBBB...',
+        '...BBBBBBBBBBBB...',
+        '....SBBBBBB..BB...',
+        '....BB..BBB..BB...',
+        '....BB...BB..BB...',
+        '....HH...HH..HH...',
+      ],
+    };
+
+    const BALL = [
+      '..LLL..',
+      '.LMMML.',
+      'LMDMMDL',
+      'MMMDMMM',
+      'MDMMMDM',
+      '.DMMMD.',
+      '..DDD..',
+    ];
+
+    // State anchored in .page-sheet local CSS pixels
+    let sheetW = 672;
+    let sheetH = 1200;
+    let homeX = 560; // Top-right beside ROHIT SATRE / @savit0r & links
+    let homeY = 236;
+
+    let catX = homeX;
+    let catY = homeY;
+    let facing = -1; // Faces LEFT toward the pink yarn ball & menu
+    let hopHeight = 0;
+
+    // Pink woolen yarn ball state
+    let ballX = homeX - 42;
+    let ballY = homeY;
+    let ballVx = 0;
+    let ballVy = 0;
+    let ballRot = 0;
+
+    // Playful rest choreography: 4 distinct cute moves!
+    // 0: tail-swish watch, 1: paw-bat yarn ball, 2: crouch & playful pounce, 3: double-tap roll nudge
+    let moveIdx = 0;
+    let moveTimer = 2.4;
+    let moveSubT = 0;
+    let blinkTimer = 3.2;
+    let isHovered = false;
+
+    function updateMetrics() {
+      const r = sheet.getBoundingClientRect();
+      sheetW = Math.max(300, r.width);
+      sheetH = Math.max(400, r.height);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(sheetW * dpr);
+      canvas.height = Math.round(sheetH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+
+      // Locate top-right resting spot cleanly right below hero banner, across from ROHIT SATRE / menus
+      const banner = sheet.querySelector('.banner-box');
+      const header = sheet.querySelector('.site-header');
+      let perchY = 248;
+      if (banner) {
+        const br = banner.getBoundingClientRect();
+        perchY = Math.round(br.bottom - r.top + 66);
+      } else if (header) {
+        const hr = header.getBoundingClientRect();
+        perchY = Math.round(hr.bottom - r.top + 56);
+      }
+      // Keep cleanly on right side on desktop; tuck closer on narrow screens
+      homeX = Math.round(sheetW - (sheetW < 480 ? 34 : 58));
+      homeY = Math.max(120, Math.min(340, perchY));
+
+      if (visitBadge) {
+        visitBadge.style.top = `${Math.max(8, homeY - 62)}px`;
+        visitBadge.style.right = `${sheetW < 480 ? 12 : 20}px`;
+      }
+
+      catX = homeX;
+      catY = homeY;
+      ballX = Math.max(homeX - 78, Math.min(homeX - 24, ballX || homeX - 42));
+      ballY = homeY;
+    }
+
+    // ---- Post-deployment Visitor Counter (first-party /api/visits, zero fake numbers) ----
+    async function loadVisits() {
+      if (!visitCount || !visitBadge) return;
+      const host = window.location.hostname;
+      const isLocal =
+        !host ||
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host === '[::1]' ||
+        host.endsWith('.local');
+      if (isLocal) {
+        visitCount.textContent = '—';
+        visitBadge.title = 'Live visitor count starts after deployment';
+        return;
+      }
+
+      const SESSION_KEY = 'portfolio_visit_counted';
+      let alreadyCounted = false;
+      try { alreadyCounted = sessionStorage.getItem(SESSION_KEY) === '1'; } catch {}
+
+      try {
+        const res = await fetch('/api/visits', {
+          method: alreadyCounted ? 'GET' : 'POST',
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data?.count === 'number' && Number.isFinite(data.count)) {
+          visitCount.textContent = data.count.toLocaleString();
+          visitBadge.title = `${data.count.toLocaleString()} portfolio visit${data.count === 1 ? '' : 's'}`;
+          if (!alreadyCounted) {
+            try { sessionStorage.setItem(SESSION_KEY, '1'); } catch {}
+          }
+        }
+      } catch {
+        // Stay gracefully at '—' if offline or endpoint not yet bound
+      }
+    }
+    loadVisits();
+
+    function drawMatrix(matrix, x, y, flipX, colors, scale = PX) {
+      const h = matrix.length;
+      const w = matrix[0].length;
+      for (let row = 0; row < h; row++) {
+        const line = matrix[row];
+        for (let col = 0; col < w; col++) {
+          const ch = line[col];
+          if (ch === '.') continue;
+          const colHex = colors[ch];
+          if (!colHex) continue;
+          ctx.fillStyle = colHex;
+          const drawCol = flipX ? w - 1 - col : col;
+          ctx.fillRect(Math.round(x + drawCol * scale), Math.round(y + row * scale), scale, scale);
+        }
+      }
+    }
+
+    function drawYarnBall(bx, by, rot, p) {
+      // Soft ground shadow
+      ctx.fillStyle = p.shadow;
+      ctx.fillRect(Math.round(bx - 6), Math.round(by - 2), 12, 3);
+
+      // Trailing loose pink yarn string curving softly outward
+      ctx.strokeStyle = p.string;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(bx - 4, by - 2);
+      ctx.quadraticCurveTo(bx - 13, by + 2, bx - 22 - Math.sin(rot * 0.7) * 3, by - 1);
+      ctx.stroke();
+
+      // Rotating crisp pixel wool ball
+      ctx.save();
+      ctx.translate(Math.round(bx), Math.round(by - 7));
+      ctx.rotate(rot);
+      const map = { L: p.ballLight, M: p.ballMain, D: p.ballDark };
+      for (let row = 0; row < BALL.length; row++) {
+        for (let col = 0; col < BALL[row].length; col++) {
+          const ch = BALL[row][col];
+          if (ch === '.') continue;
+          ctx.fillStyle = map[ch];
+          ctx.fillRect(Math.round((col - 3.5) * 2), Math.round((row - 3.5) * 2), 2, 2);
+        }
+      }
+      ctx.restore();
+    }
+
+    function chooseNextMove() {
+      moveIdx = (moveIdx + 1) % 4;
+      moveSubT = 0;
+      if (moveIdx === 0) moveTimer = 2.6;       // Watch & tail swish
+      else if (moveIdx === 1) moveTimer = 2.2;  // Paw bat yarn ball
+      else if (moveIdx === 2) moveTimer = 2.3;  // Crouch & playful pounce
+      else moveTimer = 2.8;                     // Gentle roll & mini-trot
+    }
+
+    function updateHitbox() {
+      const w = 40;
+      const h = 34;
+      hitbox.style.left = `${Math.round(catX - w / 2)}px`;
+      hitbox.style.top = `${Math.round(catY - h - hopHeight + 2)}px`;
+      hitbox.style.width = `${w}px`;
+      hitbox.style.height = `${h}px`;
+      hitbox.style.pointerEvents = 'auto';
+      nameTag.dataset.visible = isHovered ? 'true' : 'false';
+    }
+
+    hitbox.addEventListener('pointerenter', () => { isHovered = true; updateHitbox(); });
+    hitbox.addEventListener('pointerleave', () => { isHovered = false; updateHitbox(); });
+
+    let rafId = null;
+    let lastTs = 0;
+    let t = 0;
+
+    function frame(ts) {
+      if (document.hidden) { rafId = null; return; }
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      t += dt;
+
+      let activeFrame = 'sit';
+      blinkTimer -= dt;
+      const blinking = blinkTimer < 0.14;
+      if (blinkTimer <= 0) blinkTimer = 2.8 + Math.random() * 2.6;
+
+      if (!reduced) {
+        // ---- Stays anchored at top-right perch playing with the pink woolen ball ----
+        moveSubT += dt;
+        moveTimer -= dt;
+        hopHeight = 0;
+        facing = -1;
+
+        const ballMinX = homeX - 78;
+        const ballMaxX = homeX - 24;
+
+        if (moveIdx === 0) {
+          // Move 1: Calm watch + tail swish + cute blink
+          activeFrame = blinking ? 'blink' : Math.sin(t * 3.1) > 0 ? 'tailL' : 'sit';
+        } else if (moveIdx === 1) {
+          // Move 2: Paw bat! Bats the pink yarn ball left, ball wobbles & rolls back gently
+          if (moveSubT > 0.45 && moveSubT < 0.95) {
+            activeFrame = 'bat';
+            if (Math.abs(ballX - (homeX - 38)) < 18 && ballVx > -20) {
+              ballVx = -64;
+              ballVy = -14;
+            }
+          } else {
+            activeFrame = Math.sin(t * 4) > 0.2 ? 'tailL' : 'sit';
+          }
+        } else if (moveIdx === 2) {
+          // Move 3: Crouch wiggle -> playful little pounce hop!
+          if (moveSubT < 0.9) {
+            activeFrame = 'crouch';
+            catX = homeX + Math.sin(moveSubT * 24) * 1.2;
+          } else if (moveSubT < 1.38) {
+            const p = (moveSubT - 0.9) / 0.48;
+            activeFrame = p < 0.65 ? 'hop1' : 'hop2';
+            hopHeight = Math.sin(p * Math.PI) * 11;
+            catX = homeX - Math.sin(p * Math.PI) * 10;
+            if (p > 0.4 && p < 0.55 && ballVx > -10) {
+              ballVx = -48;
+              ballVy = -26;
+            }
+          } else {
+            catX += (homeX - catX) * Math.min(1, dt * 8);
+            activeFrame = blinking ? 'blink' : 'sit';
+          }
+        } else {
+          // Move 4: Double-tap nudge batting the yarn ball back and forth
+          if (moveSubT > 0.3 && moveSubT < 0.65) {
+            activeFrame = 'bat';
+            if (ballVx > -15) ballVx = -38;
+          } else if (moveSubT > 1.2 && moveSubT < 1.65) {
+            activeFrame = 'bat';
+            if (ballVx < 12) ballVx = 42;
+          } else {
+            activeFrame = Math.sin(t * 3.5) > 0 ? 'tailL' : 'sit';
+          }
+        }
+
+        // Update yarn ball physics on the ledge
+        ballX += ballVx * dt;
+        ballY += ballVy * dt;
+        ballVx *= Math.pow(0.18, dt);
+        if (ballY < homeY) {
+          ballVy += 120 * dt;
+        } else {
+          ballY = homeY;
+          if (ballVy > 12) ballVy = -ballVy * 0.38;
+          else ballVy = 0;
+        }
+        if (ballX < ballMinX) { ballX = ballMinX; ballVx = Math.abs(ballVx) * 0.65 + 14; }
+        if (ballX > ballMaxX) { ballX = ballMaxX; ballVx = -Math.abs(ballVx) * 0.55; }
+        ballRot += (ballVx * dt) / 7;
+
+        if (moveTimer <= 0) {
+          catX = homeX;
+          chooseNextMove();
+        }
+      } else {
+        catX = homeX;
+        catY = homeY;
+        ballX = homeX - 42;
+        ballY = homeY;
+        facing = -1;
+        activeFrame = 'bat';
+      }
+
+      // ---- Render ----
+      ctx.clearRect(0, 0, sheetW, sheetH);
+      const p = palette();
+
+      // Pink woolen yarn ball always waits at the top-right resting perch
+      drawYarnBall(ballX, ballY, ballRot, p);
+
+      // Soft ground shadow under Pixel
+      const shadowScale = Math.max(0.55, 1 - hopHeight / 26);
+      ctx.fillStyle = p.shadow;
+      ctx.fillRect(
+        Math.round(catX - 13 * shadowScale),
+        Math.round(catY - 2),
+        Math.round(26 * shadowScale),
+        3,
+      );
+
+      // Draw crisp compact Pixel cat sprite (18×16 scaled 2× = 36×32px)
+      const spriteW = 18 * PX;
+      const spriteH = 16 * PX;
+      drawMatrix(FRAMES[activeFrame] || FRAMES.sit, catX - spriteW / 2, catY - spriteH - hopHeight, facing === -1, p, PX);
+
+      updateHitbox();
+
+      if (!reduced) rafId = requestAnimationFrame(frame);
+      else rafId = null;
+    }
+
+    function start() {
+      updateMetrics();
+      if (!rafId && !document.hidden) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      else if (!document.hidden) start();
+    });
+
+    const ro = new ResizeObserver(() => {
+      updateMetrics();
+      if (reduced) frame(performance.now());
+    });
+    ro.observe(sheet);
+
+    window.addEventListener('portfolio:theme-change', () => {
+      if (reduced) frame(performance.now());
+    });
+    window.addEventListener('pagehide', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+    });
+
+    start();
+  })();
+</script>
+
+<style>
+  .pixel-cat-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 18; /* Floats playfully over content inside .page-sheet, below sticky Header (z-index: 40) */
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .pixel-cat-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .pixel-cat-hitbox {
+    position: absolute;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .visit-badge {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.14rem 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    color: var(--text-dim);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    pointer-events: auto;
+    user-select: none;
+    transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .visit-badge:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .pixel-name-tag {
+    position: absolute;
+    top: 4px;
+    right: calc(100% + 6px);
+    transform: translateX(4px);
+    padding: 0.12rem 0.42rem;
+    font-family: var(--font-pixel);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    color: var(--text-primary);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .pixel-name-tag[data-visible='true'] {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Hide gently on very narrow phones where profile text fills full width */
+  @media (max-width: 430px) {
+    .pixel-cat-layer {
+      display: none;
+    }
+  }
+</style>

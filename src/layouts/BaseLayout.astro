@@ -5,6 +5,8 @@ import { SITE } from '../config/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
+import SakuraEnvironment from '../components/SakuraEnvironment.astro';
+import PixelCat from '../components/PixelCat.astro';
 
 export interface Props {
   title?: string;
@@ -18,7 +20,7 @@ const {
   title = SITE.title,
   description = SITE.description,
   canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.siteUrl).href,
-  ogImage = '/assets/day/hero-scene.png',
+  ogImage = '/assets/day/hero-scene.webp',
   preloadHero = false,
 } = Astro.props;
 
@@ -61,11 +63,24 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     />
 
     {preloadHero && (
-      <link rel="preload" as="image" href="/assets/day/hero-scene.png" media="(prefers-color-scheme: light)" />
+      <link rel="preload" as="image" href="/assets/day/hero-scene.webp" media="(prefers-color-scheme: light)" />
     )}
     {preloadHero && (
-      <link rel="preload" as="image" href="/assets/night/hero-scene.png" media="(prefers-color-scheme: dark)" />
+      <link rel="preload" as="image" href="/assets/night/hero-scene.webp" media="(prefers-color-scheme: dark)" />
     )}
+    <link rel="preload" as="image" href="/assets/day/sakura-tree-l1.png" />
+    <link rel="preload" as="image" href="/assets/day/sakura-tree-l2.png" />
+    <link rel="preload" as="image" href="/assets/day/sakura-tree-l3.png" />
+    <link rel="preload" as="image" href="/assets/day/sakura-tree-r1.png" />
+    <link rel="preload" as="image" href="/assets/day/sakura-tree-r2.png" />
+    <link rel="preload" as="image" href="/assets/day/sakura-tree-r3.png" />
+    <link rel="preload" as="image" href="/assets/night/sakura-tree-l1.png" />
+    <link rel="preload" as="image" href="/assets/night/sakura-tree-l2.png" />
+    <link rel="preload" as="image" href="/assets/night/sakura-tree-l3.png" />
+    <link rel="preload" as="image" href="/assets/night/sakura-tree-r1.png" />
+    <link rel="preload" as="image" href="/assets/night/sakura-tree-r2.png" />
+    <link rel="preload" as="image" href="/assets/night/sakura-tree-r3.png" />
+    <link rel="preload" as="image" href="/assets/night/moon-crescent.png" />
 
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
@@ -77,13 +92,18 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     })} />
   </head>
   <body>
+    <SakuraEnvironment />
     <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
-    <Header />
-    <main id="main-content">
-      <slot />
-    </main>
-    <Footer />
+    <div class="page-sheet">
+      <Header />
+      <main id="main-content">
+        <slot />
+      </main>
+      <Footer />
+      <PixelCat />
+    </div>
     <CommandPalette />
+    <div class="bottom-fade-veil" aria-hidden="true"></div>
 
     <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
@@ -110,5 +130,40 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
         }
       });
     </script>
+    <style>
+      .page-sheet {
+        position: relative;
+        width: 100%;
+        max-width: var(--container-max);
+        min-height: 100dvh;
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--surface-primary);
+        border-inline: 1px solid color-mix(in srgb, var(--border-subtle) 85%, transparent);
+        box-shadow: 0 0 42px rgba(9, 18, 36, 0.22);
+        transition: background-color 800ms ease, border-color 800ms ease;
+      }
+
+      /* Keep the bottom fade veil strictly scoped inside the centered sheet */
+      .bottom-fade-veil {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        height: 2.75rem;
+        pointer-events: none;
+        z-index: 12;
+        background: linear-gradient(to top, var(--surface-primary), transparent);
+      }
+
+      @media (min-width: 720px) {
+        .bottom-fade-veil {
+          left: 50%;
+          right: auto;
+          width: var(--container-max);
+          transform: translateX(-50%);
+        }
+      }
+    </style>
   </body>
 </html>

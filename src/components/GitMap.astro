@@ -1,28 +1,46 @@
 ---
 import { SITE } from '../config/site';
+import PixelIcon from './PixelIcon.astro';
 ---
 
 <section class="home-section" aria-labelledby="github-heading">
   <div class="container">
     <div class="section-head-row">
-      <h2 id="github-heading" class="section-heading">Github</h2>
+      <div class="gh-title-group">
+        <h2 id="github-heading" class="section-heading">Github</h2>
+        <span class="gh-badge-dot" aria-hidden="true">
+          <PixelIcon name="github" size={14} />
+        </span>
+      </div>
       <a
         href={`https://github.com/${SITE.githubUsername}`}
         target="_blank"
         rel="noopener noreferrer"
-        class="section-more"
+        class="gh-pill"
       >
-        @{SITE.githubUsername} →
+        <span>@{SITE.githubUsername}</span>
+        <PixelIcon name="external" size={11} />
       </a>
     </div>
 
-    <div class="pixel-card git-card" data-gitmap data-username={SITE.githubUsername}>
+    <!-- Borderless full-year contribution heatmap directly on canvas (matches heyalok.com) -->
+    <div class="git-open" data-gitmap data-username={SITE.githubUsername}>
       <p class="git-status" data-gitmap-status>
-        Loading recent public events from GitHub…
+        Loading GitHub contributions for @{SITE.githubUsername}…
       </p>
 
       <div class="git-grid-wrap" hidden data-gitmap-grid-wrap>
-        <div class="git-grid" role="list" aria-label="Recent 12 weeks public event density" data-gitmap-grid></div>
+        <div class="git-scroll">
+          <div class="git-months" aria-hidden="true" data-gitmap-months></div>
+          <div class="git-cal-row">
+            <div class="git-days" aria-hidden="true">
+              <span>Mon</span>
+              <span>Wed</span>
+              <span>Fri</span>
+            </div>
+            <div class="git-grid" role="list" aria-label={`Last year GitHub contributions for ${SITE.githubUsername}`} data-gitmap-grid></div>
+          </div>
+        </div>
         <div class="git-meta-row">
           <span class="git-caption" data-gitmap-summary></span>
           <div class="git-legend" aria-hidden="true">
@@ -40,9 +58,7 @@ import { SITE } from '../config/site';
       <ul class="git-events" hidden data-gitmap-events aria-label="Recent public GitHub events"></ul>
 
       <div class="git-fallback" hidden data-gitmap-fallback>
-        <p>
-          Live GitHub feed unavailable right now (offline, rate-limited, or blocked) — no counts fabricated.
-        </p>
+        <p>Live GitHub contribution data unavailable right now — no counts fabricated.</p>
         <a href={`https://github.com/${SITE.githubUsername}`} target="_blank" rel="noopener noreferrer">
           View @{SITE.githubUsername} on GitHub →
         </a>
@@ -58,55 +74,110 @@ import { SITE } from '../config/site';
     const username = root.dataset.username;
     const status = root.querySelector('[data-gitmap-status]');
     const gridWrap = root.querySelector('[data-gitmap-grid-wrap]');
+    const monthsEl = root.querySelector('[data-gitmap-months]');
     const grid = root.querySelector('[data-gitmap-grid]');
     const summary = root.querySelector('[data-gitmap-summary]');
     const eventsList = root.querySelector('[data-gitmap-events]');
     const fallback = root.querySelector('[data-gitmap-fallback]');
-    if (!username || !status || !gridWrap || !grid || !summary || !eventsList || !fallback) return;
+    if (!username || !status || !gridWrap || !monthsEl || !grid || !summary || !eventsList || !fallback) return;
 
-    const CACHE_KEY = `gitmap_cache_${username}_v2`;
+    const CONTRIB_CACHE_KEY = `gitmap_contrib_${username}_v1`;
+    const EVENTS_CACHE_KEY = `gitmap_events_${username}_v1`;
     const TTL = 15 * 60 * 1000;
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-    function renderEvents(events, mode) {
-      status.hidden = true;
-      fallback.hidden = true;
-      if (!Array.isArray(events) || events.length === 0) {
-        gridWrap.hidden = true;
-        eventsList.hidden = true;
-        fallback.hidden = false;
-        return;
-      }
+    function readCache(key) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Date.now() - parsed.ts < TTL) return parsed.data;
+      } catch {}
+      return null;
+    }
 
-      const counts = new Map();
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+    function writeCache(key, data) {
+      try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch {}
+    }
 
-      for (const ev of events) {
-        if (!ev?.created_at) continue;
-        const d = ev.created_at.slice(0, 10);
-        counts.set(d, (counts.get(d) || 0) + 1);
-      }
+    function renderContributions(payload, mode) {
+      const items = payload?.contributions;
+      if (!Array.isArray(items) || items.length === 0) return false;
+
+      // Sort chronologically just in case
+      const sorted = items.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
+      // Align first column cleanly to Sunday so Mon/Wed/Fri labels line up with exact weekdays
+      const firstDate = new Date(`${sorted[0].date}T00:00:00`);
+      const leadingBlanks = firstDate.getDay(); // 0=Sun..6=Sat
+      const padded = [];
+      for (let i = 0; i < leadingBlanks; i++) padded.push(null);
+      for (const item of sorted) padded.push(item);
+
+      const weeks = Math.ceil(padded.length / 7);
+      grid.style.setProperty('--gh-weeks', String(weeks));
+      monthsEl.style.setProperty('--gh-weeks', String(weeks));
 
       grid.innerHTML = '';
-      for (let i = 83; i >= 0; i--) {
-        const dt = new Date(today);
-        dt.setDate(today.getDate() - i);
-        const key = dt.toISOString().slice(0, 10);
-        const c = counts.get(key) || 0;
-        const lv = c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4;
+      for (let i = 0; i < padded.length; i++) {
+        const entry = padded[i];
         const cell = document.createElement('span');
-        cell.className = `git-cell lv-${lv}`;
-        cell.setAttribute('role', 'listitem');
-        cell.setAttribute('aria-label', `${key}: ${c} public event${c === 1 ? '' : 's'}`);
-        cell.title = `${key}: ${c} public event${c === 1 ? '' : 's'}`;
+        if (!entry) {
+          cell.className = 'git-cell is-pad';
+          cell.setAttribute('aria-hidden', 'true');
+        } else {
+          const c = Number(entry.count) || 0;
+          const rawLv = Number(entry.level);
+          const lv = Number.isFinite(rawLv)
+            ? Math.max(0, Math.min(4, rawLv))
+            : c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : c <= 6 ? 3 : 4;
+          cell.className = `git-cell lv-${lv}`;
+          cell.setAttribute('role', 'listitem');
+          const label = `${entry.date}: ${c} contribution${c === 1 ? '' : 's'}`;
+          cell.setAttribute('aria-label', label);
+          cell.title = label;
+        }
         grid.appendChild(cell);
       }
 
-      summary.textContent = `${events.length} recent public events (${mode})`;
-      gridWrap.hidden = false;
+      // Build aligned month labels across top of grid
+      monthsEl.innerHTML = '';
+      let lastMonth = -1;
+      for (let w = 0; w < weeks; w++) {
+        const slot = document.createElement('span');
+        slot.className = 'git-month';
+        // Pick first real day in column w
+        let firstInWeek = null;
+        for (let d = 0; d < 7; d++) {
+          const e = padded[w * 7 + d];
+          if (e) { firstInWeek = e; break; }
+        }
+        if (firstInWeek) {
+          const m = new Date(`${firstInWeek.date}T00:00:00`).getMonth();
+          if (m !== lastMonth && w < weeks - 1) {
+            slot.textContent = MONTHS[m];
+            lastMonth = m;
+          }
+        }
+        monthsEl.appendChild(slot);
+      }
 
+      const total =
+        typeof payload?.total?.lastYear === 'number'
+          ? payload.total.lastYear
+          : sorted.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+      summary.textContent = `${total.toLocaleString()} contribution${total === 1 ? '' : 's'} in the last year (${mode})`;
+
+      status.hidden = true;
+      fallback.hidden = true;
+      gridWrap.hidden = false;
+      return true;
+    }
+
+    function renderEvents(events) {
+      if (!Array.isArray(events) || events.length === 0) return;
       eventsList.innerHTML = '';
-      events.slice(0, 3).forEach((ev) => {
+      events.slice(0, 2).forEach((ev) => {
         const li = document.createElement('li');
         const repoName = ev.repo?.name || 'repository';
         const typeLabel = (ev.type || 'Event').replace(/Event$/, '').toLowerCase();
@@ -117,87 +188,161 @@ import { SITE } from '../config/site';
       eventsList.hidden = false;
     }
 
-    async function load() {
-      try {
-        const raw = sessionStorage.getItem(CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Date.now() - parsed.ts < TTL && Array.isArray(parsed.data)) {
-            renderEvents(parsed.data, 'cached');
-            return;
-          }
-        }
-      } catch {}
+    async function loadContributions() {
+      const cached = readCache(CONTRIB_CACHE_KEY);
+      if (cached && renderContributions(cached, 'cached')) return;
 
       try {
-        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=30`, {
-          headers: { Accept: 'application/vnd.github+json' },
+        const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`, {
+          headers: { Accept: 'application/json' },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch {}
-        renderEvents(data, 'live');
+        if (!renderContributions(data, 'live')) throw new Error('Empty contributions payload');
+        writeCache(CONTRIB_CACHE_KEY, data);
       } catch {
         status.hidden = true;
         gridWrap.hidden = true;
-        eventsList.hidden = true;
         fallback.hidden = false;
       }
     }
 
-    load();
+    async function loadEvents() {
+      const cached = readCache(EVENTS_CACHE_KEY);
+      if (cached) { renderEvents(cached); return; }
+
+      try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=10`, {
+          headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        writeCache(EVENTS_CACHE_KEY, data);
+        renderEvents(data);
+      } catch {}
+    }
+
+    loadContributions();
+    loadEvents();
   })();
 </script>
 
 <style>
-  .git-card {
-    padding: 0.95rem 1rem;
+  .gh-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .gh-badge-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 99px;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+  }
+  .gh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+  }
+  .gh-pill:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+  .git-open {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.65rem;
   }
   .git-status,
   .git-caption,
   .git-fallback {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     color: var(--text-dim);
   }
   .git-grid-wrap {
     display: grid;
-    gap: 0.6rem;
+    gap: 0.5rem;
+  }
+  .git-scroll {
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  .git-months {
+    display: grid;
+    grid-template-columns: repeat(var(--gh-weeks, 53), minmax(8px, 1fr));
+    gap: 2.5px;
+    margin-left: 30px;
+    margin-bottom: 4px;
+    min-width: 560px;
+  }
+  .git-months :global(.git-month) {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    color: var(--text-dim);
+    line-height: 1;
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .git-cal-row {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 6px;
+    align-items: center;
+    min-width: 590px;
+  }
+  .git-days {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding-block: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    color: var(--text-dim);
+    line-height: 1;
   }
   .git-grid {
     display: grid;
-    grid-template-columns: repeat(28, minmax(0, 1fr));
-    gap: 3px;
+    grid-template-columns: repeat(var(--gh-weeks, 53), minmax(8px, 1fr));
+    grid-template-rows: repeat(7, 1fr);
+    grid-auto-flow: column;
+    gap: 2.5px;
   }
-  @media (max-width: 520px) {
-    .git-grid {
-      grid-template-columns: repeat(14, minmax(0, 1fr));
-    }
-  }
-
-  /* CRITICAL: Dynamic cells created in JS don't carry Astro's scoped cid */
   .git-grid :global(.git-cell) {
     display: block;
     width: 100%;
     aspect-ratio: 1 / 1;
     border-radius: 2px;
   }
-
+  .git-grid :global(.git-cell.is-pad) {
+    background: transparent;
+  }
   .legend-swatch {
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 2px;
     flex-shrink: 0;
   }
-
-  .git-card :global(.lv-0) { background: var(--git-0); }
-  .git-card :global(.lv-1) { background: var(--git-1); }
-  .git-card :global(.lv-2) { background: var(--git-2); }
-  .git-card :global(.lv-3) { background: var(--git-3); }
-  .git-card :global(.lv-4) { background: var(--git-4); }
+  .git-open :global(.lv-0) { background: var(--git-0); }
+  .git-open :global(.lv-1) { background: var(--git-1); }
+  .git-open :global(.lv-2) { background: var(--git-2); }
+  .git-open :global(.lv-3) { background: var(--git-3); }
+  .git-open :global(.lv-4) { background: var(--git-4); }
 
   .git-meta-row {
     display: flex;
@@ -205,6 +350,7 @@ import { SITE } from '../config/site';
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
+    padding-left: 30px;
   }
   .git-legend {
     display: inline-flex;
@@ -216,13 +362,13 @@ import { SITE } from '../config/site';
   }
   .git-events {
     list-style: none;
-    margin: 0;
-    padding: 0.6rem 0 0;
+    margin: 0.1rem 0 0;
+    padding: 0.45rem 0 0 30px;
     border-top: 1px dashed var(--border-subtle);
     display: grid;
-    gap: 0.35rem;
+    gap: 0.3rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
   .git-events :global(li) {
     display: flex;
@@ -230,8 +376,8 @@ import { SITE } from '../config/site';
     align-items: center;
     gap: 0.45rem;
   }
-  .git-events :global(.ev-type) { color: var(--accent-tertiary); min-width: 52px; }
+  .git-events :global(.ev-type) { color: var(--accent-tertiary); min-width: 48px; }
   .git-events :global(.ev-date) { margin-left: auto; color: var(--text-dim); }
-  .git-fallback { display: grid; gap: 0.3rem; }
+  .git-fallback { display: grid; gap: 0.25rem; }
   .git-fallback a { color: var(--text-primary); }
 </style>
