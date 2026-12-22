@@ -1,0 +1,1454 @@
+---
+// Layered Day/Night organic pixel-art cherry blossom environment.
+// Approved composition: tall slender pine-structured flowering trees rising strictly
+// from below the viewport bottom (upper 60–65% remains open sky).
+// - ZERO water ripple distortion, ZERO cursor ripple hit-testing, ZERO tiled sky crosshatch.
+// - Smooth 800ms Day/Night crossfade using dedicated artwork layers.
+// - Organic wind controller driving staggered gentle tree/branch sway & low-density petals.
+// - Breeze-coupled stereo foliage Web Audio (muted by default, persisted via localStorage).
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { SAKURA_CONFIG, type SakuraTreeSlot } from '../config/sakura';
+
+const publicDir = path.join(process.cwd(), 'public');
+const hasAsset = (urlPath: string) => fs.existsSync(path.join(publicDir, urlPath.replace(/^\//, '')));
+
+const dayTrees: SakuraTreeSlot[] = SAKURA_CONFIG.trees.day.filter((t) => hasAsset(t.src));
+const nightTrees: SakuraTreeSlot[] = SAKURA_CONFIG.trees.night.filter((t) => hasAsset(t.src));
+const dayRearTrees = dayTrees.filter((t) => t.layer === 'rear');
+const dayFrontTrees = dayTrees.filter((t) => t.layer === 'front');
+const nightRearTrees = nightTrees.filter((t) => t.layer === 'rear');
+const nightFrontTrees = nightTrees.filter((t) => t.layer === 'front');
+
+const hasDayCloudLeft = hasAsset('/assets/day/cloud-left.png');
+const hasDayCloudRight = hasAsset('/assets/day/cloud-right.png');
+const hasNightCloudLeft = hasAsset('/assets/night/cloud-left.png');
+const hasNightCloudRight = hasAsset('/assets/night/cloud-right.png');
+const hasNightMoon = hasAsset('/assets/night/moon-crescent.png');
+
+const treeStyle = (t: SakuraTreeSlot) =>
+  [
+    t.side === 'left'
+      ? `right: calc(50% + ${336 - t.sheetOverlapPx}px)`
+      : `left: calc(50% + ${336 - t.sheetOverlapPx}px)`,
+    `bottom: ${t.offsetY}`,
+    `height: ${t.heightVh}`,
+    `--sway-deg: ${t.swayDeg}deg`,
+    `--sway-dur: ${t.durationSec}s`,
+    `--sway-delay: ${t.delaySec}s`,
+  ].join('; ');
+
+const clientConfig = JSON.stringify({
+  palettes: SAKURA_CONFIG.palettes,
+  wind: SAKURA_CONFIG.wind,
+  petals: SAKURA_CONFIG.petals,
+  stars: SAKURA_CONFIG.stars,
+  shootingStars: SAKURA_CONFIG.shootingStars,
+  creatures: SAKURA_CONFIG.creatures,
+});
+---
+
+<div class="sakura-env" id="sakura-env" aria-hidden="true">
+  <!-- Layer 1: Crossfading Day & Night Sky Backdrops -->
+  <div class="sakura-sky sakura-sky--day"></div>
+  <div class="sakura-sky sakura-sky--night">
+    <canvas id="sakura-stars" class="sakura-stars pixel-art"></canvas>
+    {hasNightMoon && (
+      <img
+        src="/assets/night/moon-crescent.png"
+        alt=""
+        class="sakura-moon pixel-art"
+        width="96"
+        height="96"
+        decoding="async"
+      />
+    )}
+  </div>
+
+  <!-- Layer 2: Ultra-slow drifting atmospheric cloud sprites -->
+  <div class="sakura-clouds sakura-clouds--day">
+    {hasDayCloudLeft && (
+      <img src="/assets/day/cloud-left.png" alt="" class="sakura-cloud sakura-cloud--dl pixel-art" decoding="async" />
+    )}
+    {hasDayCloudRight && (
+      <img src="/assets/day/cloud-right.png" alt="" class="sakura-cloud sakura-cloud--dr pixel-art" decoding="async" />
+    )}
+  </div>
+  <div class="sakura-clouds sakura-clouds--night">
+    {hasNightCloudLeft && (
+      <img src="/assets/night/cloud-left.png" alt="" class="sakura-cloud sakura-cloud--nl pixel-art" decoding="async" />
+    )}
+    {hasNightCloudRight && (
+      <img src="/assets/night/cloud-right.png" alt="" class="sakura-cloud sakura-cloud--nr pixel-art" decoding="async" />
+    )}
+  </div>
+
+  <!-- Layer 3: Rear tall slender cherry blossom trees (behind content column) -->
+  <div class="sakura-trees sakura-trees--rear sakura-trees--day">
+    {dayRearTrees.map((t) => (
+      <div class={`sakura-tree-wrap sakura-tree-wrap--${t.side}`} style={treeStyle(t)}>
+        <div class="sakura-tree-sway" data-tree-theme="day" data-tree-id={t.id}>
+          <img src={t.src} alt="" class="sakura-tree-img pixel-art" decoding="async" />
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="sakura-trees sakura-trees--rear sakura-trees--night">
+    {nightRearTrees.map((t) => (
+      <div class={`sakura-tree-wrap sakura-tree-wrap--${t.side}`} style={treeStyle(t)}>
+        <div class="sakura-tree-sway" data-tree-theme="night" data-tree-id={t.id}>
+          <img src={t.src} alt="" class="sakura-tree-img pixel-art" decoding="async" />
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Layer 4: Primary foreground cherry blossom trees (subtle 10–25px edge kiss on wide desktop) -->
+  <div class="sakura-trees sakura-trees--front sakura-trees--day">
+    {dayFrontTrees.map((t) => (
+      <div
+        class={`sakura-tree-wrap sakura-tree-wrap--${t.side} ${t.overlap ? 'is-overlap' : ''}`}
+        style={treeStyle(t)}
+      >
+        <div class="sakura-tree-sway" data-tree-theme="day" data-tree-id={t.id}>
+          <img src={t.src} alt="" class="sakura-tree-img pixel-art" decoding="async" />
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="sakura-trees sakura-trees--front sakura-trees--night">
+    {nightFrontTrees.map((t) => (
+      <div
+        class={`sakura-tree-wrap sakura-tree-wrap--${t.side} ${t.overlap ? 'is-overlap' : ''}`}
+        style={treeStyle(t)}
+      >
+        <div class="sakura-tree-sway" data-tree-theme="night" data-tree-id={t.id}>
+          <img src={t.src} alt="" class="sakura-tree-img pixel-art" decoding="async" />
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Layer 5: Subtle atmospheric falling cherry blossom petals (low-density canvas) -->
+  <canvas id="sakura-petals" class="sakura-petals pixel-art"></canvas>
+</div>
+
+<!-- Preserved discreet sound toggle (opt-in, localStorage-persisted, breeze-coupled) -->
+<button
+  type="button"
+  class="sound-pill"
+  id="rustle-sound-btn"
+  aria-pressed="false"
+  title="Toggle subtle wind & flower rustling sound (hover flowers after enabling)"
+>
+  <span id="rustle-sound-dot" class="sound-dot" aria-hidden="true"></span>
+  <span id="rustle-sound-label">Sound: Off</span>
+</button>
+
+<script is:inline define:vars={{ clientConfig }}>
+  (() => {
+    const cfg = JSON.parse(clientConfig);
+    const starsCanvas = document.getElementById('sakura-stars');
+    const petalsCanvas = document.getElementById('sakura-petals');
+    const envEl = document.getElementById('sakura-env');
+    const soundBtn = document.getElementById('rustle-sound-btn');
+    const soundLabel = document.getElementById('rustle-sound-label');
+    const soundDot = document.getElementById('rustle-sound-dot');
+    if (!petalsCanvas || !starsCanvas) return;
+
+    const pCtx = petalsCanvas.getContext('2d');
+    const sCtx = starsCanvas.getContext('2d');
+    if (!pCtx || !sCtx) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SOUND_KEY = 'sakura-sound';
+    const PIXEL_SCALE = 2;
+
+    let W = 640;
+    let H = 360;
+    let petals = [];
+    let stars = [];
+    let rafId = null;
+    let lastTs = 0;
+    let elapsed = 0;
+    let wind = cfg.wind.baseIntensity;
+
+    function isDarkNow() {
+      const c = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
+      if (c === 'dark') return true;
+      if (c === 'light') return false;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    // ---- Realistic Low-Volume Leaf-Rustling Web Audio (pink-noise bed + stereo papery micro-grains) ----
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let masterGain = null;
+    let breezeFilter = null;
+    let breezeGain = null;
+    let brushFilter = null;
+    let brushGain = null;
+    let brushPanner = null;
+    let soundEnabled = false;
+    let wantsSound = false;
+    let hoverAudioEnergy = 0;
+    let lastGrainAt = 0;
+
+    try {
+      wantsSound = localStorage.getItem(SOUND_KEY) === 'on';
+    } catch {}
+
+    function initAudio() {
+      if (audioCtx) return true;
+      const AC = window.AudioContext || window['webkitAudioContext'];
+      if (!AC) return false;
+      audioCtx = new AC();
+
+      // Build seamless 4s stereo pink-noise buffer (soft, papery, zero harshness)
+      const len = Math.floor(audioCtx.sampleRate * 4);
+      noiseBuffer = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = noiseBuffer.getChannelData(ch);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+          b6 = white * 0.115926;
+        }
+        const fade = Math.min(4096, Math.floor(len * 0.08));
+        for (let i = 0; i < fade; i++) {
+          const w = i / fade;
+          data[i] = data[i] * w + data[len - fade + i] * (1 - w);
+        }
+      }
+
+      // Layer 1: Ultra-subtle ambient spring breeze bed
+      const breezeSrc = audioCtx.createBufferSource();
+      breezeSrc.buffer = noiseBuffer;
+      breezeSrc.loop = true;
+
+      breezeFilter = audioCtx.createBiquadFilter();
+      breezeFilter.type = 'bandpass';
+      breezeFilter.frequency.value = 500;
+      breezeFilter.Q.value = 0.7;
+      breezeGain = audioCtx.createGain();
+      breezeGain.gain.value = 0.0001;
+
+      // Layer 2: Gentle stereo hover brush swish
+      const brushSrc = audioCtx.createBufferSource();
+      brushSrc.buffer = noiseBuffer;
+      brushSrc.loop = true;
+
+      brushFilter = audioCtx.createBiquadFilter();
+      brushFilter.type = 'bandpass';
+      brushFilter.frequency.value = 1850;
+      brushFilter.Q.value = 1.45;
+      brushGain = audioCtx.createGain();
+      brushGain.gain.value = 0.0001;
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+
+      breezeSrc.connect(breezeFilter);
+      breezeFilter.connect(breezeGain);
+      breezeGain.connect(masterGain);
+
+      brushSrc.connect(brushFilter);
+      brushFilter.connect(brushGain);
+      if (audioCtx.createStereoPanner) {
+        brushPanner = audioCtx.createStereoPanner();
+        brushPanner.pan.value = 0;
+        brushGain.connect(brushPanner);
+        brushPanner.connect(masterGain);
+      } else {
+        brushGain.connect(masterGain);
+      }
+
+      // Low, peaceful master cap
+      masterGain.connect(audioCtx.destination);
+      breezeSrc.start();
+      brushSrc.start(0, 1.37);
+      return true;
+    }
+
+    // Layer 3: Individual delicate leaf/petal crinkle micro-grains (realistic rustle texture!)
+    function triggerLeafRustle(intensity, pan = 0) {
+      if (!soundEnabled || !audioCtx || !noiseBuffer || !masterGain || audioCtx.state !== 'running') return;
+      if (document.hidden) return;
+      const now = audioCtx.currentTime;
+      const c = Math.max(0.08, Math.min(1, intensity));
+      hoverAudioEnergy = Math.max(hoverAudioEnergy, c);
+
+      if (brushPanner) brushPanner.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, pan)), now, 0.06);
+      brushFilter.frequency.setTargetAtTime(1450 + c * 1550 + Math.random() * 240, now, 0.05);
+      brushGain.gain.setTargetAtTime(0.035 + c * 0.14, now, 0.045);
+
+      const ms = performance.now();
+      if (ms - lastGrainAt < 42) return;
+      lastGrainAt = ms;
+
+      const grains = c > 0.55 ? 2 : 1;
+      for (let g = 0; g < grains; g++) {
+        const startOffset = Math.random() * (noiseBuffer.duration - 0.18);
+        const startAt = now + g * (0.025 + Math.random() * 0.03);
+        const dur = 0.045 + Math.random() * 0.065;
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1900 + Math.random() * 2600, startAt);
+        bp.Q.setValueAtTime(2.1 + Math.random() * 1.9, startAt);
+
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1100, startAt);
+
+        const env = audioCtx.createGain();
+        const peak = (0.04 + c * 0.095) * (0.7 + Math.random() * 0.4);
+        env.gain.setValueAtTime(0.0001, startAt);
+        env.gain.exponentialRampToValueAtTime(peak, startAt + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+
+        src.connect(bp);
+        bp.connect(hp);
+        hp.connect(env);
+
+        if (audioCtx.createStereoPanner) {
+          const p = audioCtx.createStereoPanner();
+          p.pan.setValueAtTime(Math.max(-0.9, Math.min(0.9, pan + (Math.random() - 0.5) * 0.25)), startAt);
+          env.connect(p);
+          p.connect(masterGain);
+        } else {
+          env.connect(masterGain);
+        }
+
+        src.start(startAt, startOffset, dur + 0.02);
+        src.stop(startAt + dur + 0.03);
+      }
+    }
+
+    function updateAudioFromWind(dt) {
+      if (!soundEnabled || !audioCtx || audioCtx.state !== 'running' || !breezeGain || !brushGain) return;
+      const now = audioCtx.currentTime;
+      // Subtle low master volume (0.34 max) so rustling feels intimate and calm
+      const target = document.hidden ? 0.0001 : 0.34;
+      masterGain.gain.setTargetAtTime(target, now, 0.25);
+
+      const level = Math.max(0.06, Math.min(1, wind));
+      breezeFilter.frequency.setTargetAtTime(420 + level * 320, now, 0.25 + dt * 0.1);
+      breezeGain.gain.setTargetAtTime(0.035 + level * 0.08, now, 0.35);
+
+      // Softly decay hover brush back to silence
+      hoverAudioEnergy *= Math.pow(0.08, dt);
+      if (hoverAudioEnergy < 0.015) {
+        hoverAudioEnergy = 0;
+        brushGain.gain.setTargetAtTime(0.0001, now, 0.18);
+      } else {
+        brushGain.gain.setTargetAtTime(hoverAudioEnergy * 0.13, now, 0.09);
+      }
+    }
+
+    function syncSoundBtn() {
+      if (!soundBtn || !soundLabel || !soundDot) return;
+      const active = soundEnabled;
+      soundBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      soundLabel.textContent = active ? 'Sound: On' : 'Sound: Off';
+      soundDot.dataset.on = active ? 'true' : 'false';
+    }
+
+    async function enableSound(persist = true) {
+      if (!initAudio()) return;
+      try {
+        await audioCtx.resume();
+      } catch {
+        return;
+      }
+      soundEnabled = true;
+      wantsSound = true;
+      if (persist) {
+        try { localStorage.setItem(SOUND_KEY, 'on'); } catch {}
+      }
+      syncSoundBtn();
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0.34, audioCtx.currentTime, 0.3);
+      }
+      // Subtle welcoming whisper rustle when user clicks Sound: On
+      triggerLeafRustle(0.38, 0.25);
+    }
+
+    function disableSound(persist = true) {
+      soundEnabled = false;
+      hoverAudioEnergy = 0;
+      if (persist) {
+        wantsSound = false;
+        try { localStorage.setItem(SOUND_KEY, 'off'); } catch {}
+      }
+      syncSoundBtn();
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.18);
+      }
+    }
+
+    soundBtn?.addEventListener('click', () => {
+      if (!soundEnabled) enableSound(true);
+      else disableSound(true);
+    });
+
+    // Respect autoplay: only restore persisted 'on' after first user gesture
+    if (wantsSound) {
+      const unlock = () => {
+        if (wantsSound && !soundEnabled) enableSound(false);
+      };
+      window.addEventListener('pointerdown', unlock, { once: true, passive: true });
+      window.addEventListener('keydown', unlock, { once: true, passive: true });
+    }
+
+    // ---- Gentle Spring-Damped Hover Rustling (NO ripples, NO liquid distortion!) ----
+    const MASK_W = 64;
+    const MASK_H = 96;
+    const treeStates = [];
+    const swayEls = Array.from(document.querySelectorAll('.sakura-tree-sway'));
+
+    swayEls.forEach((el) => {
+      const img = el.querySelector('img');
+      if (!img) return;
+      const state = {
+        el,
+        theme: el.dataset.treeTheme || 'day',
+        lastHit: 0,
+        mask: null,
+      };
+      const buildMask = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = MASK_W;
+          c.height = MASK_H;
+          const mCtx = c.getContext('2d', { willReadFrequently: true });
+          if (!mCtx) return;
+          mCtx.drawImage(img, 0, 0, MASK_W, MASK_H);
+          const data = mCtx.getImageData(0, 0, MASK_W, MASK_H).data;
+          const mask = new Uint8Array(MASK_W * MASK_H);
+          for (let i = 0; i < MASK_W * MASK_H; i++) {
+            mask[i] = data[i * 4 + 3] > 60 ? 1 : 0;
+          }
+          state.mask = mask;
+        } catch {}
+      };
+      if (img.complete && img.naturalWidth > 0) buildMask();
+      else img.addEventListener('load', buildMask, { once: true });
+      treeStates.push(state);
+    });
+
+    // Global passive pointer listener (tree rustle sound + silent scattering for sky creatures!)
+    let prevX = null;
+    let prevY = null;
+    let pointerCx = -999;
+    let pointerCy = -999;
+    let pointerVx = 0;
+    let pointerVy = 0;
+    let pointerActiveAt = 0;
+    let burstPetals = [];
+
+    function emitRustlePetals(clientX, clientY, dx, dy, count) {
+      const pal = isDarkNow() ? cfg.palettes.night.petals : cfg.palettes.day.petals;
+      const ox = clientX / PIXEL_SCALE;
+      const oy = clientY / PIXEL_SCALE;
+      for (let i = 0; i < count; i++) {
+        if (burstPetals.length >= 22) burstPetals.shift();
+        burstPetals.push({
+          x: ox + (Math.random() - 0.5) * 10,
+          y: oy + (Math.random() - 0.5) * 8,
+          vx: (dx * 0.045) + (Math.random() - 0.5) * 0.55,
+          vy: (dy * 0.025) - 0.12 + Math.random() * 0.42,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 2.4,
+          size: Math.round(cfg.petals.minSize + Math.random() * 2.5),
+          alpha: 0.78 + Math.random() * 0.22,
+          life: 1,
+          decay: 0.22 + Math.random() * 0.14,
+          swayPhase: Math.random() * Math.PI * 2,
+          color: pal[Math.floor(Math.random() * pal.length)],
+        });
+      }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (reduced) return;
+      if (prevX === null || prevY === null) { prevX = e.clientX; prevY = e.clientY; return; }
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      // Track pointer in logical canvas coordinates for silent sky creature scattering
+      pointerCx = e.clientX / PIXEL_SCALE;
+      pointerCy = e.clientY / PIXEL_SCALE;
+      pointerVx = Math.max(-18, Math.min(18, dx / PIXEL_SCALE));
+      pointerVy = Math.max(-18, Math.min(18, dy / PIXEL_SCALE));
+      pointerActiveAt = performance.now();
+
+      if (window.innerWidth < 760) return;
+      const speed = Math.min(34, Math.hypot(dx, dy));
+      if (speed < 1.2) return;
+
+      const activeTheme = isDarkNow() ? 'night' : 'day';
+      const now = performance.now();
+
+      for (const st of treeStates) {
+        if (st.theme !== activeTheme || !st.mask) continue;
+        if (now - st.lastHit < 52) continue;
+
+        const rect = st.el.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) continue;
+
+        const mx = Math.floor(((e.clientX - rect.left) / rect.width) * MASK_W);
+        const my = Math.floor(((e.clientY - rect.top) / rect.height) * MASK_H);
+        let hit = false;
+        for (let oy = -1; oy <= 1 && !hit; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const tx = mx + ox;
+            const ty = my + oy;
+            if (tx >= 0 && tx < MASK_W && ty >= 0 && ty < MASK_H && st.mask[ty * MASK_W + tx]) {
+              hit = true;
+              break;
+            }
+          }
+        }
+        if (!hit) continue;
+
+        st.lastHit = now;
+        const pan = (e.clientX / window.innerWidth) * 2 - 1;
+        const intensity = Math.min(1, 0.22 + speed / 22);
+        triggerLeafRustle(intensity, pan);
+        emitRustlePetals(e.clientX, e.clientY, dx, dy, speed > 14 ? 3 : speed > 6 ? 2 : 1);
+      }
+    }, { passive: true });
+
+    // ---- Stars & Abundant Randomized Falling/Shooting Stars (Night sky) ----
+    let shootingStars = [];
+
+    function seedStars() {
+      stars = [];
+      const colors = cfg.palettes.night.stars;
+      for (let i = 0; i < cfg.stars.count; i++) {
+        const sx = Math.random() * W;
+        const sy = Math.random() * H * 0.82;
+        const tier = i % 19 === 0 ? 3 : i % 7 === 0 ? 2 : 1;
+        stars.push({
+          x: Math.round(sx),
+          y: Math.round(sy),
+          size: tier === 3 ? 2 : 1,
+          baseAlpha: tier === 3 ? 0.88 : tier === 2 ? 0.62 + Math.random() * 0.25 : 0.25 + Math.random() * 0.48,
+          twinkle: Math.random() < cfg.stars.twinkleFraction || tier === 3,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.45 + Math.random() * 1.15,
+          color: colors[i % colors.length],
+          cross: tier === 3,
+        });
+      }
+    }
+
+    function createShootingStar(initialDelay = 0, midFlight = false) {
+      const fromRight = Math.random() < 0.72;
+      const startX = fromRight ? W * (0.25 + Math.random() * 0.80) : W * Math.random() * 0.6;
+      const startY = -6 + Math.random() * (H * 0.42);
+      const speed = 115 + Math.random() * 145; // logical px/sec
+      const angle = fromRight
+        ? Math.PI * (0.68 + Math.random() * 0.16)  // sweeping down-left
+        : Math.PI * (0.16 + Math.random() * 0.16); // sweeping down-right
+      const tints = ['#ffffff', '#dbeafe', '#ffd6e8', '#e0e7ff'];
+      const maxLife = 0.75 + Math.random() * 0.75;
+      const life = midFlight ? Math.random() * maxLife * 0.5 : 0;
+      return {
+        x: startX + Math.cos(angle) * speed * life,
+        y: startY + Math.sin(angle) * speed * life,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        tailLen: 26 + Math.random() * 38,
+        life,
+        maxLife,
+        delay: initialDelay,
+        color: tints[Math.floor(Math.random() * tints.length)],
+        thick: Math.random() > 0.55 ? 2 : 1,
+      };
+    }
+
+    function seedShootingStars() {
+      shootingStars = [];
+      const n = cfg.shootingStars?.poolSize ?? 7;
+      for (let i = 0; i < n; i++) {
+        // Launch 3 immediately mid-flight so meteors greet the eye instantly in Dark mode!
+        shootingStars.push(createShootingStar(i < 3 ? 0 : (i - 2) * 0.18 + Math.random() * 0.3, i < 3));
+      }
+    }
+
+    function drawStars(dt = 0) {
+      sCtx.clearRect(0, 0, W, H);
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        const a = st.twinkle && !reduced
+          ? st.baseAlpha * (0.45 + 0.55 * Math.sin(elapsed * st.speed + st.phase))
+          : st.baseAlpha;
+        sCtx.globalAlpha = a;
+        sCtx.fillStyle = st.color;
+        sCtx.fillRect(st.x, st.y, st.size, st.size);
+        // Delicate 4-point pixel sparkle on rarest brightest stars
+        if (st.cross && a > 0.6) {
+          sCtx.globalAlpha = a * 0.4;
+          sCtx.fillRect(st.x - 1, st.y, 1, 1);
+          sCtx.fillRect(st.x + 2, st.y, 1, 1);
+          sCtx.fillRect(st.x, st.y - 1, 1, 1);
+          sCtx.fillRect(st.x, st.y + 2, 1, 1);
+        }
+      }
+
+      if (!reduced) {
+        for (let i = 0; i < shootingStars.length; i++) {
+          const m = shootingStars[i];
+          if (m.delay > 0) { m.delay -= dt; continue; }
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.life += dt;
+          const p = m.life / m.maxLife;
+          if (p >= 1 || m.x < -60 || m.x > W + 60 || m.y > H + 40) {
+            shootingStars[i] = createShootingStar(0.08 + Math.random() * 0.52);
+            continue;
+          }
+          const env = p < 0.16 ? p / 0.16 : 1 - (p - 0.16) / 0.84;
+          const norm = Math.hypot(m.vx, m.vy) || 1;
+          const ux = m.vx / norm;
+          const uy = m.vy / norm;
+          const steps = 12;
+          for (let s = 0; s < steps; s++) {
+            const f = s / steps;
+            const tx = Math.round(m.x - ux * m.tailLen * f);
+            const ty = Math.round(m.y - uy * m.tailLen * f);
+            sCtx.globalAlpha = env * (1 - f) * (1 - f) * 0.92;
+            sCtx.fillStyle = m.color;
+            const sz = s < 2 ? m.thick : 1;
+            sCtx.fillRect(tx, ty, sz, sz);
+          }
+          // Bright pinpoint head
+          sCtx.globalAlpha = env;
+          sCtx.fillStyle = '#ffffff';
+          sCtx.fillRect(Math.round(m.x), Math.round(m.y), m.thick, m.thick);
+        }
+      }
+      sCtx.globalAlpha = 1;
+    }
+
+    // ---- Sky Living Creatures (Day: birds, leaves, flowers, butterflies, hoverflies | Night: fireflies) ----
+    let birds = [];
+    let floatLeaves = [];
+    let floatFlowers = [];
+    let butterflies = [];
+    let hoverflies = [];
+    let fireflies = [];
+
+    function tierKey() {
+      const vw = window.innerWidth;
+      if (vw < 640) return 'mobile';
+      if (vw < 1024) return 'tablet';
+      return 'desktop';
+    }
+
+    function pickSideX() {
+      const margin = Math.max(0.18, Math.min(0.32, (window.innerWidth - 672) / 2 / window.innerWidth + 0.05));
+      return Math.random() < 0.5 ? Math.random() * margin * W : (1 - Math.random() * margin) * W;
+    }
+
+    function seedCreatures() {
+      const tk = tierKey();
+      const cc = cfg.creatures;
+
+      birds = [];
+      for (let i = 0; i < cc.birds[tk]; i++) {
+        const right = Math.random() < 0.55;
+        birds.push({
+          x: Math.random() * W,
+          y: H * (0.06 + Math.random() * 0.52),
+          vx: (right ? 1 : -1) * (11 + Math.random() * 14),
+          vy: 0,
+          baseVx: (right ? 1 : -1) * (11 + Math.random() * 14),
+          scareX: 0,
+          scareY: 0,
+          flapSpd: 5.5 + Math.random() * 3.5,
+          phase: Math.random() * Math.PI * 2,
+          size: i % 3 === 0 ? 2 : 1,
+          color: i % 3 === 0 ? '#FFFFFF' : i % 3 === 1 ? '#E6F0FC' : '#2C5388',
+        });
+      }
+
+      const leafColors = ['#6FA569', '#8CC07E', '#B7CE76', '#E4BF6B', '#4F8758'];
+      floatLeaves = [];
+      for (let i = 0; i < cc.leaves[tk]; i++) {
+        floatLeaves.push({
+          x: pickSideX(),
+          y: Math.random() * H,
+          vx: 4 + Math.random() * 7,
+          vy: 7 + Math.random() * 8,
+          scareX: 0,
+          scareY: 0,
+          swayAmp: 6 + Math.random() * 10,
+          swayFreq: 0.7 + Math.random() * 0.9,
+          rot: Math.random() * Math.PI * 2,
+          rotSpd: (Math.random() - 0.5) * 2.2,
+          phase: Math.random() * Math.PI * 2,
+          size: i % 4 === 0 ? 2 : 1,
+          color: leafColors[i % leafColors.length],
+        });
+      }
+
+      const flowerColors = ['#FFF0F5', '#F9D5E5', '#F2ADC8', '#FFDDE8'];
+      floatFlowers = [];
+      for (let i = 0; i < cc.flowers[tk]; i++) {
+        floatFlowers.push({
+          x: pickSideX(),
+          y: Math.random() * H,
+          vx: 2 + Math.random() * 5,
+          vy: 5.5 + Math.random() * 6,
+          scareX: 0,
+          scareY: 0,
+          swayAmp: 5 + Math.random() * 9,
+          swayFreq: 0.55 + Math.random() * 0.75,
+          rot: Math.random() * Math.PI * 2,
+          rotSpd: (Math.random() - 0.5) * 1.6,
+          phase: Math.random() * Math.PI * 2,
+          color: flowerColors[i % flowerColors.length],
+          center: '#F7C948',
+        });
+      }
+
+      const bfPal = ['#FFF3B0', '#FFD1DC', '#E6D4FF', '#FFFFFF', '#FFE0A3'];
+      butterflies = [];
+      for (let i = 0; i < cc.butterflies[tk]; i++) {
+        butterflies.push({
+          x: pickSideX(),
+          y: H * (0.14 + Math.random() * 0.68),
+          vx: (Math.random() - 0.5) * 18,
+          vy: (Math.random() - 0.5) * 8,
+          scareX: 0,
+          scareY: 0,
+          targetTimer: 0.5 + Math.random() * 2,
+          wingSpd: 10 + Math.random() * 5,
+          phase: Math.random() * Math.PI * 2,
+          color: bfPal[i % bfPal.length],
+        });
+      }
+
+      hoverflies = [];
+      for (let i = 0; i < cc.hoverflies[tk]; i++) {
+        hoverflies.push({
+          x: pickSideX(),
+          y: H * (0.18 + Math.random() * 0.65),
+          vx: 0,
+          vy: 0,
+          scareX: 0,
+          scareY: 0,
+          hoverTimer: Math.random() * 2.2,
+          dartX: 0,
+          dartY: 0,
+          phase: Math.random() * Math.PI * 2,
+          body: i % 2 === 0 ? '#2D4A5E' : '#4A4E5A',
+          stripe: '#E3B94E',
+        });
+      }
+
+      fireflies = [];
+      const ffPal = ['#FFE58F', '#FFD166', '#ECFF9E', '#FFF3B8'];
+      for (let i = 0; i < cc.fireflies[tk]; i++) {
+        fireflies.push({
+          x: pickSideX(),
+          y: H * (0.28 + Math.random() * 0.66),
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 6,
+          scareX: 0,
+          scareY: 0,
+          targetTimer: 0.8 + Math.random() * 2.5,
+          pulsePhase: Math.random() * Math.PI * 2,
+          pulseSpd: 1.4 + Math.random() * 1.6,
+          glowBoost: 0,
+          color: ffPal[i % ffPal.length],
+          size: i % 5 === 0 ? 2 : 1,
+        });
+      }
+    }
+
+    // Apply gentle silent radial scatter impulse from pointer (no sound!)
+    function applyScatter(entity, radius, strength, boostFn) {
+      if (performance.now() - pointerActiveAt > 260) return;
+      const dx = entity.x - pointerCx;
+      const dy = entity.y - pointerCy;
+      const d = Math.hypot(dx, dy);
+      if (d < radius && d > 0.5) {
+        const f = (1 - d / radius);
+        entity.scareX += (dx / d) * strength * f + pointerVx * 0.9 * f;
+        entity.scareY += (dy / d) * strength * f + pointerVy * 0.9 * f;
+        if (boostFn) boostFn(f);
+      }
+    }
+
+    function drawDayCreatures(dt) {
+      // 1. Birds
+      for (const b of birds) {
+        if (!reduced) {
+          applyScatter(b, 56, 22);
+          b.scareX *= Math.pow(0.18, dt);
+          b.scareY *= Math.pow(0.18, dt);
+          b.x += (b.baseVx + b.scareX) * dt;
+          b.y += (Math.sin(elapsed * 2.1 + b.phase) * 3.5 + b.scareY) * dt;
+          if (b.x > W + 16) { b.x = -14; b.y = H * (0.06 + Math.random() * 0.52); }
+          if (b.x < -16) { b.x = W + 14; b.y = H * (0.06 + Math.random() * 0.52); }
+          if (b.y < 6) b.y = 6;
+          if (b.y > H * 0.72) b.y = H * 0.72;
+        }
+        const bx = Math.round(b.x);
+        const by = Math.round(b.y);
+        const flap = Math.floor(elapsed * b.flapSpd + b.phase) % 4;
+        const s = b.size;
+        pCtx.fillStyle = b.color;
+        pCtx.globalAlpha = b.size === 1 ? 0.78 : 0.92;
+        pCtx.fillRect(bx, by, s, s);
+        if (flap === 0) {
+          pCtx.fillRect(bx - s, by - s, s, s);
+          pCtx.fillRect(bx - 2 * s, by - 2 * s, s, s);
+          pCtx.fillRect(bx + s, by - s, s, s);
+          pCtx.fillRect(bx + 2 * s, by - 2 * s, s, s);
+        } else if (flap === 1 || flap === 3) {
+          pCtx.fillRect(bx - 2 * s, by, 2 * s, s);
+          pCtx.fillRect(bx + s, by, 2 * s, s);
+        } else {
+          pCtx.fillRect(bx - s, by + s, s, s);
+          pCtx.fillRect(bx - 2 * s, by + s, s, s);
+          pCtx.fillRect(bx + s, by + s, s, s);
+          pCtx.fillRect(bx + 2 * s, by + s, s, s);
+        }
+      }
+
+      // 2. Floating Leaves
+      for (const l of floatLeaves) {
+        if (!reduced) {
+          applyScatter(l, 48, 16);
+          l.scareX *= Math.pow(0.22, dt);
+          l.scareY *= Math.pow(0.22, dt);
+          l.x += (l.vx + wind * 14 + Math.sin(elapsed * l.swayFreq + l.phase) * l.swayAmp + l.scareX) * dt;
+          l.y += (l.vy + l.scareY) * dt;
+          l.rot += l.rotSpd * dt;
+          if (l.y > H + 10 || l.x > W + 14 || l.x < -14) {
+            l.x = pickSideX();
+            l.y = -8;
+          }
+        }
+        pCtx.save();
+        pCtx.translate(Math.round(l.x), Math.round(l.y));
+        pCtx.rotate(l.rot);
+        pCtx.globalAlpha = 0.85;
+        pCtx.fillStyle = l.color;
+        const s = l.size;
+        pCtx.fillRect(-s, 0, 2 * s + 1, s);
+        pCtx.fillRect(0, -s + 1, s + 1, s);
+        pCtx.restore();
+      }
+
+      // 3. Floating Whole Flowers (tiny 5-petal sakura florets)
+      for (const f of floatFlowers) {
+        if (!reduced) {
+          applyScatter(f, 48, 15);
+          f.scareX *= Math.pow(0.22, dt);
+          f.scareY *= Math.pow(0.22, dt);
+          f.x += (f.vx + wind * 12 + Math.sin(elapsed * f.swayFreq + f.phase) * f.swayAmp + f.scareX) * dt;
+          f.y += (f.vy + f.scareY) * dt;
+          f.rot += f.rotSpd * dt;
+          if (f.y > H + 10 || f.x > W + 14 || f.x < -14) {
+            f.x = pickSideX();
+            f.y = -10;
+          }
+        }
+        pCtx.save();
+        pCtx.translate(Math.round(f.x), Math.round(f.y));
+        pCtx.rotate(f.rot);
+        pCtx.globalAlpha = 0.9;
+        pCtx.fillStyle = f.color;
+        pCtx.fillRect(-2, -1, 1, 2);
+        pCtx.fillRect(1, -1, 1, 2);
+        pCtx.fillRect(-1, -2, 2, 1);
+        pCtx.fillRect(-1, 1, 2, 1);
+        pCtx.fillStyle = f.center;
+        pCtx.fillRect(0, 0, 1, 1);
+        pCtx.restore();
+      }
+
+      // 4. Butterflies (fluttering wings + gentle bob + scatter)
+      for (const bf of butterflies) {
+        if (!reduced) {
+          applyScatter(bf, 52, 34);
+          bf.targetTimer -= dt;
+          if (bf.targetTimer <= 0) {
+            bf.targetTimer = 1.2 + Math.random() * 2.4;
+            bf.vx = (Math.random() - 0.5) * 20;
+            bf.vy = (Math.random() - 0.5) * 12;
+          }
+          bf.scareX *= Math.pow(0.14, dt);
+          bf.scareY *= Math.pow(0.14, dt);
+          bf.x += (bf.vx + bf.scareX) * dt;
+          bf.y += (bf.vy + Math.sin(elapsed * 4.5 + bf.phase) * 7 + bf.scareY) * dt;
+          if (bf.x < -10) bf.x = W + 8;
+          if (bf.x > W + 10) bf.x = -8;
+          if (bf.y < 14) bf.y = 14;
+          if (bf.y > H - 18) bf.y = H - 18;
+        }
+        const bx = Math.round(bf.x);
+        const by = Math.round(bf.y);
+        const speedBoost = Math.hypot(bf.scareX, bf.scareY) * 0.25;
+        const wingOpen = Math.sin(elapsed * (bf.wingSpd + speedBoost) + bf.phase) > -0.15;
+        pCtx.globalAlpha = 0.94;
+        pCtx.fillStyle = bf.color;
+        if (wingOpen) {
+          pCtx.fillRect(bx - 2, by - 1, 2, 2);
+          pCtx.fillRect(bx + 1, by - 1, 2, 2);
+          pCtx.fillRect(bx - 1, by + 1, 1, 1);
+          pCtx.fillRect(bx + 1, by + 1, 1, 1);
+        } else {
+          pCtx.fillRect(bx - 1, by - 2, 1, 2);
+          pCtx.fillRect(bx + 1, by - 2, 1, 2);
+        }
+        pCtx.fillStyle = '#334155';
+        pCtx.fillRect(bx, by - 1, 1, 3);
+      }
+
+      // 5. Dragonflies / Hoverflies (quick dart -> hover pause -> zip on cursor!)
+      for (const hf of hoverflies) {
+        if (!reduced) {
+          applyScatter(hf, 54, 48);
+          hf.hoverTimer -= dt;
+          if (hf.hoverTimer <= 0) {
+            if (Math.random() < 0.45) {
+              // Hover stationary
+              hf.hoverTimer = 0.8 + Math.random() * 1.4;
+              hf.dartX = 0;
+              hf.dartY = 0;
+            } else {
+              // Quick dart
+              hf.hoverTimer = 0.45 + Math.random() * 0.55;
+              const ang = Math.random() * Math.PI * 2;
+              const spd = 28 + Math.random() * 26;
+              hf.dartX = Math.cos(ang) * spd;
+              hf.dartY = Math.sin(ang) * spd * 0.65;
+            }
+          }
+          hf.scareX *= Math.pow(0.12, dt);
+          hf.scareY *= Math.pow(0.12, dt);
+          hf.vx += (hf.dartX - hf.vx) * Math.min(1, dt * 6);
+          hf.vy += (hf.dartY - hf.vy) * Math.min(1, dt * 6);
+          hf.x += (hf.vx + hf.scareX) * dt;
+          hf.y += (hf.vy + Math.sin(elapsed * 9 + hf.phase) * 2.5 + hf.scareY) * dt;
+          if (hf.x < -12) hf.x = W + 10;
+          if (hf.x > W + 12) hf.x = -10;
+          if (hf.y < 16) hf.y = 16;
+          if (hf.y > H - 20) hf.y = H - 20;
+        }
+        const hx = Math.round(hf.x);
+        const hy = Math.round(hf.y);
+        const buzz = Math.floor(elapsed * 26 + hf.phase) % 2;
+        pCtx.globalAlpha = 0.62;
+        pCtx.fillStyle = '#E0F7FF';
+        if (buzz === 0) {
+          pCtx.fillRect(hx - 2, hy - 1, 2, 1);
+          pCtx.fillRect(hx + 1, hy - 1, 2, 1);
+        } else {
+          pCtx.fillRect(hx - 1, hy - 2, 1, 1);
+          pCtx.fillRect(hx + 1, hy - 2, 1, 1);
+        }
+        pCtx.globalAlpha = 0.92;
+        pCtx.fillStyle = hf.body;
+        pCtx.fillRect(hx, hy, 2, 1);
+        pCtx.fillStyle = hf.stripe;
+        pCtx.fillRect(hx - 1, hy, 1, 1);
+      }
+      pCtx.globalAlpha = 1;
+    }
+
+    function drawNightFireflies(dt) {
+      for (const ff of fireflies) {
+        if (!reduced) {
+          applyScatter(ff, 58, 28, (f) => { ff.glowBoost = Math.max(ff.glowBoost, f * 0.65); });
+          ff.targetTimer -= dt;
+          if (ff.targetTimer <= 0) {
+            ff.targetTimer = 1.4 + Math.random() * 2.8;
+            ff.vx = (Math.random() - 0.5) * 10;
+            ff.vy = (Math.random() - 0.5) * 7;
+          }
+          ff.scareX *= Math.pow(0.16, dt);
+          ff.scareY *= Math.pow(0.16, dt);
+          ff.glowBoost *= Math.pow(0.25, dt);
+          ff.x += (ff.vx + ff.scareX) * dt;
+          ff.y += (ff.vy + Math.sin(elapsed * 1.8 + ff.pulsePhase) * 3.2 + ff.scareY) * dt;
+          if (ff.x < -8) ff.x = W + 6;
+          if (ff.x > W + 8) ff.x = -6;
+          if (ff.y < H * 0.14) ff.y = H * 0.14;
+          if (ff.y > H - 12) ff.y = H - 12;
+        }
+        const fx = Math.round(ff.x);
+        const fy = Math.round(ff.y);
+        const pulse = reduced ? 0.78 : Math.max(0.12, 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * ff.pulseSpd + ff.pulsePhase), 1.6) + ff.glowBoost);
+        const a = Math.min(1, pulse);
+        // Soft pixel radial glow halo
+        pCtx.globalAlpha = a * 0.16;
+        pCtx.fillStyle = ff.color;
+        pCtx.fillRect(fx - 2, fy - 2, ff.size + 4, ff.size + 4);
+        pCtx.globalAlpha = a * 0.36;
+        pCtx.fillRect(fx - 1, fy - 1, ff.size + 2, ff.size + 2);
+        // Crisp glowing core
+        pCtx.globalAlpha = a;
+        pCtx.fillStyle = '#FFFDF0';
+        pCtx.fillRect(fx, fy, ff.size, ff.size);
+      }
+      pCtx.globalAlpha = 1;
+    }
+
+    // ---- Falling Cherry Blossom Petals (low-density, theme-matched) ----
+    function targetPetalCount() {
+      const vw = window.innerWidth;
+      if (vw < 640) return cfg.petals.mobileCount;
+      if (vw < 1024) return cfg.petals.tabletCount;
+      return cfg.petals.desktopCount;
+    }
+
+    function spawnPetal(scatterY = false) {
+      const fromLeft = Math.random() < 0.5;
+      const vwMargin = Math.max(0.16, Math.min(0.32, (window.innerWidth - 672) / 2 / window.innerWidth + 0.04));
+      const xFrac = fromLeft
+        ? Math.random() * vwMargin
+        : 1 - Math.random() * vwMargin;
+      const size = Math.round(cfg.petals.minSize + Math.random() * (cfg.petals.maxSize - cfg.petals.minSize));
+      const pal = isDarkNow() ? cfg.palettes.night.petals : cfg.palettes.day.petals;
+      return {
+        x: xFrac * W,
+        y: scatterY ? Math.random() * H : -6 - Math.random() * 48,
+        vy: cfg.petals.gravityMin + Math.random() * (cfg.petals.gravityMax - cfg.petals.gravityMin),
+        vxBase: (Math.random() - 0.35) * 0.25,
+        swayAmp: 0.25 + Math.random() * 0.45,
+        swayFreq: 0.45 + Math.random() * 0.7,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 1.4,
+        size,
+        alpha: 0.55 + Math.random() * 0.4,
+        colorIdx: Math.floor(Math.random() * pal.length),
+      };
+    }
+
+    function seedPetals() {
+      const count = targetPetalCount();
+      petals = [];
+      for (let i = 0; i < count; i++) petals.push(spawnPetal(true));
+    }
+
+    function drawPetals(dt) {
+      pCtx.clearRect(0, 0, W, H);
+      const pal = isDarkNow() ? cfg.palettes.night.petals : cfg.palettes.day.petals;
+      const count = targetPetalCount();
+      while (petals.length < count) petals.push(spawnPetal(false));
+      if (petals.length > count) petals.length = count;
+
+      for (let i = 0; i < petals.length; i++) {
+        const p = petals[i];
+        if (!reduced) {
+          applyScatter(p, 44, 14);
+          p.scareX = (p.scareX || 0) * Math.pow(0.2, dt);
+          p.scareY = (p.scareY || 0) * Math.pow(0.2, dt);
+          const gustLift = wind > 0.62 ? -0.14 * (wind - 0.62) : 0;
+          p.x += (p.vxBase + wind * cfg.petals.driftScale + Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp + p.scareX * 0.08) * dt * 28;
+          p.y += (p.vy + gustLift + p.scareY * 0.08) * dt * 28;
+          p.rot += p.rotSpeed * dt;
+
+          if (p.y > H + 10 || p.x > W + 16 || p.x < -16) {
+            petals[i] = spawnPetal(false);
+            continue;
+          }
+        }
+
+        const fadeBottom = p.y > H * 0.85 ? Math.max(0, 1 - (p.y - H * 0.85) / (H * 0.15)) : 1;
+        const fadeTop = p.y < 14 ? Math.max(0, p.y / 14) : 1;
+        pCtx.save();
+        pCtx.translate(Math.round(p.x), Math.round(p.y));
+        pCtx.rotate(p.rot);
+        pCtx.globalAlpha = p.alpha * fadeBottom * fadeTop;
+        pCtx.fillStyle = pal[p.colorIdx % pal.length];
+        const w = Math.max(1, Math.round(p.size * 0.72));
+        const h = Math.max(1, Math.round(p.size * 0.42));
+        pCtx.fillRect(-Math.round(w / 2), -Math.round(h / 2), w, h);
+        pCtx.restore();
+      }
+
+      // Loose petals dislodged softly when hovering flowers
+      for (let i = burstPetals.length - 1; i >= 0; i--) {
+        const bp = burstPetals[i];
+        if (!reduced) {
+          bp.vx *= Math.pow(0.28, dt);
+          bp.vy = Math.min(0.65, bp.vy + 0.42 * dt);
+          bp.x += (bp.vx + wind * 0.35 + Math.sin(elapsed * 2.4 + bp.swayPhase) * 0.4) * dt * 32;
+          bp.y += bp.vy * dt * 32;
+          bp.rot += bp.rotSpeed * dt;
+          bp.life -= bp.decay * dt;
+          if (bp.life <= 0 || bp.y > H + 10) {
+            burstPetals.splice(i, 1);
+            continue;
+          }
+        }
+        pCtx.save();
+        pCtx.translate(Math.round(bp.x), Math.round(bp.y));
+        pCtx.rotate(bp.rot);
+        pCtx.globalAlpha = bp.alpha * Math.max(0, bp.life);
+        pCtx.fillStyle = bp.color;
+        const bw = Math.max(1, Math.round(bp.size * 0.72));
+        const bh = Math.max(1, Math.round(bp.size * 0.42));
+        pCtx.fillRect(-Math.round(bw / 2), -Math.round(bh / 2), bw, bh);
+        pCtx.restore();
+      }
+
+      // Draw theme-specific living sky creatures on top (Day vs Night)
+      if (isDarkNow()) drawNightFireflies(dt);
+      else drawDayCreatures(dt);
+    }
+
+    // ---- Organic Wind Curve (calm -> gentle breeze -> soft gust) ----
+    function computeWind(t) {
+      const w1 = Math.sin((t / cfg.wind.primaryCycleSec) * Math.PI * 2);
+      const w2 = Math.sin((t / cfg.wind.secondaryCycleSec) * Math.PI * 2 + 1.3);
+      const gustRaw = Math.max(0, Math.sin((t / cfg.wind.gustCycleSec) * Math.PI * 2 + 0.7));
+      const gust = gustRaw * gustRaw * cfg.wind.gustAmplitude;
+      return Math.max(0.05, Math.min(1, cfg.wind.baseIntensity + w1 * 0.14 + w2 * 0.08 + gust));
+    }
+
+    function resize() {
+      W = Math.max(160, Math.ceil(window.innerWidth / PIXEL_SCALE));
+      H = Math.max(120, Math.ceil(window.innerHeight / PIXEL_SCALE));
+      starsCanvas.width = W;
+      starsCanvas.height = H;
+      petalsCanvas.width = W;
+      petalsCanvas.height = H;
+      seedStars();
+      seedShootingStars();
+      seedCreatures();
+      drawStars(0);
+      if (reduced) drawPetals(0);
+    }
+
+    function tick(ts) {
+      if (document.hidden) { rafId = null; return; }
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      elapsed += dt;
+      wind = computeWind(elapsed);
+
+      if (envEl) {
+        envEl.style.setProperty('--wind-level', wind.toFixed(3));
+      }
+
+      if (isDarkNow()) drawStars(dt);
+      drawPetals(dt);
+      updateAudioFromWind(dt);
+
+      if (!reduced) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function startLoop() {
+      if (reduced) {
+        drawStars();
+        drawPetals(0);
+        return;
+      }
+      if (!rafId && !document.hidden) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function stopLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopLoop();
+        if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+      } else {
+        startLoop();
+        if (soundEnabled && masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(0.34, audioCtx.currentTime, 0.3);
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      stopLoop();
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+    });
+
+    window.addEventListener('resize', () => { resize(); seedPetals(); if (reduced) startLoop(); });
+    window.addEventListener('portfolio:theme-change', () => {
+      if (isDarkNow()) drawStars(0);
+      drawPetals(0);
+    });
+
+    resize();
+    seedPetals();
+    syncSoundBtn();
+    startLoop();
+  })();
+</script>
+
+<style>
+  .sakura-env {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    --wind-level: 0.36;
+  }
+
+  /* ---- Layer 1: Smooth 800ms Crossfading Day & Night Skies ---- */
+  .sakura-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition: opacity 800ms ease;
+  }
+
+  .sakura-sky--day {
+    background: linear-gradient(
+      to bottom,
+      #2859a4 0%,
+      #397bc8 28%,
+      #639fe3 62%,
+      #a0c9f1 100%
+    );
+    opacity: 1;
+  }
+
+  .sakura-sky--night {
+    background: linear-gradient(
+      to bottom,
+      #0c142b 0%,
+      #17213f 34%,
+      #252d52 68%,
+      #38395f 100%
+    );
+    opacity: 0;
+  }
+
+  .sakura-stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sakura-moon {
+    position: fixed;
+    top: clamp(4.25rem, 9vh, 6.5rem);
+    right: clamp(1rem, 4.5vw, 4rem);
+    width: clamp(40px, 5vw, 68px);
+    height: auto;
+    pointer-events: none;
+    opacity: 0.94;
+    filter: drop-shadow(0 0 12px rgba(233, 224, 192, 0.28));
+  }
+
+  /* ---- Layer 2: Slow Drifting Cloud Layers ---- */
+  .sakura-clouds {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 800ms ease;
+  }
+  .sakura-clouds--day { opacity: 0.92; }
+  .sakura-clouds--night { opacity: 0; }
+
+  .sakura-cloud {
+    position: fixed;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sakura-cloud--dl { top: 14vh; left: clamp(-12px, 1.5vw, 40px); width: clamp(190px, 21vw, 290px); opacity: 0.92; }
+  .sakura-cloud--dr { top: 21vh; right: clamp(-12px, 1.5vw, 40px); width: clamp(200px, 22vw, 310px); opacity: 0.94; }
+  .sakura-cloud--nl { top: 16vh; left: clamp(-12px, 1.5vw, 40px); width: clamp(190px, 21vw, 290px); opacity: 0.68; }
+  .sakura-cloud--nr { top: 26vh; right: clamp(-12px, 1.5vw, 40px); width: clamp(200px, 22vw, 310px); opacity: 0.64; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sakura-cloud--dl { animation: cloud-drift-a 190s ease-in-out infinite alternate; }
+    .sakura-cloud--dr { animation: cloud-drift-b 145s ease-in-out infinite alternate; }
+    .sakura-cloud--nl { animation: cloud-drift-a 220s ease-in-out infinite alternate; }
+    .sakura-cloud--nr { animation: cloud-drift-b 185s ease-in-out infinite alternate; }
+  }
+
+  @keyframes cloud-drift-a {
+    from { transform: translate3d(-18px, 0, 0); }
+    to { transform: translate3d(26px, 0, 0); }
+  }
+  @keyframes cloud-drift-b {
+    from { transform: translate3d(20px, 0, 0); }
+    to { transform: translate3d(-24px, 0, 0); }
+  }
+
+  /* ---- Layer 3 & 4: Tall Slender Bottom-Anchored Cherry Blossom Trees ---- */
+  .sakura-trees {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 800ms ease;
+    display: none;
+  }
+
+  .sakura-trees--rear { z-index: 2; }
+  .sakura-trees--rear .sakura-tree-img { filter: saturate(0.92); opacity: 0.92; }
+  .sakura-trees--front { z-index: 6; }
+
+  .sakura-trees--day { opacity: 1; }
+  .sakura-trees--night { opacity: 0; }
+
+  @media (min-width: 760px) {
+    .sakura-trees { display: block; }
+  }
+
+  /* Tablet: smaller trees, keep sheet margins readable without overlap */
+  @media (max-width: 1024px) {
+    .sakura-trees--rear { display: none; }
+    .sakura-tree-wrap { height: 36vh !important; }
+    .sakura-tree-wrap--left { right: auto !important; left: -38px !important; }
+    .sakura-tree-wrap--right { left: auto !important; right: -38px !important; }
+  }
+
+  .sakura-tree-wrap {
+    position: fixed;
+    display: flex;
+    align-items: flex-end;
+    transform-origin: 50% 100%;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .sakura-tree-sway {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .sakura-tree-img {
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sakura-tree-wrap {
+      animation: tree-breeze var(--sway-dur, 12s) ease-in-out var(--sway-delay, 0s) infinite alternate;
+    }
+  }
+
+  @keyframes tree-breeze {
+    0% { transform: rotate(calc(var(--sway-deg, 0.7deg) * -0.55)); }
+    38% { transform: rotate(calc(var(--sway-deg, 0.7deg) * 0.25)); }
+    68% { transform: rotate(calc(var(--sway-deg, 0.7deg) * -0.15)); }
+    100% { transform: rotate(calc(var(--sway-deg, 0.7deg) * 0.95)); }
+  }
+
+  /* Hide decorative trees on small phones so content stays spacious */
+  @media (max-width: 759px) {
+    .sakura-moon {
+      width: 34px;
+      top: 4.2rem;
+      right: 0.75rem;
+    }
+  }
+
+  /* ---- Layer 5: Subtle Falling Petals ---- */
+  .sakura-petals {
+    position: fixed;
+    inset: 0;
+    z-index: 7;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* ---- Crossfade State Toggle (System Dark & Explicit Dark) ---- */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-sky--day,
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-clouds--day,
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-trees--day {
+      opacity: 0;
+    }
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-sky--night,
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-clouds--night,
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-trees--night {
+      opacity: 1;
+    }
+  }
+
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-sky--day,
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-clouds--day,
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-trees--day {
+    opacity: 0;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-sky--night,
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-clouds--night,
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-trees--night {
+    opacity: 1;
+  }
+
+  /* ---- Preserved Discreet Sound Toggle Pill ---- */
+  .sound-pill {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 25;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.32rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    background: color-mix(in srgb, var(--surface-primary) 90%, transparent);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 99px;
+    box-shadow: 0 4px 12px rgba(7, 29, 56, 0.22);
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 800ms ease, color 800ms ease;
+  }
+  .sound-pill:hover { transform: translateY(-1px); border-color: var(--border-strong); }
+  .sound-dot { width: 7px; height: 7px; border-radius: 99px; background: #9ca3af; transition: background-color 180ms ease; }
+  .sound-dot[data-on='true'] { background: #e879a8; box-shadow: 0 0 6px #f2adc8; }
+</style>
