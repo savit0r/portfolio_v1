@@ -6,23 +6,82 @@ import PixelIcon from '../components/PixelIcon.astro';
 const books = await getCollection('books');
 ---
 
-<BaseLayout title="Books" description="Reading log and verified book notes from Rohit Satre.">
-  <section class="section">
+<BaseLayout title="Books" description="Reading log and book picks from Rohit Satre.">
+  <section class="books-head">
     <div class="container">
       <p class="eyebrow"><PixelIcon name="book" size={14} /><span>Shelf</span></p>
       <h1 class="pixel-heading page-title">Books</h1>
-      <p class="page-lead">Verified selections only—paired with licensed covers or original pixel illustrations.</p>
+      <div class="wave-divider head-wave" aria-hidden="true">
+        <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+          <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </div>
+      <p class="page-lead">Click any book card to flip between its cover and notes.</p>
+    </div>
+  </section>
 
-      <div class="grid">
+  <section class="books-body" aria-labelledby="shelf-label">
+    <div class="container">
+      <div class="rail-header">
+        <span id="shelf-label" class="rail-label">READING LOG</span>
+        <span class="rail-rule" aria-hidden="true"></span>
+        <span class="rail-count">{String(books.length).padStart(2, '0')} {books.length === 1 ? 'book' : 'books'}</span>
+      </div>
+
+      <div class="books-grid">
         {books.map((b) => (
-          <article class="pixel-card card">
-            <div class="badges">
-              <span class={`badge badge--${b.data.status}`}>{b.data.status}</span>
-              {b.data.placeholder && <span class="badge badge--planned">placeholder</span>}
+          <article class="corner-box book-box">
+            <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+            {b.data.coverImage && b.data.backImage ? (
+              <button
+                type="button"
+                class="flip-stage"
+                data-flip-card
+                aria-pressed="false"
+                aria-label={`Flip ${b.data.title} by ${b.data.author} to view back notes`}
+              >
+                <span class="flip-inner">
+                  <span class="flip-face flip-front" style={b.data.frontBg ? `background:${b.data.frontBg}` : undefined}>
+                    <img
+                      src={b.data.coverImage}
+                      alt={`${b.data.title} by ${b.data.author} cover`}
+                      width="500"
+                      height="665"
+                      class={`flip-img flip-img--${b.data.fit ?? 'contain'}`}
+                      decoding="async"
+                    />
+                  </span>
+                  <span class="flip-face flip-back" style={b.data.backBg ? `background:${b.data.backBg}` : undefined}>
+                    <img
+                      src={b.data.backImage}
+                      alt={`${b.data.title} quote notes`}
+                      width="500"
+                      height="665"
+                      class={`flip-img flip-img--${b.data.fit ?? 'contain'}`}
+                      decoding="async"
+                    />
+                  </span>
+                </span>
+              </button>
+            ) : null}
+
+            <div class="book-meta">
+              <div class="meta-top">
+                <h2 class="book-title">{b.data.title}</h2>
+                <span class={`badge badge--${b.data.status}`}>{b.data.status}</span>
+              </div>
+              <div class="meta-bottom">
+                <span class="author">{b.data.author}</span>
+                {b.data.coverImage && b.data.backImage && (
+                  <span class="flip-hint" data-flip-hint>Click image to flip ↻</span>
+                )}
+              </div>
+              {b.data.note && <p class="note">{b.data.note}</p>}
             </div>
-            <h2 class="pixel-heading h2">{b.data.title}</h2>
-            <p class="author">{b.data.author}</p>
-            {b.data.note && <p class="note">{b.data.note}</p>}
           </article>
         ))}
       </div>
@@ -30,13 +89,222 @@ const books = await getCollection('books');
   </section>
 </BaseLayout>
 
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-flip-card]').forEach((btn) => {
+      const box = btn.closest('.book-box');
+      const hint = box?.querySelector('[data-flip-hint]');
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+        btn.classList.toggle('is-flipped', next);
+        if (hint) hint.textContent = next ? 'Click image for cover ↺' : 'Click image to flip ↻';
+      });
+    });
+  })();
+</script>
+
 <style>
-  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
-  .page-lead { color: var(--text-secondary); margin-top: 0.6rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
-  .card { padding: 1.3rem; display: grid; gap: 0.55rem; }
-  .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .h2 { font-size: 1.3rem; }
-  .author { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-secondary); }
-  .note { color: var(--text-secondary); font-size: 0.94rem; }
+  .books-head {
+    padding-top: 2rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .page-title {
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    margin-top: 0.35rem;
+  }
+
+  .head-wave {
+    margin-block: 1rem 0.7rem;
+    padding-block: 0;
+  }
+
+  .page-lead {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  .books-body {
+    padding-block: 0.85rem 2rem;
+  }
+
+  .rail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+
+  .rail-label {
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .rail-rule {
+    flex: 1;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .rail-count {
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 560px) {
+    .books-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .book-box {
+    padding: 1rem;
+    display: grid;
+    gap: 0.95rem;
+  }
+
+  /* 3D flip stage */
+  .flip-stage {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    perspective: 1100px;
+    border-radius: 6px;
+  }
+
+  .flip-stage:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  .flip-inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flip-stage.is-flipped .flip-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-stage:hover:not(.is-flipped) .flip-inner {
+    transform: rotateY(8deg) translateY(-2px);
+  }
+
+  .flip-stage:hover.is-flipped .flip-inner {
+    transform: rotateY(172deg) translateY(-2px);
+  }
+
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flip-back {
+    transform: rotateY(180deg);
+  }
+
+  .flip-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .flip-img--cover {
+    object-fit: cover;
+    object-position: center 15%;
+  }
+
+  .book-meta {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 0.2rem;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+  }
+
+  .book-title {
+    font-family: var(--font-sans);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  .meta-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .author {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-dim);
+  }
+
+  .flip-hint {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    opacity: 0.85;
+  }
+
+  .note {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    margin: 0.25rem 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flip-inner {
+      transition: none;
+    }
+    .flip-stage:hover:not(.is-flipped) .flip-inner,
+    .flip-stage:hover.is-flipped .flip-inner {
+      transform: none;
+    }
+    .flip-stage.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+  }
 </style>

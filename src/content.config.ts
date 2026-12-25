@@ -68,6 +68,11 @@ const books = defineCollection({
     author: z.string(),
     status: z.enum(['reading', 'read', 'planned']),
     note: z.string().optional(),
+    coverImage: z.string().optional(),
+    backImage: z.string().optional(),
+    backBg: z.string().optional(),
+    frontBg: z.string().optional(),
+    fit: z.enum(['cover', 'contain']).default('contain'),
     placeholder: z.boolean().default(false),
   }),
 });
