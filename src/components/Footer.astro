@@ -1,60 +1,286 @@
 ---
 import { SITE } from '../config/site';
+import QuoteBox from './QuoteBox.astro';
+import MenuIcon from './MenuIcon.astro';
+import SocialIcon from './SocialIcon.astro';
 import PixelIcon from './PixelIcon.astro';
+
 const year = new Date().getFullYear();
+
+const navCol = [
+  { label: 'Home', href: '/', icon: 'home' as const },
+  { label: 'Blog', href: '/blog', icon: 'blog' as const },
+  { label: 'Projects', href: '/projects', icon: 'projects' as const },
+  { label: 'Works', href: '/works', icon: 'works' as const },
+];
+
+const exploreCol = [
+  { label: 'Lab', href: '/lab', icon: 'lab' as const },
+  { label: 'Books', href: '/books', icon: 'research' as const },
+  { label: 'About', href: '/about', icon: 'home' as const },
+  { label: 'Now', href: '/now', icon: 'blog' as const },
+];
+
+const socialByIcon = new Map(SITE.socials.map((s) => [s.icon, s]));
+const socialCol = ['x', 'instagram', 'threads']
+  .map((k) => socialByIcon.get(k as (typeof SITE.socials)[number]['icon']))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+const workCol = ['github', 'linkedin', 'mail']
+  .map((k) => socialByIcon.get(k as (typeof SITE.socials)[number]['icon']))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+const mediumLink = socialByIcon.get('medium');
 ---
 
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <div class="footer-meta">
-      <a href="/rss.xml" class="inline-icon-link">
-        <PixelIcon name="rss" size={12} />
-        <span>RSS</span>
-      </a>
-      <a href="/contact">Contact</a>
-      <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" class="inline-icon-link">
-        <PixelIcon name="github" size={12} />
-        <span>Source</span>
-      </a>
-      <span class="copy">© {year} {SITE.name}</span>
-    </div>
+<div class="footer-zone">
+  <div class="container quote-container">
+    <QuoteBox />
   </div>
-</footer>
+
+  <footer class="site-footer">
+    <!-- Stepped folder-tab notch silhouette matching editorial frame -->
+    <div class="footer-tab-bar" aria-hidden="true">
+      <div class="footer-tab-left"></div>
+      <svg class="footer-tab-curve" width="44" height="22" viewBox="0 0 44 22" preserveAspectRatio="none">
+        <path d="M0 0 C18 0, 22 22, 44 22 L0 22 Z" fill="var(--surface-elevated)" />
+        <path d="M0 0.5 C18 0.5, 22 21.5, 44 21.5" fill="none" stroke="var(--border-subtle)" stroke-width="1" />
+      </svg>
+      <div class="footer-tab-right"></div>
+    </div>
+
+    <div class="footer-surface">
+      <div class="footer-grid">
+        <div class="footer-group footer-group--left">
+          <div class="footer-col">
+            <h2 class="col-head">NAVIGATE</h2>
+            <ul class="col-list">
+              {navCol.map((item) => (
+                <li>
+                  <a href={item.href} class="col-link">
+                    <MenuIcon name={item.icon} size={13} />
+                    <span>{item.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h2 class="col-head">EXPLORE</h2>
+            <ul class="col-list">
+              {exploreCol.map((item) => (
+                <li>
+                  <a href={item.href} class="col-link">
+                    <MenuIcon name={item.icon} size={13} />
+                    <span>{item.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-group footer-group--right">
+          <div class="footer-col">
+            <h2 class="col-head">SOCIAL</h2>
+            <ul class="col-list">
+              {socialCol.map((s) => (
+                <li>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="col-link"
+                  >
+                    <SocialIcon name={s.icon} size={13} />
+                    <span>{s.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h2 class="col-head">WORK</h2>
+            <ul class="col-list">
+              {workCol.map((s) => (
+                <li>
+                  <a
+                    href={s.href}
+                    target={s.href.startsWith('http') ? '_blank' : undefined}
+                    rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    class="col-link"
+                  >
+                    <SocialIcon name={s.icon} size={13} />
+                    <span>{s.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h2 class="col-head">CREATOR</h2>
+            <ul class="col-list">
+              {mediumLink && (
+                <li>
+                  <a
+                    href={mediumLink.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="col-link"
+                  >
+                    <SocialIcon name={mediumLink.icon} size={13} />
+                    <span>{mediumLink.label}</span>
+                  </a>
+                </li>
+              )}
+              <li>
+                <a href="/rss.xml" class="col-link">
+                  <PixelIcon name="rss" size={12} />
+                  <span>RSS</span>
+                </a>
+              </li>
+              <li>
+                <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" class="col-link">
+                  <SocialIcon name="github" size={13} />
+                  <span>Source</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-copy">
+        © {year} <strong>{SITE.name.toUpperCase()}</strong>. All rights reserved.
+      </p>
+    </div>
+  </footer>
+</div>
 
 <style>
+  .footer-zone {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+
+  .quote-container {
+    margin-bottom: 1.75rem;
+  }
+
   .site-footer {
-    margin-top: 2rem;
-    padding-block: 1.75rem 2.5rem;
+    width: 100%;
+    position: relative;
   }
-  .footer-inner {
+
+  .footer-tab-bar {
     display: flex;
-    justify-content: flex-end;
+    align-items: flex-end;
+    height: 22px;
+    pointer-events: none;
   }
-  .footer-meta {
+
+  .footer-tab-left {
+    width: min(44%, 250px);
+    height: 22px;
+    background: var(--surface-elevated);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .footer-tab-curve {
+    display: block;
+    width: 44px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  .footer-tab-right {
+    flex: 1;
+    height: 1px;
+    background: var(--border-subtle);
+  }
+
+  .footer-surface {
+    background: var(--surface-elevated);
+    padding: 1.65rem 1.35rem 1.5rem;
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .footer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.65rem;
+  }
+
+  @media (min-width: 560px) {
+    .footer-grid {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+  }
+
+  .footer-group {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.85rem 1.15rem;
+    gap: 1.5rem 2.25rem;
+  }
+
+  .footer-col {
+    display: grid;
+    gap: 0.65rem;
+    min-width: 72px;
+  }
+
+  .col-head {
+    margin: 0;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.05em;
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
     text-transform: uppercase;
-    color: var(--text-dim);
   }
-  .footer-meta a {
-    color: var(--text-dim);
-    text-decoration: none;
+
+  .col-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.52rem;
   }
-  .footer-meta a:hover {
-    color: var(--text-primary);
-  }
-  .inline-icon-link {
+
+  .col-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
+    gap: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    line-height: 1;
+    transition: color 140ms var(--ease-out);
   }
-  .copy {
+
+  .col-link:hover {
+    color: var(--text-primary);
+  }
+
+  .footer-copy {
+    margin: 0;
+    padding-top: 1.15rem;
+    border-top: 1px dashed var(--border-subtle);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
     color: var(--text-dim);
-    opacity: 0.78;
+  }
+
+  .footer-copy strong {
+    color: var(--text-primary);
+    font-weight: 600;
   }
 </style>

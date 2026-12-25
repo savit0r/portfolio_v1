@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import QuoteBox from '../components/QuoteBox.astro';
 
 interface WorkEntry {
   kind: 'role' | 'milestone';
@@ -183,15 +182,13 @@ const timeline: WorkEntry[] = [
         ))}
       </ol>
 
-      <QuoteBox />
-
       <div class="works-foot-links">
         <a href="/projects" class="pill-cta">
           <span>See projects I built</span>
           <span aria-hidden="true">→</span>
         </a>
         <a href="/about" class="pill-cta">
-          <span>Education &amp; skills</span>
+          <span>Stack &amp; tools</span>
           <span aria-hidden="true">→</span>
         </a>
       </div>

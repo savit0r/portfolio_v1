@@ -4,8 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroScene from '../components/HeroScene.astro';
 import GitMap from '../components/GitMap.astro';
 import PixelIcon from '../components/PixelIcon.astro';
-import QuoteBox from '../components/QuoteBox.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import RouteIndexArt from '../components/RouteIndexArt.astro';
 
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
@@ -17,12 +17,12 @@ const posts = (await getCollection('blog'))
   .slice(0, 3);
 
 const routes = [
-  { idx: '01', cat: 'LAB', label: 'Research & Lab', href: '/lab', cta: 'Open lab', desc: 'AI research papers, reproducible experiments, failure logs, and notes.', preview: 'library' },
-  { idx: '02', cat: 'WORKS', label: 'Experience timeline', href: '/works', cta: 'View works', desc: 'Roles, internships, and training milestones in chronological order.', preview: 'work' },
-  { idx: '03', cat: 'ARCHIVE', label: 'Projects I built', href: '/projects', cta: 'Browse projects', desc: 'Completed builds, active experiments, and planned ideas.', preview: 'code' },
-  { idx: '04', cat: 'SHELF', label: 'Books I read', href: '/books', cta: 'View shelf', desc: 'Verified selections with notes and reading status.', preview: 'book' },
-  { idx: '05', cat: 'JOURNAL', label: 'Posts I wrote', href: '/blog', cta: 'Read blog', desc: 'MDX engineering essays, design write-ups, and notes.', preview: 'terminal' },
-  { idx: '06', cat: 'NOW', label: 'What I am doing now', href: '/now', cta: 'See snapshot', desc: 'Current building, learning, and reading focus.', preview: 'sparkles' },
+  { idx: '01', cat: 'LAB', label: 'Research & Lab', href: '/lab', cta: 'Open lab', desc: 'AI research papers, reproducible experiments, failure logs, and notes.', preview: 'lab' },
+  { idx: '02', cat: 'WORKS', label: 'Experience timeline', href: '/works', cta: 'View works', desc: 'Roles, internships, and training milestones in chronological order.', preview: 'works' },
+  { idx: '03', cat: 'ARCHIVE', label: 'Projects I built', href: '/projects', cta: 'Browse projects', desc: 'Full-stack apps, experiments, and the things that actually shipped.', preview: 'archive' },
+  { idx: '04', cat: 'SHELF', label: 'Books I read', href: '/books', cta: 'View shelf', desc: 'Verified selections with notes and reading status.', preview: 'shelf' },
+  { idx: '05', cat: 'JOURNAL', label: 'Posts I wrote', href: '/blog', cta: 'Read blog', desc: 'Engineering essays, backend notes, and technical write-ups.', preview: 'journal' },
+  { idx: '06', cat: 'NOW', label: 'What I am doing now', href: '/now', cta: 'See snapshot', desc: 'Current building, learning, and reading focus.', preview: 'now' },
 ];
 ---
 
@@ -176,7 +176,10 @@ const routes = [
 
         <div class="index-bar">
           <span class="index-bar-left"><span class="idx-dot" aria-hidden="true"></span>ROUTE INDEX</span>
-          <span class="index-bar-right">{String(routes.length).padStart(2, '0')} entries</span>
+          <span class="index-bar-right">
+            <span>{String(routes.length).padStart(2, '0')} entries</span>
+            <span class="idx-state" data-index-state>AUTO</span>
+          </span>
         </div>
 
         <div class="index-split">
@@ -187,7 +190,7 @@ const routes = [
                   href={r.href}
                   class="index-row"
                   data-route-row
-                  data-active={i === 0 ? 'true' : 'false'}
+                  data-active={i === 2 ? 'true' : 'false'}
                   data-cat={r.cat}
                   data-idx={r.idx}
                   data-label={r.label}
@@ -199,7 +202,7 @@ const routes = [
                   <span class="idx-num">{r.idx}</span>
                   <span class="idx-cat">{r.cat}</span>
                   <span class="idx-label">{r.label}</span>
-                  <span class="idx-arrow" aria-hidden="true">→</span>
+                  <span class="idx-arrow-circle" aria-hidden="true">→</span>
                 </a>
               </li>
             ))}
@@ -207,36 +210,28 @@ const routes = [
 
           <div class="index-preview" aria-live="polite">
             <div class="prev-top">
-              <span id="prev-cat">{routes[0].cat}</span>
-              <span id="prev-idx">{routes[0].idx}</span>
+              <span id="prev-cat">{routes[2].cat}</span>
+              <span id="prev-idx">{routes[2].idx}</span>
             </div>
-            <div class="prev-visual" id="prev-visual">
-              <img
-                src="/assets/shared/library-banner.png"
-                alt="Starlight Research Library pixel-art preview"
-                width="384"
-                height="216"
-                class="prev-img pixel-art"
-              />
-            </div>
+            <RouteIndexArt />
             <div class="prev-copy">
-              <h3 id="prev-title" class="pixel-heading prev-title">{routes[0].label}</h3>
-              <p id="prev-desc" class="prev-desc">{routes[0].desc}</p>
-              <a id="prev-link" href={routes[0].href} class="src-pill">
-                <span id="prev-cta">{routes[0].cta} →</span>
+              <h3 id="prev-title" class="pixel-heading prev-title">{routes[2].label}</h3>
+              <p id="prev-desc" class="prev-desc">{routes[2].desc}</p>
+              <a id="prev-link" href={routes[2].href} class="src-pill prev-cta-btn">
+                <span id="prev-cta">{routes[2].cta}</span>
+                <span aria-hidden="true">→</span>
               </a>
             </div>
           </div>
         </div>
       </div>
-
-      <QuoteBox />
     </div>
   </section>
 </BaseLayout>
 
 <script is:inline>
   (() => {
+    const box = document.querySelector('[data-route-index]');
     const rows = Array.from(document.querySelectorAll('[data-route-row]'));
     const prevCat = document.getElementById('prev-cat');
     const prevIdx = document.getElementById('prev-idx');
@@ -244,39 +239,59 @@ const routes = [
     const prevDesc = document.getElementById('prev-desc');
     const prevLink = document.getElementById('prev-link');
     const prevCta = document.getElementById('prev-cta');
-    const prevVisual = document.getElementById('prev-visual');
-    if (!rows.length || !prevCat || !prevIdx || !prevTitle || !prevDesc || !prevLink || !prevCta || !prevVisual) return;
+    const stateEl = document.querySelector('[data-index-state]');
+    const watermark = document.querySelector('[data-art-watermark]');
+    const artSlots = Array.from(document.querySelectorAll('[data-art]'));
+    if (!rows.length || !prevCat || !prevIdx || !prevTitle || !prevDesc || !prevLink || !prevCta) return;
 
-    const libImg = prevVisual.innerHTML;
-    const glyphMap = {
-      work: 'EXP',
-      book: 'BOOK',
-      flask: 'LAB',
-      code: 'DEV',
-      terminal: 'LOG',
-      sparkles: 'NOW',
-    };
+    let currentIdx = 2; // Start on Archive (stacked boxes)
+    let paused = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function activate(row) {
+    function activate(row, idx) {
+      if (typeof idx === 'number') currentIdx = idx;
       rows.forEach((r) => r.setAttribute('data-active', r === row ? 'true' : 'false'));
       prevCat.textContent = row.dataset.cat || '';
       prevIdx.textContent = row.dataset.idx || '';
       prevTitle.textContent = row.dataset.label || '';
       prevDesc.textContent = row.dataset.desc || '';
       prevLink.setAttribute('href', row.dataset.href || '/');
-      prevCta.textContent = `${row.dataset.cta || 'Open'} →`;
-      if (row.dataset.preview === 'library') {
-        prevVisual.innerHTML = libImg;
-      } else {
-        const tag = glyphMap[row.dataset.preview] || 'OPEN';
-        prevVisual.innerHTML = `<div class="prev-glyph"><span class="pixel-heading">[ ${tag} ]</span></div>`;
-      }
+      prevCta.textContent = row.dataset.cta || 'Open';
+      if (watermark) watermark.textContent = row.dataset.idx || '01';
+      const targetArt = row.dataset.preview || 'archive';
+      artSlots.forEach((slot) => slot.classList.toggle('is-visible', slot.dataset.art === targetArt));
     }
 
-    rows.forEach((row) => {
-      row.addEventListener('mouseenter', () => activate(row));
-      row.addEventListener('focus', () => activate(row));
+    // Ensure initial visible art matches Archive
+    activate(rows[currentIdx], currentIdx);
+
+    rows.forEach((row, idx) => {
+      row.addEventListener('mouseenter', () => {
+        paused = true;
+        if (stateEl) stateEl.textContent = 'PAUSED';
+        activate(row, idx);
+      });
+      row.addEventListener('focus', () => {
+        paused = true;
+        if (stateEl) stateEl.textContent = 'PAUSED';
+        activate(row, idx);
+      });
     });
+
+    box?.addEventListener('mouseleave', () => {
+      paused = false;
+      if (stateEl) stateEl.textContent = reduced ? 'STATIC' : 'AUTO';
+    });
+
+    if (reduced) {
+      if (stateEl) stateEl.textContent = 'STATIC';
+    } else {
+      setInterval(() => {
+        if (paused || document.hidden) return;
+        const next = (currentIdx + 1) % rows.length;
+        activate(rows[next], next);
+      }, 3400);
+    }
   })();
 </script>
 
@@ -315,25 +330,43 @@ const routes = [
   .index-box { padding: 0; }
   .index-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.9rem; border-bottom: 1px dashed var(--border-subtle); font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; color: var(--text-dim); }
   .index-bar-left { display: inline-flex; align-items: center; gap: 0.45rem; }
-  .idx-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--accent-tertiary); }
+  .index-bar-right { display: inline-flex; align-items: center; gap: 0.75rem; }
+  .idx-state { font-size: 0.56rem; letter-spacing: 0.12em; opacity: 0.7; }
+  .idx-dot { width: 6px; height: 6px; border-radius: 99px; background: #db568f; }
   .index-split { display: grid; grid-template-columns: 1fr; }
   @media (min-width: 580px) { .index-split { grid-template-columns: 1.45fr 1fr; } }
   .index-list { list-style: none; margin: 0; padding: 0; }
-  .index-row { display: grid; grid-template-columns: 24px 68px 1fr auto; gap: 0.5rem; align-items: center; padding: 0.72rem 0.9rem; text-decoration: none; border-bottom: 1px dashed var(--border-subtle); color: var(--text-dim); font-size: 0.86rem; transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out); }
+  .index-row { display: grid; grid-template-columns: 24px 68px 1fr auto; gap: 0.5rem; align-items: center; padding: 0.78rem 0.95rem; text-decoration: none; border-bottom: 1px dashed var(--border-subtle); color: var(--text-dim); font-size: 0.86rem; transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out); }
   .index-list li:last-child .index-row { border-bottom: 0; }
   .index-row[data-active='true'], .index-row:hover { background: var(--row-hover); color: var(--text-primary); }
   .idx-num, .idx-cat { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.06em; color: var(--text-dim); }
   .idx-label { font-weight: 500; }
-  .idx-arrow { color: var(--text-dim); }
-  .index-row[data-active='true'] .idx-arrow { color: var(--text-primary); }
+  .idx-arrow-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-dim);
+    background: transparent;
+    font-size: 0.8rem;
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+  .index-row[data-active='true'] .idx-arrow-circle,
+  .index-row:hover .idx-arrow-circle {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--surface-primary);
+    transform: translateX(2px);
+  }
 
-  .index-preview { display: none; border-left: 1px dashed var(--border-subtle); padding: 0.85rem; flex-direction: column; justify-content: space-between; gap: 0.75rem; }
+  .index-preview { display: none; border-left: 1px dashed var(--border-subtle); padding: 0.95rem 1rem 1rem; flex-direction: column; justify-content: space-between; gap: 0.5rem; }
   @media (min-width: 580px) { .index-preview { display: flex; } }
   .prev-top { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; color: var(--text-dim); }
-  .prev-visual { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 3px; background: var(--surface-muted); display: flex; align-items: center; justify-content: center; }
-  .prev-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  :global(.prev-glyph) { font-size: 1.4rem; color: var(--text-dim); letter-spacing: 0.08em; }
   .prev-copy { display: grid; gap: 0.45rem; justify-items: start; }
-  .prev-title { font-size: 1.15rem; font-weight: 600; color: var(--text-primary); }
-  .prev-desc { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; }
+  .prev-title { font-size: 1.18rem; font-weight: 700; color: var(--text-primary); }
+  .prev-desc { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.48; }
+  .prev-cta-btn { display: inline-flex; align-items: center; gap: 0.45rem; margin-top: 0.15rem; }
 </style>
