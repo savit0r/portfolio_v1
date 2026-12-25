@@ -6,17 +6,33 @@ export async function getStaticPaths() {
   const posts = (await getCollection('blog')).filter((p) => !p.data.draft);
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: { post },
+    props: { post, allPosts: posts },
   }));
 }
 
-const { post } = Astro.props;
+const { post, allPosts } = Astro.props;
 const { Content, headings } = await render(post);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const words = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
 const readMins = Math.max(1, Math.round(words / 220));
-const [y, m, day] = post.data.pubDate.toISOString().slice(0, 10).split('-');
-const formattedDate = `${day}.${m}.${y}`;
+
+function fmtDate(d: Date) {
+  const [y, m, day] = d.toISOString().slice(0, 10).split('-');
+  return `${day}.${m}.${y}`;
+}
+const formattedDate = fmtDate(post.data.pubDate);
+
+// Rank other published posts by shared tag count, then recency
+const currentTags = new Set(post.data.tags);
+const relatedPosts = allPosts
+  .filter((p) => p.id !== post.id)
+  .map((p) => ({
+    post: p,
+    score: p.data.tags.reduce((n, t) => n + (currentTags.has(t) ? 1 : 0), 0),
+  }))
+  .sort((a, b) => b.score - a.score || b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf())
+  .slice(0, 2)
+  .map((x) => x.post);
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
@@ -78,12 +94,34 @@ const formattedDate = `${day}.${m}.${y}`;
         <Content />
       </div>
 
-      <div class="post-end-nav">
-        <a href="/blog" class="pill-cta">
-          <span aria-hidden="true">←</span>
-          <span>Back to all posts</span>
-        </a>
-      </div>
+      {relatedPosts.length > 0 && (
+        <section class="related-section" aria-labelledby="related-heading">
+          <h2 id="related-heading" class="related-heading">Read related blogs</h2>
+          <div class="related-list">
+            {relatedPosts.map((rp) => (
+              <a href={`/blog/${rp.id}`} class="related-row">
+                <span class="related-main">
+                  <time datetime={rp.data.pubDate.toISOString()} class="related-date">
+                    {fmtDate(rp.data.pubDate)}
+                  </time>
+                  <span class="related-title">{rp.data.title}</span>
+                  {rp.data.tags.length > 0 && (
+                    <span class="related-tags">
+                      {rp.data.tags.map((t) => (
+                        <span class="hash-pill">#{t}</span>
+                      ))}
+                    </span>
+                  )}
+                </span>
+                <span class="related-action" aria-hidden="true">
+                  <span class="read-label">READ</span>
+                  <span class="arrow-circle">→</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   </article>
 </BaseLayout>
@@ -146,7 +184,7 @@ const formattedDate = `${day}.${m}.${y}`;
 
 <style>
   .post-article {
-    padding-block: 1.75rem 2.75rem;
+    padding-block: 1.75rem 1rem;
   }
 
   .back-link {
@@ -201,9 +239,9 @@ const formattedDate = `${day}.${m}.${y}`;
 
   .hash-pill {
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: 0.64rem;
     color: var(--text-dim);
-    padding: 0.16rem 0.45rem;
+    padding: 0.14rem 0.44rem;
     border: 1px solid var(--border-subtle);
     border-radius: 4px;
     background: var(--surface-elevated);
@@ -268,11 +306,143 @@ const formattedDate = `${day}.${m}.${y}`;
     padding: 0;
     background: transparent;
   }
-
-  .post-end-nav {
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
+  .prose :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    margin-block: 1.35rem;
+  }
+  .prose :global(blockquote) {
+    margin: 1.25rem 0;
+    padding: 0.65rem 1.05rem;
+    border-left: 2px solid var(--border-strong);
+    background: color-mix(in srgb, var(--surface-elevated) 75%, transparent);
+    border-radius: 0 4px 4px 0;
+    color: var(--text-primary);
+  }
+  .prose :global(blockquote p) {
+    margin-block: 0.35rem;
+  }
+  .prose :global(hr) {
+    border: 0;
     border-top: 1px dashed var(--border-subtle);
+    margin-block: 2rem;
+  }
+
+  /* Read related blogs section (matches uploaded reference) */
+  .related-section {
+    margin-top: 2.75rem;
+    padding-top: 1.75rem;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .related-heading {
+    margin: 0 0 1rem;
+    font-family: var(--font-sans);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .related-list {
+    display: grid;
+  }
+
+  .related-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem 1rem;
+    padding: 1.25rem 0.5rem;
+    border-top: 1px dashed var(--border-subtle);
+    text-decoration: none;
+    transition: background-color 150ms var(--ease-out);
+  }
+  .related-row:last-child {
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .related-row:hover {
+    background: var(--row-hover);
+  }
+
+  .related-main {
+    display: grid;
+    gap: 0.38rem;
+    min-width: 0;
+  }
+
+  .related-date {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .related-title {
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 2.2vw, 1.16rem);
+    font-weight: 600;
+    line-height: 1.32;
+    color: var(--text-primary);
+  }
+
+  .related-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+  }
+
+  .related-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .read-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    transition: color 150ms var(--ease-out);
+  }
+
+  .arrow-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+    background: var(--surface-primary);
+    font-size: 0.92rem;
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+
+  .related-row:hover .read-label {
+    color: var(--text-primary);
+  }
+  .related-row:hover .arrow-circle {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    border-style: solid;
+    color: var(--surface-primary);
+    transform: translateX(2px);
+  }
+
+  @media (max-width: 520px) {
+    .related-row {
+      grid-template-columns: 1fr;
+    }
+    .related-action {
+      display: none;
+    }
   }
 
   /* Floating left TOC rail (wide desktop margins only — never overlaps content) */
@@ -297,8 +467,10 @@ const formattedDate = `${day}.${m}.${y}`;
     border: 1px solid var(--border-subtle);
     background: color-mix(in srgb, var(--surface-primary) 86%, transparent);
     backdrop-filter: blur(8px);
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 0.7rem;
+    max-height: min(62vh, 460px);
   }
 
   .toc-eyebrow {
@@ -307,6 +479,7 @@ const formattedDate = `${day}.${m}.${y}`;
     letter-spacing: 0.14em;
     color: var(--text-dim);
     margin: 0;
+    flex-shrink: 0;
   }
 
   .toc-track-wrap {
@@ -314,6 +487,10 @@ const formattedDate = `${day}.${m}.${y}`;
     grid-template-columns: 8px 1fr;
     gap: 0.65rem;
     align-items: stretch;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    min-height: 0;
+    padding-right: 2px;
   }
 
   .toc-track {
@@ -380,6 +557,7 @@ const formattedDate = `${day}.${m}.${y}`;
     gap: 0.5rem;
     padding-top: 0.35rem;
     border-top: 1px dashed var(--border-subtle);
+    flex-shrink: 0;
   }
 
   .toc-mini-bar {
