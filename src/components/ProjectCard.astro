@@ -1,0 +1,706 @@
+---
+export interface Props {
+  id: string;
+  title: string;
+  summary: string;
+  status: string;
+  stack: string[];
+  repoUrl?: string;
+}
+
+const { id, title, summary, status, stack, repoUrl } = Astro.props;
+const primaryTech = stack[0] ?? status;
+
+const variant =
+  id === 'delearn'
+    ? 'microservices'
+    : id === 'gatekeeper'
+      ? 'ratelimit'
+      : id === 'prepify'
+        ? 'interview'
+        : id === 'portfolio-v1'
+          ? 'themes'
+          : 'generic';
+
+const labelMap: Record<string, string> = {
+  microservices: 'KEYSPACE / LMS',
+  ratelimit: 'API GATEKEEPER',
+  interview: 'PREP ENGINE',
+  themes: 'DUAL THEME',
+  generic: 'SYSTEM',
+};
+---
+
+<article class={`corner-box proj-card proj-card--${variant}`} data-proj-card>
+  <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+  <div class={`proj-preview proj-preview--${variant}`}>
+    <div class="preview-head">
+      <span class="preview-label">{labelMap[variant]}</span>
+      <button type="button" class="run-pill" data-run-demo aria-label={`Animate ${title} diagram`}>
+        <span aria-hidden="true">▷</span>
+        <span>RUN</span>
+      </button>
+    </div>
+
+    {variant === 'microservices' && (
+      <div class="diag diag-ms" aria-hidden="true">
+        <div class="ms-track">
+          <span class="ms-line"></span>
+          <span class="ms-packet"></span>
+        </div>
+        <div class="ms-nodes">
+          <div class="ms-box ms-box--1">
+            <span class="ms-k">api:gw</span>
+            <span class="ms-v">auth</span>
+          </div>
+          <div class="ms-box ms-box--2">
+            <span class="ms-k">eureka</span>
+            <span class="ms-v">5+ svc</span>
+            <span class="ms-dot"></span>
+          </div>
+          <div class="ms-box ms-box--3 ms-box--dash">
+            <span class="ms-k">ipfs</span>
+            <span class="ms-v">lms</span>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {variant === 'ratelimit' && (
+      <div class="diag diag-rl" aria-hidden="true">
+        <div class="rl-rows">
+          <div class="rl-row rl-row--1">
+            <span class="rl-name">prod</span>
+            <span class="rl-track"><span class="rl-fill"></span></span>
+            <span class="rl-mark">ok</span>
+          </div>
+          <div class="rl-row rl-row--2">
+            <span class="rl-name">plan</span>
+            <span class="rl-track"><span class="rl-fill"></span></span>
+            <span class="rl-mark">ok</span>
+          </div>
+          <div class="rl-row rl-row--3">
+            <span class="rl-name">free</span>
+            <span class="rl-track"><span class="rl-fill"></span></span>
+            <span class="rl-mark rl-mark--cap">cap</span>
+          </div>
+        </div>
+        <span class="rl-divider" aria-hidden="true"></span>
+        <div class="rl-shield">
+          <svg width="24" height="26" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 2L3 6v6c0 6 4 10.5 9 12 5-1.5 9-6 9-12V6l-9-4Z" />
+            <path d="M8.5 13l2.5 2.5L15.8 10.5" class="rl-check" />
+          </svg>
+        </div>
+      </div>
+    )}
+
+    {variant === 'interview' && (
+      <div class="diag diag-prep" aria-hidden="true">
+        <div class="prep-cards">
+          <div class="prep-item prep-item--1">
+            <span class="prep-dot"></span>
+            <span class="prep-line prep-line--long"></span>
+          </div>
+          <div class="prep-item prep-item--2">
+            <span class="prep-dot"></span>
+            <span class="prep-line prep-line--mid"></span>
+          </div>
+          <div class="prep-item prep-item--3">
+            <span class="prep-dot"></span>
+            <span class="prep-line prep-line--short"></span>
+          </div>
+        </div>
+        <div class="prep-meters">
+          <span class="pm pm-1"></span>
+          <span class="pm pm-2"></span>
+          <span class="pm pm-3"></span>
+          <span class="pm pm-4"></span>
+        </div>
+      </div>
+    )}
+
+    {variant === 'themes' && (
+      <div class="diag diag-th" aria-hidden="true">
+        <div class="th-pane th-pane--day">
+          <span class="th-sun"></span>
+          <span class="th-bar"></span>
+          <span class="th-petal th-p1"></span>
+          <span class="th-petal th-p2"></span>
+        </div>
+        <span class="th-swap">⇄</span>
+        <div class="th-pane th-pane--night">
+          <span class="th-moon"></span>
+          <span class="th-bar"></span>
+          <span class="th-star th-s1"></span>
+          <span class="th-star th-s2"></span>
+        </div>
+      </div>
+    )}
+
+    {variant === 'generic' && (
+      <div class="diag diag-rl" aria-hidden="true">
+        <div class="rl-rows">
+          <div class="rl-row rl-row--1"><span class="rl-name">app</span><span class="rl-track"><span class="rl-fill"></span></span></div>
+          <div class="rl-row rl-row--2"><span class="rl-name">api</span><span class="rl-track"><span class="rl-fill"></span></span></div>
+          <div class="rl-row rl-row--3"><span class="rl-name">db</span><span class="rl-track"><span class="rl-fill"></span></span></div>
+        </div>
+      </div>
+    )}
+  </div>
+
+  <div class="proj-body">
+    <h3 class="proj-title">
+      {repoUrl ? (
+        <a href={repoUrl} target="_blank" rel="noopener noreferrer">{title}</a>
+      ) : (
+        title
+      )}
+    </h3>
+    <p class="proj-desc">{summary}</p>
+  </div>
+
+  <div class="proj-foot">
+    <span class="proj-lang">
+      <span class={`lang-dot lang-dot--${status}`} aria-hidden="true"></span>
+      <span>{primaryTech}</span>
+    </span>
+    {repoUrl && (
+      <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="src-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="6" cy="6" r="2.5" />
+          <circle cx="18" cy="6" r="2.5" />
+          <circle cx="12" cy="18" r="2.5" />
+          <path d="M6 8.5v2a3.5 3.5 0 0 0 3.5 3.5H12v1.5M18 8.5v2a3.5 3.5 0 0 1-3.5 3.5H12" />
+        </svg>
+        <span>SOURCE</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    )}
+  </div>
+</article>
+
+<script is:inline>
+  (() => {
+    if (window.__projRunInit) return;
+    window.__projRunInit = true;
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('[data-run-demo]');
+      if (!btn) return;
+      const card = btn.closest('[data-proj-card]');
+      if (!card) return;
+      card.classList.remove('is-running');
+      void card.offsetWidth;
+      card.classList.add('is-running');
+      clearTimeout(card._runTimer);
+      card._runTimer = setTimeout(() => card.classList.remove('is-running'), 2600);
+    });
+  })();
+</script>
+
+<style>
+  .proj-card {
+    display: flex;
+    flex-direction: column;
+    transition: border-color 200ms var(--ease-out);
+  }
+  .proj-card:hover,
+  .proj-card.is-running {
+    border-color: var(--border-strong);
+  }
+
+  .proj-preview {
+    position: relative;
+    height: 152px;
+    padding: 0.7rem 0.9rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border-bottom: 1px dashed var(--border-subtle);
+    background: color-mix(in srgb, var(--surface-muted) 65%, var(--surface-primary));
+  }
+  .proj-preview--microservices {
+    background: linear-gradient(135deg, color-mix(in srgb, #3b82f6 8%, var(--surface-muted)), color-mix(in srgb, var(--surface-primary) 75%, transparent));
+  }
+  .proj-preview--ratelimit {
+    background: linear-gradient(135deg, color-mix(in srgb, #22c55e 8%, var(--surface-muted)), color-mix(in srgb, var(--surface-primary) 75%, transparent));
+  }
+  .proj-preview--interview {
+    background: linear-gradient(135deg, color-mix(in srgb, #ec4899 9%, var(--surface-muted)), color-mix(in srgb, var(--surface-primary) 75%, transparent));
+  }
+  .proj-preview--themes {
+    background: linear-gradient(135deg, color-mix(in srgb, #f59e0b 8%, var(--surface-muted)), color-mix(in srgb, #6366f1 9%, var(--surface-primary)));
+  }
+
+  .preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    position: relative;
+    z-index: 2;
+  }
+  .preview-label {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+  .run-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.16rem 0.48rem;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    background: color-mix(in srgb, var(--surface-primary) 80%, transparent);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+  .proj-card:hover .run-pill,
+  .proj-card.is-running .run-pill,
+  .run-pill:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  .diag {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* 1. Microservices schematic (DeLearn) */
+  .diag-ms {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .ms-track {
+    position: relative;
+    width: 82%;
+    height: 14px;
+    margin-bottom: -14px;
+    display: flex;
+    align-items: center;
+  }
+  .ms-line {
+    width: 100%;
+    height: 1.5px;
+    background: color-mix(in srgb, #3b82f6 38%, var(--border-subtle));
+  }
+  .ms-packet {
+    position: absolute;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: #3b82f6;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.65);
+    opacity: 0;
+    transform: translateX(0);
+  }
+  .ms-nodes {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .ms-box {
+    position: relative;
+    min-width: 0;
+    padding: 0.52rem 0.48rem;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    display: grid;
+    gap: 0.2rem;
+    text-align: left;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+  }
+  .ms-box--dash {
+    border-style: dashed;
+    background: color-mix(in srgb, var(--surface-primary) 72%, transparent);
+  }
+  .ms-k {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    color: var(--text-dim);
+  }
+  .ms-v {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .ms-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    border: 1.5px solid #0ea5e9;
+  }
+  .proj-card:hover .ms-packet,
+  .proj-card.is-running .ms-packet {
+    opacity: 1;
+    animation: ms-travel 1.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .proj-card:hover .ms-box--1,
+  .proj-card.is-running .ms-box--1 {
+    animation: node-pop 1.7s ease-in-out infinite 0s;
+  }
+  .proj-card:hover .ms-box--2,
+  .proj-card.is-running .ms-box--2 {
+    animation: node-pop 1.7s ease-in-out infinite 0.38s;
+  }
+  .proj-card:hover .ms-box--3,
+  .proj-card.is-running .ms-box--3 {
+    animation: node-pop 1.7s ease-in-out infinite 0.78s;
+  }
+  @keyframes ms-travel {
+    0% { left: 4%; opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { left: 93%; opacity: 0; }
+  }
+  @keyframes node-pop {
+    0%, 55%, 100% { transform: translateY(0); border-color: var(--border-strong); box-shadow: none; }
+    22% { transform: translateY(-4px); border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.18); }
+  }
+
+  /* 2. Rate-limiter bars schematic (Gatekeeper) */
+  .diag-rl {
+    gap: 0.7rem;
+    padding-inline: 0.2rem;
+  }
+  .rl-rows {
+    flex: 1;
+    display: grid;
+    gap: 0.52rem;
+  }
+  .rl-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 22px;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .rl-name {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    color: var(--text-dim);
+  }
+  .rl-track {
+    position: relative;
+    height: 7px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--border-subtle) 75%, transparent);
+    overflow: hidden;
+  }
+  .rl-fill {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    transform-origin: left center;
+    transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rl-row--1 .rl-fill { width: 76%; background: #22c55e; }
+  .rl-row--2 .rl-fill { width: 52%; background: #38bdf8; }
+  .rl-row--3 .rl-fill { width: 90%; background: #f59e0b; }
+  .rl-mark {
+    font-family: var(--font-mono);
+    font-size: 0.5rem;
+    color: var(--text-dim);
+    text-align: right;
+  }
+  .rl-mark--cap { color: #d97706; }
+  .rl-divider {
+    align-self: stretch;
+    margin-block: 0.8rem;
+    border-left: 1px dashed var(--border-strong);
+  }
+  .rl-shield {
+    width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563eb;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), color 240ms var(--ease-out);
+  }
+  .proj-card:hover .rl-row--1 .rl-fill,
+  .proj-card.is-running .rl-row--1 .rl-fill {
+    animation: bar-sweep-1 1.8s ease-in-out infinite;
+  }
+  .proj-card:hover .rl-row--2 .rl-fill,
+  .proj-card.is-running .rl-row--2 .rl-fill {
+    animation: bar-sweep-2 1.8s ease-in-out infinite 0.18s;
+  }
+  .proj-card:hover .rl-row--3 .rl-fill,
+  .proj-card.is-running .rl-row--3 .rl-fill {
+    animation: bar-sweep-3 1.8s ease-in-out infinite 0.34s;
+  }
+  .proj-card:hover .rl-shield,
+  .proj-card.is-running .rl-shield {
+    transform: scale(1.12);
+    color: #22c55e;
+  }
+  @keyframes bar-sweep-1 { 0%, 100% { width: 76%; } 50% { width: 38%; } }
+  @keyframes bar-sweep-2 { 0%, 100% { width: 52%; } 50% { width: 88%; } }
+  @keyframes bar-sweep-3 { 0%, 100% { width: 90%; } 50% { width: 44%; } }
+
+  /* 3. Interview Prep schematic (Prepify) */
+  .diag-prep {
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-inline: 0.25rem;
+  }
+  .prep-cards {
+    flex: 1;
+    display: grid;
+    gap: 0.42rem;
+  }
+  .prep-item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.36rem 0.5rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    background: var(--surface-elevated);
+    transition: transform 240ms var(--ease-out), border-color 240ms var(--ease-out);
+  }
+  .prep-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: #ec4899;
+    opacity: 0.55;
+    flex-shrink: 0;
+  }
+  .prep-line {
+    display: block;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-strong);
+  }
+  .prep-line--long { width: 82%; }
+  .prep-line--mid { width: 62%; }
+  .prep-line--short { width: 48%; }
+  .prep-meters {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 66px;
+    padding: 0.45rem 0.55rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--surface-primary) 72%, transparent);
+  }
+  .pm {
+    width: 8px;
+    border-radius: 2px 2px 0 0;
+    background: #ec4899;
+    opacity: 0.72;
+    transition: height 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pm-1 { height: 22px; }
+  .pm-2 { height: 38px; opacity: 0.85; }
+  .pm-3 { height: 28px; }
+  .pm-4 { height: 48px; opacity: 0.95; }
+  .proj-card:hover .prep-item--1, .proj-card.is-running .prep-item--1 { animation: node-slide 1.6s ease-in-out infinite 0s; }
+  .proj-card:hover .prep-item--2, .proj-card.is-running .prep-item--2 { animation: node-slide 1.6s ease-in-out infinite 0.28s; }
+  .proj-card:hover .prep-item--3, .proj-card.is-running .prep-item--3 { animation: node-slide 1.6s ease-in-out infinite 0.56s; }
+  .proj-card:hover .pm-1, .proj-card.is-running .pm-1 { animation: eq-bar 1.2s ease-in-out infinite 0s; }
+  .proj-card:hover .pm-2, .proj-card.is-running .pm-2 { animation: eq-bar 1.2s ease-in-out infinite 0.2s; }
+  .proj-card:hover .pm-3, .proj-card.is-running .pm-3 { animation: eq-bar 1.2s ease-in-out infinite 0.4s; }
+  .proj-card:hover .pm-4, .proj-card.is-running .pm-4 { animation: eq-bar 1.2s ease-in-out infinite 0.6s; }
+  @keyframes node-slide {
+    0%, 60%, 100% { transform: translateX(0); border-color: var(--border-subtle); }
+    25% { transform: translateX(5px); border-color: #ec4899; }
+  }
+  @keyframes eq-bar {
+    0%, 100% { height: 18px; }
+    50% { height: 50px; }
+  }
+
+  /* 4. Dual-theme schematic (Portfolio v1) */
+  .diag-th {
+    gap: 0.55rem;
+    padding-inline: 0.4rem;
+  }
+  .th-pane {
+    position: relative;
+    flex: 1;
+    height: 76px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    overflow: hidden;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .th-pane--day {
+    background: linear-gradient(180deg, #4b8fe2 0%, #9fc8f2 100%);
+  }
+  .th-pane--night {
+    background: linear-gradient(180deg, #0d152e 0%, #2a2f56 100%);
+  }
+  .th-sun {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    width: 14px;
+    height: 14px;
+    border-radius: 99px;
+    background: #ffe08a;
+    box-shadow: 0 0 10px rgba(255, 224, 138, 0.75);
+  }
+  .th-moon {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 13px;
+    height: 13px;
+    border-radius: 99px;
+    box-shadow: -4px 2px 0 0 #ffe9ad;
+  }
+  .th-bar {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 0;
+    height: 30px;
+    border-radius: 3px 3px 0 0;
+    background: rgba(255, 255, 255, 0.9);
+  }
+  .th-pane--night .th-bar {
+    background: rgba(16, 19, 28, 0.92);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .th-petal {
+    position: absolute;
+    width: 5px;
+    height: 3px;
+    border-radius: 2px;
+    background: #ffd0e2;
+  }
+  .th-p1 { top: 22px; right: 16px; }
+  .th-p2 { top: 36px; left: 32px; }
+  .th-star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 99px;
+    background: #fff2b2;
+  }
+  .th-s1 { top: 18px; left: 16px; }
+  .th-s2 { top: 30px; left: 42px; }
+  .th-swap {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms var(--ease-out);
+  }
+  .proj-card:hover .th-pane--day, .proj-card.is-running .th-pane--day { transform: translateY(-3px) rotate(-1.5deg); }
+  .proj-card:hover .th-pane--night, .proj-card.is-running .th-pane--night { transform: translateY(3px) rotate(1.5deg); }
+  .proj-card:hover .th-swap, .proj-card.is-running .th-swap { transform: rotate(180deg); color: var(--text-primary); }
+  .proj-card:hover .th-p1, .proj-card.is-running .th-p1 { animation: petal-drift 1.8s ease-in-out infinite; }
+  .proj-card:hover .th-p2, .proj-card.is-running .th-p2 { animation: petal-drift 1.8s ease-in-out infinite 0.5s; }
+  .proj-card:hover .th-s1, .proj-card.is-running .th-s1 { animation: star-twinkle 1.1s ease-in-out infinite; }
+  .proj-card:hover .th-s2, .proj-card.is-running .th-s2 { animation: star-twinkle 1.1s ease-in-out infinite 0.45s; }
+  @keyframes petal-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-8px, 12px); } }
+  @keyframes star-twinkle { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.4); } }
+
+  /* Card body & footer */
+  .proj-body {
+    padding: 0.95rem 1.05rem 0.7rem;
+    display: grid;
+    gap: 0.38rem;
+    flex: 1;
+  }
+  .proj-title {
+    font-family: var(--font-sans);
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+  }
+  .proj-title a {
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .proj-title a:hover {
+    text-decoration: underline;
+  }
+  .proj-desc {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.48;
+    margin: 0;
+  }
+  .proj-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 1.05rem;
+    border-top: 1px dashed var(--border-subtle);
+  }
+  .proj-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+  }
+  .lang-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--accent-primary);
+  }
+  .lang-dot--completed { background: #38bdf8; }
+  .lang-dot--experimental { background: #f59e0b; }
+
+  .src-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.28rem 0.64rem;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    background: var(--surface-primary);
+    transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .src-pill:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .proj-card:hover *,
+    .proj-card.is-running * {
+      animation: none !important;
+    }
+  }
+</style>

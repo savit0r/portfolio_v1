@@ -1,94 +1,126 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<BaseLayout title="Projects" description="Selected engineering projects, experiments, and planned builds by Rohit Satre.">
-  <section class="ed-section">
-    <div class="container head-block">
-      <p class="section-label">Projects</p>
-      <h1 class="pixel-heading page-title">Work &amp; Builds</h1>
-      <p class="page-lead">
-        Completed builds, active experiments, and planned ideas — distinguished honestly with zero fabricated metrics.
+<BaseLayout title="Projects" description="Selected engineering projects and source repositories by Rohit Satre.">
+  <section class="projects-head">
+    <div class="container">
+      <p class="idx-eyebrow">
+        <span class="idx-dot" aria-hidden="true"></span>
+        <span>PROJECT INDEX</span>
       </p>
-
-      <div class="filter-bar" role="group" aria-label="Filter projects by status">
-        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">Completed</button>
-        <button type="button" class="filter-btn" data-filter="experimental" aria-pressed="false">Experimental</button>
-        <button type="button" class="filter-btn" data-filter="planned" aria-pressed="false">Planned</button>
+      <h1 class="pixel-heading page-title">Projects</h1>
+      <div class="wave-divider head-wave" aria-hidden="true">
+        <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+          <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+        </svg>
       </div>
     </div>
   </section>
 
-  <section class="ed-section">
-    <div class="container list-wrap">
-      <div class="ed-list">
-        {projects.map((p, i) => (
-          <a href={`/projects/${p.id}`} class="ed-row ed-row--indexed" data-status={p.data.status}>
-            <span class="ed-index">{String(i + 1).padStart(2, '0')}</span>
-            <span class="row-body">
-              <span class="row-head">
-                <span class="pixel-heading row-title">{p.data.title}</span>
-                {p.data.stack.length > 0 && <span class="row-stack">{p.data.stack.join(' · ')}</span>}
-              </span>
-              <span class="row-desc">{p.data.summary}</span>
-            </span>
-            <span class="row-right">
-              <span class={`badge badge--${p.data.status}`}>{p.data.status}</span>
-              <span class="ed-row-arrow" aria-hidden="true">→</span>
-            </span>
-          </a>
+  <section class="projects-body" aria-labelledby="pinned-builds-label">
+    <div class="container">
+      <div class="rail-header">
+        <span id="pinned-builds-label" class="rail-label">PINNED BUILDS</span>
+        <span class="rail-rule" aria-hidden="true"></span>
+        <span class="rail-meta">{String(projects.length).padStart(2, '0')} repositories</span>
+      </div>
+
+      <div class="proj-grid">
+        {projects.map((p) => (
+          <ProjectCard
+            id={p.id}
+            title={p.data.title}
+            summary={p.data.summary}
+            status={p.data.status}
+            stack={p.data.stack}
+            repoUrl={p.data.repoUrl}
+          />
         ))}
       </div>
     </div>
   </section>
 </BaseLayout>
 
-<script is:inline>
-  (() => {
-    const btns = Array.from(document.querySelectorAll('[data-filter]'));
-    const rows = Array.from(document.querySelectorAll('[data-status]'));
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const val = btn.dataset.filter;
-        btns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-        rows.forEach((row) => { row.hidden = val !== 'all' && row.dataset.status !== val; });
-      });
-    });
-  })();
-</script>
-
 <style>
-  .head-block { padding-block: 2.25rem 1.75rem; display: grid; gap: 0.65rem; }
-  .page-title { font-size: clamp(2rem, 4.5vw, 2.8rem); text-transform: uppercase; }
-  .page-lead { color: var(--text-secondary); max-width: 58ch; }
-  .filter-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
-  .filter-btn {
-    padding: 0.3rem 0.65rem;
+  .projects-head {
+    padding-top: 2rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .idx-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: transparent;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
     color: var(--text-dim);
-    border: 1px dotted var(--rule);
-    border-radius: var(--radius-px);
-    cursor: pointer;
+    margin: 0 0 0.55rem;
   }
-  .filter-btn[aria-pressed='true'] {
-    color: var(--accent-primary-ink);
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
-    border-style: solid;
+
+  .idx-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--text-dim);
   }
-  .list-wrap { padding-block: 1.5rem 2.25rem; }
-  .row-body { display: flex; flex-direction: column; gap: 0.3rem; }
-  .row-head { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
-  .row-title { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; color: var(--text-primary); }
-  .row-stack { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
-  .row-desc { font-size: 0.92rem; color: var(--text-secondary); max-width: 58ch; }
-  .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+
+  .page-title {
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .head-wave {
+    margin-block: 1.05rem 0.5rem;
+    padding-block: 0;
+  }
+
+  .projects-body {
+    padding-block: 0.75rem 2.75rem;
+  }
+
+  .rail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+
+  .rail-label {
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .rail-rule {
+    flex: 1;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .rail-meta {
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+
+  .proj-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 560px) {
+    .proj-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 </style>
