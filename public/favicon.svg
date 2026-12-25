@@ -1,10 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <rect width="16" height="16" fill="#090F24"/>
-  <rect x="2" y="2" width="12" height="12" fill="#1577E6"/>
-  <rect x="4" y="4" width="8" height="8" fill="#090F24"/>
-  <rect x="7" y="2" width="2" height="4" fill="#2CE6FF"/>
-  <rect x="7" y="10" width="2" height="4" fill="#2CE6FF"/>
-  <rect x="2" y="7" width="4" height="2" fill="#FFBC2E"/>
-  <rect x="10" y="7" width="4" height="2" fill="#FFBC2E"/>
-  <rect x="6" y="6" width="4" height="4" fill="#FFE77A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b264d"/>
+      <stop offset="100%" stop-color="#0b1022"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#fff0f6"/>
+      <stop offset="52%" stop-color="#f7a8c9"/>
+      <stop offset="100%" stop-color="#d64e86"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded midnight indigo tile -->
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#f7a8c9" stroke-opacity="0.28" stroke-width="1.5"/>
+
+  <!-- 5 explicit notched sakura petals (no <use>, works everywhere) -->
+  <g transform="translate(32 34)">
+    <path d="M0 -2 C-6.5 -9 -10.5 -16.5 -8 -23 C-6 -27 -2 -26.5 0 -22.2 C2 -26.5 6 -27 8 -23 C10.5 -16.5 6.5 -9 0 -2Z" fill="url(#petal)"/>
+    <path transform="rotate(72)" d="M0 -2 C-6.5 -9 -10.5 -16.5 -8 -23 C-6 -27 -2 -26.5 0 -22.2 C2 -26.5 6 -27 8 -23 C10.5 -16.5 6.5 -9 0 -2Z" fill="url(#petal)"/>
+    <path transform="rotate(144)" d="M0 -2 C-6.5 -9 -10.5 -16.5 -8 -23 C-6 -27 -2 -26.5 0 -22.2 C2 -26.5 6 -27 8 -23 C10.5 -16.5 6.5 -9 0 -2Z" fill="url(#petal)"/>
+    <path transform="rotate(216)" d="M0 -2 C-6.5 -9 -10.5 -16.5 -8 -23 C-6 -27 -2 -26.5 0 -22.2 C2 -26.5 6 -27 8 -23 C10.5 -16.5 6.5 -9 0 -2Z" fill="url(#petal)"/>
+    <path transform="rotate(288)" d="M0 -2 C-6.5 -9 -10.5 -16.5 -8 -23 C-6 -27 -2 -26.5 0 -22.2 C2 -26.5 6 -27 8 -23 C10.5 -16.5 6.5 -9 0 -2Z" fill="url(#petal)"/>
+  </g>
+
+  <!-- Deep rose center + golden stamens -->
+  <circle cx="32" cy="34" r="5.5" fill="#9c2658"/>
+  <g stroke="#ffd97d" stroke-width="1.6" stroke-linecap="round">
+    <line x1="32" y1="34" x2="32" y2="25.8"/>
+    <line x1="32" y1="34" x2="39.8" y2="31.5"/>
+    <line x1="32" y1="34" x2="36.8" y2="40.6"/>
+    <line x1="32" y1="34" x2="27.2" y2="40.6"/>
+    <line x1="32" y1="34" x2="24.2" y2="31.5"/>
+  </g>
+  <g fill="#fff6cc">
+    <circle cx="32" cy="25.2" r="1.7"/>
+    <circle cx="40.3" cy="31.3" r="1.7"/>
+    <circle cx="37.1" cy="41.2" r="1.7"/>
+    <circle cx="26.9" cy="41.2" r="1.7"/>
+    <circle cx="23.7" cy="31.3" r="1.7"/>
+    <circle cx="32" cy="34" r="2.2" fill="#ffdf7a"/>
+  </g>
+
+  <!-- Crisp moonlit corner sparkle -->
+  <path d="M52 10 L53 13.2 L56.2 14.2 L53 15.2 L52 18.4 L51 15.2 L47.8 14.2 L51 13.2Z" fill="#fff0f6"/>
 </svg>
