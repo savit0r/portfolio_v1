@@ -1250,10 +1250,10 @@ const clientConfig = JSON.stringify({
   .sakura-sky--night {
     background: linear-gradient(
       to bottom,
-      #0c142b 0%,
-      #17213f 34%,
-      #252d52 68%,
-      #38395f 100%
+      #030407 0%,
+      #06070d 38%,
+      #0a0b14 72%,
+      #11121d 100%
     );
     opacity: 0;
   }
@@ -1285,7 +1285,10 @@ const clientConfig = JSON.stringify({
     transition: opacity 800ms ease;
   }
   .sakura-clouds--day { opacity: 0.92; }
-  .sakura-clouds--night { opacity: 0; }
+  .sakura-clouds--night {
+    opacity: 0;
+    filter: brightness(0.46) saturate(0.5);
+  }
 
   .sakura-cloud {
     position: fixed;
@@ -1409,9 +1412,11 @@ const clientConfig = JSON.stringify({
       opacity: 0;
     }
     :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-sky--night,
-    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-clouds--night,
     :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-trees--night {
       opacity: 1;
+    }
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .sakura-clouds--night {
+      opacity: 0.42;
     }
   }
 
@@ -1421,9 +1426,11 @@ const clientConfig = JSON.stringify({
     opacity: 0;
   }
   :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-sky--night,
-  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-clouds--night,
   :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-trees--night {
     opacity: 1;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .sakura-clouds--night {
+    opacity: 0.42;
   }
 
   /* ---- Preserved Discreet Sound Toggle Pill ---- */

@@ -32,7 +32,7 @@ export const SAKURA_CONFIG = {
       petals: ['#fff0f5', '#f9d5e5', '#f2adc8', '#dc82aa', '#b75d85'] as const,
     },
     night: {
-      skyStops: ['#0c142b', '#17213f', '#252d52', '#38395f'] as const,
+      skyStops: ['#030407', '#06070d', '#0a0b14', '#11121d'] as const,
       petals: ['#e9a0c4', '#d46a9d', '#b84480', '#87315f', '#54213f'] as const,
       stars: ['#ffffff', '#dce8ff', '#ffe9f2', '#c8d6f5'] as const,
     },

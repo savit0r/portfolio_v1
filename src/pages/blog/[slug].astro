@@ -11,42 +11,398 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const words = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
 const readMins = Math.max(1, Math.round(words / 220));
+const [y, m, day] = post.data.pubDate.toISOString().slice(0, 10).split('-');
+const formattedDate = `${day}.${m}.${y}`;
 ---
 
 <BaseLayout title={post.data.title} description={post.data.description}>
-  <article class="section">
+  {tocHeadings.length > 0 && (
+    <aside class="toc-rail" aria-label="Table of contents" data-toc-rail>
+      <div class="toc-card">
+        <p class="toc-eyebrow">IN THIS POST</p>
+        <div class="toc-track-wrap">
+          <div class="toc-track" aria-hidden="true">
+            <span class="toc-fill" data-toc-fill></span>
+            <span class="toc-dot" data-toc-dot></span>
+          </div>
+          <nav class="toc-nav">
+            {tocHeadings.map((h, i) => (
+              <a
+                href={`#${h.slug}`}
+                class={`toc-link ${h.depth === 3 ? 'is-sub' : ''} ${i === 0 ? 'is-active' : ''}`}
+                data-toc-link={h.slug}
+              >
+                {h.text}
+              </a>
+            ))}
+          </nav>
+        </div>
+        <div class="toc-progress-row" aria-hidden="true">
+          <span class="toc-mini-bar"><span class="toc-mini-fill" data-toc-mini></span></span>
+          <span class="toc-pct" data-toc-pct>0%</span>
+        </div>
+      </div>
+    </aside>
+  )}
+
+  <article class="post-article" data-post-article>
     <div class="prose-container">
       <a href="/blog" class="back-link">← All posts</a>
+
       <header class="post-head">
         <div class="meta">
-          <time datetime={post.data.pubDate.toISOString()}>
-            {post.data.pubDate.toISOString().slice(0, 10)}
-          </time>
-          <span>·</span>
+          <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+          <span aria-hidden="true">·</span>
           <span>{readMins} min read</span>
         </div>
         <h1 class="pixel-heading post-title">{post.data.title}</h1>
         <p class="post-desc">{post.data.description}</p>
-        <div class="tags">
-          {post.data.tags.map((t) => <span class="tag">#{t}</span>)}
-        </div>
+        {post.data.tags.length > 0 && (
+          <div class="tags">
+            {post.data.tags.map((t) => <span class="hash-pill">#{t}</span>)}
+          </div>
+        )}
       </header>
 
-      <div class="prose">
+      <div class="wave-divider post-wave" aria-hidden="true">
+        <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+          <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </div>
+
+      <div class="prose" data-post-prose>
         <Content />
+      </div>
+
+      <div class="post-end-nav">
+        <a href="/blog" class="pill-cta">
+          <span aria-hidden="true">←</span>
+          <span>Back to all posts</span>
+        </a>
       </div>
     </div>
   </article>
 </BaseLayout>
 
+<script is:inline>
+  (() => {
+    const article = document.querySelector('[data-post-article]');
+    const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+    const pctEl = document.querySelector('[data-toc-pct]');
+    const fillEl = document.querySelector('[data-toc-fill]');
+    const dotEl = document.querySelector('[data-toc-dot]');
+    const miniEl = document.querySelector('[data-toc-mini]');
+    if (!article) return;
+
+    const targets = tocLinks
+      .map((a) => document.getElementById(a.dataset.tocLink))
+      .filter(Boolean);
+
+    let activeId = targets[0]?.id || '';
+    let ticking = false;
+
+    function update() {
+      ticking = false;
+      const rect = article.getBoundingClientRect();
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const start = scrollTop + rect.top;
+      const end = Math.max(start + 1, start + article.offsetHeight - window.innerHeight * 0.7);
+      const raw = (scrollTop - start) / Math.max(1, end - start);
+      const pct = Math.max(0, Math.min(100, Math.round(raw * 100)));
+
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (fillEl) fillEl.style.height = `${pct}%`;
+      if (miniEl) miniEl.style.width = `${pct}%`;
+      if (dotEl) dotEl.style.top = `${pct}%`;
+
+      if (targets.length) {
+        let current = targets[0].id;
+        for (const el of targets) {
+          if (el.getBoundingClientRect().top <= 130) current = el.id;
+        }
+        if (current !== activeId) {
+          activeId = current;
+          tocLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.tocLink === activeId));
+        }
+      }
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+  })();
+</script>
+
 <style>
-  .back-link { font-family: var(--font-mono); font-size: 0.85rem; }
-  .post-head { margin-block: 1.25rem 2rem; display: grid; gap: 0.65rem; border-bottom: 2px solid var(--border-subtle); padding-bottom: 1.25rem; }
-  .meta { display: flex; gap: 0.5rem; font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-secondary); }
-  .post-title { font-size: clamp(1.9rem, 4vw, 2.75rem); }
-  .post-desc { color: var(--text-secondary); font-size: 1.04rem; }
-  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .post-article {
+    padding-block: 1.75rem 2.75rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 140ms var(--ease-out);
+  }
+  .back-link:hover {
+    color: var(--text-primary);
+  }
+
+  .post-head {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-title {
+    font-size: clamp(1.85rem, 4.2vw, 2.55rem);
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .post-desc {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.58;
+    margin: 0;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+  }
+
+  .hash-pill {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    padding: 0.16rem 0.45rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    background: var(--surface-elevated);
+  }
+
+  .post-wave {
+    margin-block: 1.65rem 1.85rem;
+    padding-block: 0;
+  }
+
+  .prose {
+    font-size: 0.98rem;
+    line-height: 1.78;
+    color: var(--text-secondary);
+  }
+  .prose :global(h2),
+  .prose :global(h3) {
+    scroll-margin-top: 76px;
+    color: var(--text-primary);
+  }
+  .prose :global(h2) {
+    font-size: 1.38rem;
+    margin-top: 2.2rem;
+    margin-bottom: 0.7rem;
+  }
+  .prose :global(h3) {
+    font-size: 1.1rem;
+    margin-top: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+  .prose :global(p) {
+    margin-block: 0.95rem;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.35rem;
+    margin-block: 0.9rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .prose :global(strong) {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.12rem 0.36rem;
+    border-radius: 3px;
+    background: var(--surface-muted);
+    color: var(--text-primary);
+  }
+  .prose :global(pre) {
+    padding: 0.95rem 1.1rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: 5px;
+    background: var(--surface-elevated);
+    overflow-x: auto;
+    margin-block: 1.25rem;
+  }
+  .prose :global(pre code) {
+    padding: 0;
+    background: transparent;
+  }
+
+  .post-end-nav {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  /* Floating left TOC rail (wide desktop margins only — never overlaps content) */
+  .toc-rail {
+    display: none;
+  }
+
+  @media (min-width: 1180px) {
+    .toc-rail {
+      display: block;
+      position: fixed;
+      top: 120px;
+      right: calc(50% + 362px);
+      width: 210px;
+      z-index: 20;
+    }
+  }
+
+  .toc-card {
+    padding: 0.85rem 0.9rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: color-mix(in srgb, var(--surface-primary) 86%, transparent);
+    backdrop-filter: blur(8px);
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .toc-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    margin: 0;
+  }
+
+  .toc-track-wrap {
+    display: grid;
+    grid-template-columns: 8px 1fr;
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+
+  .toc-track {
+    position: relative;
+    width: 2px;
+    margin-left: 2px;
+    background: var(--border-subtle);
+    border-radius: 99px;
+  }
+
+  .toc-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: var(--text-primary);
+    border-radius: 99px;
+  }
+
+  .toc-dot {
+    position: absolute;
+    top: 0%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: #d96295;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px rgba(217, 98, 149, 0.55);
+  }
+
+  .toc-nav {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.76rem;
+    line-height: 1.35;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+  .toc-link.is-sub {
+    padding-left: 0.9rem;
+    font-size: 0.72rem;
+  }
+  .toc-link:hover {
+    color: var(--text-primary);
+  }
+  .toc-link.is-active {
+    color: var(--text-primary);
+    font-weight: 500;
+    background: var(--surface-muted);
+  }
+
+  .toc-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.35rem;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .toc-mini-bar {
+    flex: 1;
+    height: 2px;
+    background: var(--border-subtle);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .toc-mini-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--text-primary);
+  }
+
+  .toc-pct {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    min-width: 28px;
+    text-align: right;
+  }
 </style>

@@ -7,55 +7,96 @@ const posts = (await getCollection('blog'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+
+function fmtDate(d: Date) {
+  const iso = d.toISOString().slice(0, 10);
+  const [y, m, day] = iso.split('-');
+  return `${day}.${m}.${y}`;
+}
 ---
 
 <BaseLayout title="Blog" description="Engineering notes, pixel-art design write-ups, and AI systems essays by Rohit Satre.">
-  <section class="ed-section">
-    <div class="container head-block">
-      <p class="section-label">Writing</p>
-      <h1 class="pixel-heading page-title">Blog</h1>
-      <p class="page-lead">
-        Git-backed MDX notes. Drafts stay hidden from production listings, RSS, and sitemap.
+  <section class="blog-head">
+    <div class="container">
+      <p class="field-pill">
+        <span class="diamond-dot" aria-hidden="true">◇</span>
+        <span>FIELD NOTES</span>
       </p>
-
-      <div class="controls">
-        <label for="blog-search" class="visually-hidden">Search blog posts</label>
-        <input id="blog-search" type="search" placeholder="filter posts..." class="search-input" />
-        <div class="tag-filters" role="group" aria-label="Filter by tag">
-          <button type="button" class="filter-btn" data-tag="all" aria-pressed="true">all</button>
-          {allTags.map((tag) => (
-            <button type="button" class="filter-btn" data-tag={tag} aria-pressed="false">#{tag}</button>
-          ))}
-        </div>
+      <h1 class="pixel-heading page-title">Blog</h1>
+      <div class="wave-divider head-wave" aria-hidden="true">
+        <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+          <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+        </svg>
       </div>
+
+      {posts.length > 1 && (
+        <div class="controls">
+          <label for="blog-search" class="visually-hidden">Search blog posts</label>
+          <input id="blog-search" type="search" placeholder="filter notes..." class="search-input" />
+          <div class="tag-filters" role="group" aria-label="Filter by tag">
+            <button type="button" class="filter-btn" data-tag="all" aria-pressed="true">all</button>
+            {allTags.map((tag) => (
+              <button type="button" class="filter-btn" data-tag={tag} aria-pressed="false">#{tag}</button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   </section>
 
-  <section class="ed-section">
-    <div class="container list-wrap">
-      <div class="ed-list">
-        {posts.map((post) => (
-          <a
-            href={`/blog/${post.id}`}
-            class="ed-row"
-            data-post
-            data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
-            data-tags={post.data.tags.join(',')}
-          >
-            <span class="post-body">
-              <span class="post-title">{post.data.title}</span>
-              <span class="post-desc">{post.data.description}</span>
-            </span>
-            <span class="post-meta">
-              <time datetime={post.data.pubDate.toISOString()}>
-                {post.data.pubDate.toISOString().slice(0, 10)}
-              </time>
-              <span class="ed-row-arrow" aria-hidden="true">→</span>
-            </span>
-          </a>
-        ))}
+  <section class="blog-body" aria-labelledby="all-posts-label">
+    <div class="container">
+      <div class="corner-box posts-box">
+        <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+        <div class="posts-bar">
+          <span id="all-posts-label" class="bar-left">
+            <span class="bar-dot" aria-hidden="true"></span>
+            <span>ALL POSTS</span>
+          </span>
+          <span class="bar-count" id="blog-count">
+            {posts.length} {posts.length === 1 ? 'entry' : 'entries'}
+          </span>
+        </div>
+
+        <div class="posts-list">
+          {posts.map((post, i) => (
+            <a
+              href={`/blog/${post.id}`}
+              class="post-row"
+              data-post
+              data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+              data-tags={post.data.tags.join(',')}
+            >
+              <span class="post-idx" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+
+              <span class="post-main">
+                <time datetime={post.data.pubDate.toISOString()} class="post-date">
+                  {fmtDate(post.data.pubDate)}
+                </time>
+                <span class="post-title">{post.data.title}</span>
+                {post.data.tags.length > 0 && (
+                  <span class="post-tags">
+                    {post.data.tags.map((t) => (
+                      <span class="hash-pill">#{t}</span>
+                    ))}
+                  </span>
+                )}
+              </span>
+
+              <span class="post-action" aria-hidden="true">
+                <span class="read-label">READ</span>
+                <span class="arrow-circle">→</span>
+              </span>
+            </a>
+          ))}
+        </div>
+
+        <p id="blog-empty" class="empty-msg" hidden>No matching posts.</p>
       </div>
-      <p id="blog-empty" class="empty-msg" hidden>No matching posts.</p>
     </div>
   </section>
 </BaseLayout>
@@ -66,6 +107,7 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
     const tagBtns = Array.from(document.querySelectorAll('[data-tag]'));
     const posts = Array.from(document.querySelectorAll('[data-post]'));
     const empty = document.getElementById('blog-empty');
+    const countEl = document.getElementById('blog-count');
     let activeTag = 'all';
 
     function apply() {
@@ -79,6 +121,7 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
         if (ok) shown++;
       });
       if (empty) empty.hidden = shown > 0;
+      if (countEl) countEl.textContent = `${shown} ${shown === 1 ? 'entry' : 'entries'}`;
     }
 
     search?.addEventListener('input', apply);
@@ -93,41 +136,263 @@ const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
 </script>
 
 <style>
-  .head-block { padding-block: 2.25rem 1.75rem; display: grid; gap: 0.65rem; }
-  .page-title { font-size: clamp(2rem, 4.5vw, 2.8rem); text-transform: uppercase; }
-  .page-lead { color: var(--text-secondary); max-width: 58ch; }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 0.5rem; }
-  .search-input {
-    width: min(260px, 100%);
-    padding: 0.4rem 0.7rem;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    background: transparent;
-    color: var(--text-primary);
-    border: 1px dotted var(--rule);
-    border-radius: var(--radius-px);
+  .blog-head {
+    padding-top: 2rem;
+    padding-bottom: 0.75rem;
   }
-  .tag-filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-  .filter-btn {
-    padding: 0.25rem 0.55rem;
+
+  .field-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.2rem 0.6rem;
+    margin: 0 0 0.7rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
-    background: transparent;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
     color: var(--text-dim);
-    border: 1px dotted var(--border-subtle);
-    border-radius: var(--radius-px);
-    cursor: pointer;
+    border: 1px dashed var(--border-subtle);
+    border-radius: 4px;
+    background: var(--surface-elevated);
   }
-  .filter-btn[aria-pressed='true'] {
-    color: var(--accent-primary-ink);
-    background: var(--accent-primary);
-    border-color: var(--accent-primary);
+
+  .diamond-dot {
+    font-size: 0.72rem;
+    opacity: 0.7;
+  }
+
+  .page-title {
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .head-wave {
+    margin-block: 1.05rem 0.6rem;
+    padding-block: 0;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .search-input {
+    width: min(230px, 100%);
+    padding: 0.34rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 4px;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--border-strong);
     border-style: solid;
   }
-  .list-wrap { padding-block: 1.5rem 2.25rem; }
-  .post-body { display: grid; gap: 0.25rem; }
-  .post-title { font-size: 1rem; font-weight: 500; color: var(--text-primary); }
-  .post-desc { font-size: 0.88rem; color: var(--text-secondary); max-width: 58ch; }
-  .post-meta { display: inline-flex; align-items: center; gap: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-dim); white-space: nowrap; }
-  .empty-msg { font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-dim); padding-block: 1rem; }
+
+  .tag-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .filter-btn {
+    padding: 0.22rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  }
+  .filter-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+  .filter-btn[aria-pressed='true'] {
+    color: var(--surface-primary);
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    border-style: solid;
+  }
+
+  .blog-body {
+    padding-block: 0.75rem 2.75rem;
+  }
+
+  .posts-box {
+    padding: 0;
+  }
+
+  .posts-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1.05rem;
+    border-bottom: 1px dashed var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+  }
+
+  .bar-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+  }
+
+  .bar-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--text-dim);
+  }
+
+  .posts-list {
+    display: grid;
+  }
+
+  .post-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem 1rem;
+    padding: 1.35rem 1.15rem;
+    text-decoration: none;
+    transition: background-color 160ms var(--ease-out);
+  }
+  .post-row[hidden] {
+    display: none;
+  }
+  .post-row + .post-row {
+    border-top: 1px dashed var(--border-subtle);
+  }
+  .post-row:hover {
+    background: var(--row-hover);
+  }
+
+  .post-idx {
+    align-self: start;
+    margin-top: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--text-dim);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 4px;
+    background: var(--surface-primary);
+  }
+
+  .post-main {
+    display: grid;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .post-date {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-title {
+    font-family: var(--font-sans);
+    font-size: clamp(1.06rem, 2.5vw, 1.24rem);
+    font-weight: 600;
+    line-height: 1.32;
+    color: var(--text-primary);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.38rem;
+    margin-top: 0.15rem;
+  }
+
+  .hash-pill {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--text-dim);
+    padding: 0.14rem 0.42rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    background: var(--surface-primary);
+  }
+
+  .post-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .read-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    transition: color 160ms var(--ease-out);
+  }
+
+  .arrow-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+    background: var(--surface-primary);
+    font-size: 0.92rem;
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }
+
+  .post-row:hover .read-label {
+    color: var(--text-primary);
+  }
+
+  .post-row:hover .arrow-circle {
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    border-style: solid;
+    color: var(--surface-primary);
+    transform: translateX(2px);
+  }
+
+  .empty-msg {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    padding: 1.5rem;
+    text-align: center;
+    margin: 0;
+  }
+
+  @media (max-width: 520px) {
+    .post-row {
+      grid-template-columns: 28px minmax(0, 1fr);
+      padding: 1.1rem 0.9rem;
+    }
+    .post-action {
+      display: none;
+    }
+  }
 </style>
