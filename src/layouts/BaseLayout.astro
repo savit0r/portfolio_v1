@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import SakuraEnvironment from '../components/SakuraEnvironment.astro';
+import MarginDoodles from '../components/MarginDoodles.astro';
 import PixelCat from '../components/PixelCat.astro';
 
 export interface Props {
@@ -93,6 +94,7 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
   </head>
   <body>
     <SakuraEnvironment />
+    <MarginDoodles />
     <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
     <div class="page-sheet">
       <Header />
