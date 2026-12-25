@@ -1,65 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
-
-const items = await getCollection('research');
 ---
-
-<BaseLayout title="Research" description="Papers read, implemented, and studied in AI engineering, LLM inference, and evaluation systems.">
-  <section class="ed-section">
-    <div class="container head-block">
-      <div class="lib-plate">
-        <img
-          src="/assets/shared/library-banner.png"
-          alt="Pixel-art Starlight Research Library overlooking a swirling starry skylight dome."
-          width="384"
-          height="216"
-          class="lib-img pixel-art"
-        />
-      </div>
-      <p class="section-label">Library</p>
-      <h1 class="pixel-heading page-title">Research</h1>
-      <p class="page-lead">
-        Tracked strictly as Reading, Read, Implemented, or Authored (only for genuine publications).
-      </p>
-    </div>
-  </section>
-
-  <section class="ed-section">
-    <div class="container list-wrap">
-      <div class="ed-list">
-        {items.map((item) => (
-          <article class="ed-row">
-            <div class="item-body">
-              <div class="row-top">
-                <h2 class="item-title">{item.data.title}</h2>
-                <span class={`badge badge--${item.data.status}`}>{item.data.status}</span>
-              </div>
-              <p class="authors">{item.data.authors}</p>
-              <p class="desc">{item.data.summary}</p>
-            </div>
-            <div class="links">
-              {item.data.paperUrl && <a href={item.data.paperUrl} target="_blank" rel="noopener noreferrer">paper →</a>}
-              {item.data.implementationUrl && <a href={item.data.implementationUrl} target="_blank" rel="noopener noreferrer">code →</a>}
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-</BaseLayout>
-
-<style>
-  .head-block { padding-block: 1.75rem 1.75rem; display: grid; gap: 0.65rem; }
-  .lib-plate { width: 100%; height: 190px; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-px); margin-bottom: 0.5rem; }
-  .lib-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; }
-  .page-title { font-size: clamp(2rem, 4.5vw, 2.8rem); text-transform: uppercase; }
-  .page-lead { color: var(--text-secondary); max-width: 58ch; }
-  .list-wrap { padding-block: 1.5rem 2.25rem; }
-  .item-body { display: grid; gap: 0.25rem; }
-  .row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-  .item-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
-  .authors { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-dim); }
-  .desc { font-size: 0.9rem; color: var(--text-secondary); max-width: 60ch; }
-  .links { display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-primary); }
-</style>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting to Lab…</title>
+    <link rel="canonical" href="/lab#papers" />
+    <meta http-equiv="refresh" content="0; url=/lab#papers" />
+    <script is:inline>window.location.replace('/lab#papers');</script>
+  </head>
+  <body>
+    <p>Research has moved to <a href="/lab#papers">Lab → Papers &amp; Reading</a>.</p>
+  </body>
+</html>

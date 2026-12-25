@@ -6,11 +6,6 @@ const year = new Date().getFullYear();
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <div class="footer-note">
-      <p id="footer-quote" class="footer-quote">“{SITE.quotes[0].text}”</p>
-      <button type="button" id="next-quote-btn" class="quote-btn">next note ↻</button>
-    </div>
-
     <div class="footer-meta">
       <a href="/rss.xml" class="inline-icon-link">
         <PixelIcon name="rss" size={12} />
@@ -26,63 +21,14 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
-<script is:inline define:vars={{ quotes: SITE.quotes }}>
-  (() => {
-    const el = document.getElementById('footer-quote');
-    const btn = document.getElementById('next-quote-btn');
-    if (!el || !btn || !quotes.length) return;
-    let idx = Math.floor(Math.random() * quotes.length);
-    const render = () => {
-      const q = quotes[idx];
-      el.textContent = q.author ? `“${q.text}” — ${q.author}` : `“${q.text}”`;
-    };
-    render();
-    btn.addEventListener('click', () => {
-      idx = (idx + 1) % quotes.length;
-      render();
-    });
-  })();
-</script>
-
 <style>
   .site-footer {
     margin-top: 2rem;
-    padding-block: 2rem 2.5rem;
+    padding-block: 1.75rem 2.5rem;
   }
   .footer-inner {
     display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  @media (min-width: 680px) {
-    .footer-inner {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-  }
-  .footer-note {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.65rem;
-  }
-  .footer-quote {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text-dim);
-  }
-  .quote-btn {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--accent-primary);
-    cursor: pointer;
-    text-decoration: underline;
-    text-decoration-style: dotted;
-    text-underline-offset: 3px;
+    justify-content: flex-end;
   }
   .footer-meta {
     display: flex;

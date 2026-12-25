@@ -90,14 +90,14 @@ import MenuIcon from './MenuIcon.astro';
           <MenuIcon name="blog" size={16} />
           <span>Blog</span>
         </a>
-        <a href="/projects" class="icon-link" aria-label="Works">
+        <a href="/works" class="icon-link" aria-label="Works">
           <MenuIcon name="works" size={16} />
           <span>Works</span>
         </a>
         <span class="slash-sep" aria-hidden="true">/</span>
-        <a href="/research" class="icon-link" aria-label="Research">
-          <MenuIcon name="research" size={16} />
-          <span>Research</span>
+        <a href="/projects" class="icon-link" aria-label="Projects">
+          <MenuIcon name="projects" size={16} />
+          <span>Projects</span>
         </a>
         <a href="/lab" class="icon-link" aria-label="Lab">
           <MenuIcon name="lab" size={16} />
@@ -107,25 +107,18 @@ import MenuIcon from './MenuIcon.astro';
     </div>
   </div>
 
-  <!-- Calm short bio + subtle scene controls -->
+  <!-- Calm short bio -->
   <div class="container profile-bio-wrap">
     <p class="profile-bio">
-      {SITE.description} <em>{SITE.headline}</em>
+      Software engineer working on <strong>backend systems</strong>, <strong>AI</strong>, and <strong>AI research</strong>.
+      I build <strong>REST APIs</strong> and <strong>microservices</strong> using <strong>Java</strong>, <strong>Spring Boot</strong>, <strong>Python</strong>, and <strong>FastAPI</strong>.
     </p>
-    <div class="scene-strip" role="group" aria-label="Interactive banner controls">
-      <button type="button" class="scene-chip" data-hotspot="screen">monitors</button>
-      <button type="button" class="scene-chip" data-hotspot="mug">coffee</button>
-      <button type="button" class="scene-chip" data-hotspot="lamp">switch world</button>
-      <span id="hero-status" class="scene-status" aria-live="polite">1280×720 hero banner</span>
-    </div>
   </div>
 </section>
 
 <script is:inline>
   (() => {
     const canvas = document.getElementById('hero-fx-canvas');
-    const statusEl = document.getElementById('hero-status');
-    const announcer = document.getElementById('live-announcer');
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
@@ -133,7 +126,6 @@ import MenuIcon from './MenuIcon.astro';
     const W = 384;
     const H = 216;
     let particles = [];
-    let bursts = [];
     let t = 0;
     let rafId = null;
 
@@ -157,21 +149,6 @@ import MenuIcon from './MenuIcon.astro';
           vy: dark ? 0.03 + Math.random() * 0.06 : 0,
           phase: Math.random() * Math.PI * 2,
           size: i % 5 === 0 ? 2 : 1,
-        });
-      }
-    }
-
-    function spawnBurst(px, py, colors) {
-      for (let i = 0; i < 18; i++) {
-        const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.35;
-        const spd = 0.5 + Math.random() * 1.25;
-        bursts.push({
-          x: px, y: py,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 0.3,
-          life: 24 + Math.floor(Math.random() * 14),
-          maxLife: 38,
-          color: colors[i % colors.length],
         });
       }
     }
@@ -204,17 +181,7 @@ import MenuIcon from './MenuIcon.astro';
         }
       }
 
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        b.x += b.vx; b.y += b.vy; b.vy += 0.03; b.life -= 1;
-        if (b.life <= 0) { bursts.splice(i, 1); continue; }
-        ctx.fillStyle = b.color;
-        ctx.globalAlpha = Math.max(0.15, b.life / b.maxLife);
-        ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
-        ctx.globalAlpha = 1;
-      }
-
-      if (!reduced || bursts.length > 0) rafId = requestAnimationFrame(drawFrame);
+      if (!reduced) rafId = requestAnimationFrame(drawFrame);
       else rafId = null;
     }
 
@@ -224,35 +191,6 @@ import MenuIcon from './MenuIcon.astro';
     startLoop();
     window.addEventListener('portfolio:theme-change', () => { seedParticles(); startLoop(); });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { seedParticles(); startLoop(); });
-
-    let timer = null;
-    function flash(msg) {
-      if (statusEl) statusEl.textContent = msg;
-      if (announcer) announcer.textContent = msg;
-      clearTimeout(timer);
-      timer = setTimeout(() => { if (statusEl) statusEl.textContent = '1280×720 hero banner'; }, 2800);
-    }
-
-    document.querySelectorAll('.scene-strip [data-hotspot]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const kind = btn.dataset.hotspot;
-        if (kind === 'screen') {
-          flash('monitors → check Works & Lab below');
-          spawnBurst(isDarkNow() ? 255 : 275, isDarkNow() ? 112 : 120, ['#4FD1D9', '#5EE6AD', '#FFB74D']);
-          startLoop();
-        } else if (kind === 'mug') {
-          flash('fresh brew → steam deployed');
-          spawnBurst(isDarkNow() ? 286 : 258, isDarkNow() ? 150 : 140, ['#FFFDF6', '#FFB74D', '#FF7A1A']);
-          startLoop();
-        } else if (kind === 'lamp') {
-          const next = isDarkNow() ? 'light' : 'dark';
-          window.dispatchEvent(new CustomEvent('portfolio:set-theme', { detail: { mode: next } }));
-          flash(next === 'light' ? 'switched → day terrace' : 'switched → night loft');
-          spawnBurst(300, 68, ['#FFB74D', '#FFE77A', '#4FD1D9']);
-          startLoop();
-        }
-      });
-    });
   })();
 </script>
 
@@ -424,10 +362,8 @@ import MenuIcon from './MenuIcon.astro';
   }
   .icon-link:hover { opacity: 0.65; }
 
-  /* Short bio & whisper-quiet sprite buttons */
+  /* Short bio */
   .profile-bio-wrap {
-    display: grid;
-    gap: 0.45rem;
     padding-top: 0.25rem;
   }
 
@@ -437,37 +373,8 @@ import MenuIcon from './MenuIcon.astro';
     line-height: 1.58;
   }
 
-  .scene-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.85rem;
-    padding-top: 0.2rem;
-  }
-
-  .scene-chip {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--text-dim);
-    text-decoration: underline;
-    text-decoration-style: dotted;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }
-  .scene-chip:hover { color: var(--text-primary); }
-
-  .scene-status {
-    margin-left: auto;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    color: var(--text-dim);
-    opacity: 0.8;
-  }
-
-  @media (max-width: 480px) {
-    .scene-status { display: none; }
+  .profile-bio strong {
+    font-weight: 600;
+    color: var(--text-primary);
   }
 </style>

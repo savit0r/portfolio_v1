@@ -3,26 +3,95 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelIcon from '../components/PixelIcon.astro';
 
+const papers = await getCollection('research');
 const experiments = await getCollection('lab');
 ---
 
-<BaseLayout title="Lab" description="Experiments, reproducible LLM inference & eval notes, failed attempts, and lessons learned.">
-  <section class="section">
-    <div class="container">
-      <p class="eyebrow"><PixelIcon name="flask" size={14} /><span>Experiments</span></p>
+<BaseLayout title="Lab" description="AI research papers, reproducible LLM experiments, failure logs, and notes.">
+  <section class="ed-section">
+    <div class="container head-block">
+      <div class="lib-plate">
+        <img
+          src="/assets/shared/library-banner.png"
+          alt="Pixel-art Starlight Research Library overlooking a swirling starry skylight dome."
+          width="384"
+          height="216"
+          class="lib-img pixel-art"
+        />
+      </div>
+      <p class="eyebrow"><PixelIcon name="flask" size={14} /><span>Research &amp; Experiments</span></p>
       <h1 class="pixel-heading page-title">Lab</h1>
       <p class="page-lead">
-        Reproducible configurations, honest failure logs, and verified benchmark numbers only. Zero fabricated metrics.
+        AI research papers and reproducible experiments in one place. Tracked honestly with zero fabricated metrics.
       </p>
+    </div>
+  </section>
+
+  <!-- Papers & Reading -->
+  <section class="ed-section" id="papers" aria-labelledby="papers-heading">
+    <div class="container block-wrap">
+      <div class="rail-header">
+        <h2 id="papers-heading" class="rail-label">PAPERS &amp; READING</h2>
+        <span class="rail-rule" aria-hidden="true"></span>
+        <span class="rail-count">{String(papers.length).padStart(2, '0')} {papers.length === 1 ? 'entry' : 'entries'}</span>
+      </div>
+
+      <div class="corner-box list-box">
+        <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+        {papers.map((item) => (
+          <article class="lab-row">
+            <div class="item-body">
+              <div class="row-top">
+                <h3 class="item-title">{item.data.title}</h3>
+                <span class={`badge badge--${item.data.status}`}>{item.data.status}</span>
+              </div>
+              <p class="authors">{item.data.authors}</p>
+              <p class="desc">{item.data.summary}</p>
+            </div>
+            {(item.data.paperUrl || item.data.implementationUrl) && (
+              <div class="links">
+                {item.data.paperUrl && <a href={item.data.paperUrl} target="_blank" rel="noopener noreferrer">paper →</a>}
+                {item.data.implementationUrl && <a href={item.data.implementationUrl} target="_blank" rel="noopener noreferrer">code →</a>}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="wave-divider" aria-hidden="true">
+    <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+      <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- Experiments & Evals -->
+  <section class="ed-section" id="experiments" aria-labelledby="experiments-heading">
+    <div class="container block-wrap">
+      <div class="rail-header">
+        <h2 id="experiments-heading" class="rail-label">EXPERIMENTS &amp; EVALS</h2>
+        <span class="rail-rule" aria-hidden="true"></span>
+        <span class="rail-count">{String(experiments.length).padStart(2, '0')} {experiments.length === 1 ? 'entry' : 'entries'}</span>
+      </div>
 
       <div class="grid">
         {experiments.map((exp) => (
-          <article class="pixel-card card">
+          <article class="corner-box card">
+            <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+            <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
             <div class="badges">
               <span class={`badge badge--${exp.data.status}`}>{exp.data.status}</span>
               {exp.data.placeholder && <span class="badge badge--planned">placeholder</span>}
             </div>
-            <h2 class="pixel-heading h2">{exp.data.title}</h2>
+            <h3 class="card-title">{exp.data.title}</h3>
             <p class="desc">{exp.data.summary}</p>
             {exp.data.hypothesis && <p class="meta"><strong>Hypothesis:</strong> {exp.data.hypothesis}</p>}
             {exp.data.lesson && <p class="meta"><strong>Lesson:</strong> {exp.data.lesson}</p>}
@@ -34,12 +103,31 @@ const experiments = await getCollection('lab');
 </BaseLayout>
 
 <style>
-  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
-  .page-lead { color: var(--text-secondary); margin-top: 0.6rem; max-width: 60ch; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
-  .card { padding: 1.35rem; display: grid; gap: 0.65rem; }
+  .head-block { padding-block: 1.75rem 1.25rem; display: grid; gap: 0.55rem; }
+  .lib-plate { width: 100%; height: 184px; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-px); margin-bottom: 0.4rem; }
+  .lib-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; }
+  .page-title { font-size: clamp(2rem, 4.5vw, 2.8rem); text-transform: uppercase; line-height: 1; }
+  .page-lead { color: var(--text-secondary); max-width: 58ch; font-size: 0.94rem; }
+
+  .block-wrap { padding-block: 1.25rem 1.85rem; }
+  .rail-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.1rem; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; color: var(--text-dim); }
+  .rail-label { margin: 0; font-size: 0.68rem; font-weight: 500; text-transform: uppercase; white-space: nowrap; }
+  .rail-rule { flex: 1; border-top: 1px dashed var(--border-subtle); }
+  .rail-count { white-space: nowrap; opacity: 0.85; }
+
+  .list-box { padding: 0; }
+  .lab-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1rem; padding: 1.15rem 1.25rem; }
+  .lab-row + .lab-row { border-top: 1px dashed var(--border-subtle); }
+  .item-body { display: grid; gap: 0.25rem; flex: 1; min-width: 240px; }
+  .row-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .item-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+  .authors { font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-dim); margin: 0; }
+  .desc { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; margin: 0; max-width: 60ch; }
+  .links { display: flex; flex-direction: column; gap: 0.25rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-primary); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .card { padding: 1.25rem; display: grid; gap: 0.6rem; }
   .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .h2 { font-size: 1.35rem; }
-  .desc { color: var(--text-secondary); }
-  .meta { font-size: 0.88rem; color: var(--text-primary); }
+  .card-title { font-family: var(--font-sans); font-size: 1.04rem; font-weight: 600; color: var(--text-primary); margin: 0; }
+  .meta { font-size: 0.84rem; color: var(--text-primary); margin: 0; line-height: 1.48; }
 </style>

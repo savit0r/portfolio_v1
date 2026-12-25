@@ -1,0 +1,596 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QuoteBox from '../components/QuoteBox.astro';
+
+interface WorkEntry {
+  kind: 'role' | 'milestone';
+  date: string;
+  now?: boolean;
+  type?: string;
+  role: string;
+  org: string;
+  location?: string;
+  meta?: string;
+  bullets?: string[];
+  stack?: string[];
+}
+
+const timeline: WorkEntry[] = [
+  {
+    kind: 'role',
+    date: 'Nov 2026 – Present',
+    now: true,
+    type: 'Full-time',
+    role: 'Assistant System Engineer',
+    org: 'Global IT Services & Consulting MNC',
+    bullets: [
+      'Working within an enterprise software engineering environment.',
+      'Developing expertise in scalable software systems and enterprise technologies.',
+      'Learning industry-standard development practices, software architecture, and engineering workflows.',
+    ],
+    stack: ['Enterprise Systems', 'Software Architecture', 'Engineering Workflows'],
+  },
+  {
+    kind: 'milestone',
+    date: '2025–2026',
+    type: 'Education',
+    role: 'Post Graduate Diploma in Advanced Computing (PG-DAC)',
+    org: 'C-DAC, Pune',
+    meta: 'Score: 82.75%',
+    bullets: [
+      'Specialized in full-stack development, software engineering, and database management.',
+      'Developed applications using Java, Spring Boot, React, and REST APIs.',
+      'Strengthened fundamentals in data structures, algorithms, operating systems, and computer networks.',
+      'Gained practical experience in enterprise application development and microservices architecture.',
+    ],
+    stack: ['Java', 'Spring Boot', 'React', 'REST APIs', 'Microservices', 'DBMS', 'DSA'],
+  },
+  {
+    kind: 'role',
+    date: 'Dec 2024 – May 2025 · 6 mos',
+    type: 'Internship',
+    role: 'Frontend Developer',
+    org: 'Cybotronics',
+    location: 'Pune City, Maharashtra, India · Remote',
+    bullets: [
+      'Built responsive web components using ReactJS and Tailwind CSS.',
+      'Developed data management and integration-based applications to streamline internal workflows.',
+      'Improved frontend performance and UI consistency across multiple modules.',
+    ],
+    stack: ['ReactJS', 'Tailwind CSS', 'JavaScript'],
+  },
+  {
+    kind: 'role',
+    date: 'Mar 2023 – May 2023 · 3 mos',
+    type: 'Internship',
+    role: 'Frontend Developer Intern',
+    org: 'Intrainz',
+    bullets: [
+      'Developed responsive and interactive web interfaces using modern frontend technologies.',
+      'Built reusable UI components and improved cross-device compatibility.',
+      'Gained hands-on experience in frontend development, debugging, and version control.',
+      'Worked on translating design requirements into functional web applications.',
+    ],
+    stack: ['Frontend Development', 'UI Components', 'Debugging', 'Git'],
+  },
+];
+---
+
+<BaseLayout title="Works" description="Where Rohit Satre has worked and trained — roles, internships, and milestones.">
+  <section class="works-head">
+    <div class="container">
+      <h1 class="pixel-heading page-title">Works</h1>
+      <div class="wave-divider head-wave" aria-hidden="true">
+        <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+          <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </div>
+      <p class="page-lead">Where I've worked and trained along the way.</p>
+    </div>
+  </section>
+
+  <section class="works-body" aria-labelledby="experience-rail-label">
+    <div class="container">
+      <div class="rail-header">
+        <span id="experience-rail-label" class="rail-label">EXPERIENCE</span>
+        <span class="rail-rule" aria-hidden="true"></span>
+        <span class="rail-order">latest first</span>
+      </div>
+
+      <ol class="timeline">
+        {timeline.map((item) => (
+          <li class={`tl-item tl-item--${item.kind}`}>
+            <span class={`tl-node ${item.now ? 'tl-node--now' : ''} ${item.kind === 'milestone' ? 'tl-node--milestone' : ''}`} aria-hidden="true">
+              <span class="tl-diamond"></span>
+            </span>
+
+            {item.kind === 'milestone' ? (
+              <div class="milestone-strip">
+                <div class="milestone-top">
+                  <span class="ms-pill">{item.type}</span>
+                  <span class="ms-date">{item.date}</span>
+                  {item.meta && <span class="ms-score">{item.meta}</span>}
+                </div>
+                <p class="ms-title">
+                  <strong>{item.role}</strong>
+                  <span class="ms-sep" aria-hidden="true">·</span>
+                  <span>{item.org}</span>
+                </p>
+                {item.bullets && item.bullets.length > 0 && (
+                  <ul class="work-bullets ms-bullets">
+                    {item.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                )}
+                {item.stack && item.stack.length > 0 && (
+                  <div class="stack-row ms-stack" aria-label="Technologies covered">
+                    {item.stack.map((tech) => (
+                      <span class="stack-chip">{tech}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <article class={`corner-box work-card ${item.now ? 'work-card--now' : ''}`}>
+                <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+                <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+                <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+                <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+                <div class="card-meta">
+                  <span class="date-pill">
+                    <span>{item.date}</span>
+                    {item.now && (
+                      <span class="now-tag">
+                        <span class="now-dot" aria-hidden="true"></span>
+                        <span>NOW</span>
+                      </span>
+                    )}
+                  </span>
+                  {item.type && <span class="type-pill">{item.type}</span>}
+                </div>
+
+                <h2 class="role-title">{item.role}</h2>
+                <p class="org-line">
+                  <span class="org-name">{item.org}</span>
+                  {item.location && (
+                    <>
+                      <span class="org-sep" aria-hidden="true">·</span>
+                      <span class="org-loc">{item.location}</span>
+                    </>
+                  )}
+                </p>
+
+                {item.bullets && item.bullets.length > 0 && (
+                  <ul class="work-bullets">
+                    {item.bullets.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {item.stack && item.stack.length > 0 && (
+                  <div class="stack-row" aria-label="Technologies used">
+                    {item.stack.map((tech) => (
+                      <span class="stack-chip">{tech}</span>
+                    ))}
+                  </div>
+                )}
+              </article>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <QuoteBox />
+
+      <div class="works-foot-links">
+        <a href="/projects" class="pill-cta">
+          <span>See projects I built</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="/about" class="pill-cta">
+          <span>Education &amp; skills</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .works-head {
+    padding-top: 2rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .page-title {
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1;
+  }
+
+  .head-wave {
+    margin-block: 1rem 0.9rem;
+    padding-block: 0;
+  }
+
+  .page-lead {
+    font-size: 0.94rem;
+    color: var(--text-secondary);
+  }
+
+  .works-body {
+    padding-block: 0.75rem 2.5rem;
+  }
+
+  .rail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+
+  .rail-label {
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .rail-rule {
+    flex: 1;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .rail-order {
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+
+  /* Timeline with subtle sakura/pixel stem rail */
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 2.15rem;
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.72rem;
+    top: 0.9rem;
+    bottom: 0.9rem;
+    border-left: 1px dashed var(--border-strong);
+    opacity: 0.75;
+  }
+
+  .tl-item {
+    position: relative;
+  }
+
+  .tl-node {
+    position: absolute;
+    left: -1.96rem;
+    top: 1.15rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tl-diamond {
+    width: 8px;
+    height: 8px;
+    transform: rotate(45deg);
+    background: var(--surface-elevated);
+    border: 1.5px solid var(--border-strong);
+    transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+  }
+
+  .tl-node--now::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1px solid #d96295;
+    border-radius: 999px;
+    opacity: 0.45;
+    animation: sakura-pulse 2.8s ease-in-out infinite;
+  }
+
+  .tl-node--now .tl-diamond {
+    background: #d96295;
+    border-color: #d96295;
+    box-shadow: 0 0 10px rgba(217, 98, 149, 0.45);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .tl-node--now::before {
+      border-color: #e9a0c4;
+    }
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .tl-node--now .tl-diamond {
+      background: #e9a0c4;
+      border-color: #e9a0c4;
+      box-shadow: 0 0 12px rgba(233, 160, 196, 0.5);
+    }
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .tl-node--now::before {
+    border-color: #e9a0c4;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .tl-node--now .tl-diamond {
+    background: #e9a0c4;
+    border-color: #e9a0c4;
+    box-shadow: 0 0 12px rgba(233, 160, 196, 0.5);
+  }
+
+  .tl-node--milestone {
+    top: 0.62rem;
+  }
+  .tl-node--milestone .tl-diamond {
+    width: 6px;
+    height: 6px;
+    background: var(--surface-primary);
+    border-style: solid;
+    border-color: var(--text-dim);
+  }
+
+  @keyframes sakura-pulse {
+    0%, 100% { transform: scale(0.92); opacity: 0.32; }
+    50% { transform: scale(1.18); opacity: 0.62; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-node--now::before { animation: none; }
+    .now-dot { animation: none; }
+  }
+
+  /* Role cards */
+  .work-card {
+    padding: 1.25rem 1.35rem;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .work-card--now {
+    border-color: color-mix(in srgb, #d96295 45%, var(--border-subtle));
+  }
+
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem 0.75rem;
+  }
+
+  .date-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.22rem 0.58rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background: var(--surface-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .now-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    color: #c2467c;
+    font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) .now-tag {
+      color: #f0b0cf;
+    }
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .now-tag {
+    color: #f0b0cf;
+  }
+
+  .now-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    animation: sakura-pulse 2.2s ease-in-out infinite;
+  }
+
+  .type-pill {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .role-title {
+    font-family: var(--font-sans);
+    font-size: clamp(1.12rem, 2.5vw, 1.32rem);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+    margin-top: 0.15rem;
+  }
+
+  .org-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.48rem;
+    font-size: 0.86rem;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .org-name {
+    font-weight: 500;
+    color: var(--text-primary);
+    opacity: 0.88;
+  }
+
+  .org-sep {
+    opacity: 0.45;
+  }
+
+  .org-loc {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .work-bullets {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.48rem;
+  }
+
+  .work-bullets li {
+    position: relative;
+    padding-left: 1.15rem;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  .work-bullets li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--text-dim);
+    opacity: 0.7;
+  }
+
+  .stack-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .stack-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.56rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    background: var(--surface-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+  }
+
+  /* Compact CDAC milestone filler between employments */
+  .milestone-strip {
+    padding: 0.65rem 0.95rem;
+    border: 1px dashed var(--border-subtle);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--surface-muted) 45%, transparent);
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .milestone-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .ms-pill {
+    padding: 0.1rem 0.4rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 3px;
+    background: var(--surface-primary);
+  }
+
+  .ms-score {
+    margin-left: auto;
+    color: var(--text-secondary);
+  }
+
+  .ms-title {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+
+  .ms-title strong {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .ms-sep {
+    opacity: 0.45;
+  }
+
+  .ms-bullets {
+    margin-top: 0.35rem;
+    gap: 0.3rem;
+  }
+
+  .ms-bullets li {
+    font-size: 0.8rem;
+  }
+
+  .ms-stack {
+    margin-top: 0.35rem;
+    padding-top: 0.55rem;
+  }
+
+  .works-foot-links {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  @media (max-width: 520px) {
+    .timeline {
+      padding-left: 1.65rem;
+    }
+    .timeline::before {
+      left: 0.48rem;
+    }
+    .tl-node {
+      left: -1.69rem;
+    }
+    .work-card {
+      padding: 1rem 1.05rem;
+    }
+    .ms-score {
+      margin-left: 0;
+    }
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import { SITE } from '../config/site';
+const initialQuote = SITE.quotes[0];
+---
+
+<div class="corner-box quote-frame" data-quote-box>
+  <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+  <p class="quote-text" data-quote-text>“{initialQuote.text}”</p>
+  <p class="quote-sub" data-quote-author>{initialQuote.author}</p>
+</div>
+
+<script is:inline define:vars={{ quotes: SITE.quotes }}>
+  (() => {
+    if (!quotes || !quotes.length) return;
+    const boxes = document.querySelectorAll('[data-quote-box]');
+    if (!boxes.length) return;
+    const pick = quotes[Math.floor(Math.random() * quotes.length)];
+    boxes.forEach((box) => {
+      const textEl = box.querySelector('[data-quote-text]');
+      const authorEl = box.querySelector('[data-quote-author]');
+      if (textEl) textEl.textContent = `“${pick.text}”`;
+      if (authorEl) authorEl.textContent = pick.author;
+    });
+  })();
+</script>
+
+<style>
+  .quote-frame {
+    margin-top: 2.25rem;
+    padding: 1.85rem 1.4rem;
+    text-align: center;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .quote-text {
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.45;
+    max-width: 42ch;
+    margin: 0 auto;
+  }
+
+  .quote-sub {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin: 0;
+  }
+</style>

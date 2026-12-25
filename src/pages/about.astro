@@ -27,10 +27,16 @@ const skills = [
 
 const education = [
   {
-    degree: 'PG-Diploma in DAC',
-    school: 'Advance Computing Training School (CDAC Pune)',
-    date: 'Feb 2026',
+    degree: 'Post Graduate Diploma in Advanced Computing (PG-DAC)',
+    school: 'C-DAC, Pune',
+    date: '2025–2026',
     score: '82.75%',
+    bullets: [
+      'Specialized in full-stack development, software engineering, and database management.',
+      'Developed applications using Java, Spring Boot, React, and REST APIs.',
+      'Strengthened fundamentals in data structures, algorithms, operating systems, and computer networks.',
+      'Gained practical experience in enterprise application development and microservices architecture.',
+    ],
   },
   {
     degree: 'B.E. in Computer Engineering',
@@ -53,16 +59,16 @@ const education = [
 ];
 ---
 
-<BaseLayout title="About" description="About Rohit Satre — Computer Engineering graduate focused on backend engineering, microservices, and AI-driven products.">
+<BaseLayout title="About" description="About Rohit Satre — SDE working on backend systems, AI, and AI research.">
   <section class="section">
     <div class="prose-container">
       <p class="eyebrow"><PixelIcon name="sparkles" size={14} /><span>Profile</span></p>
       <h1 class="pixel-heading page-title">About {SITE.name}</h1>
       <p class="page-lead">
-        Computer Engineering graduate skilled in backend development, AI-powered applications, and microservices
-        architecture, with hands-on experience building REST APIs and full-stack applications. Proficient in Java,
-        Spring Boot, and Python, with foundational knowledge of AI/ML, databases, and system design. Seeking a
-        Software Developer role focused on backend engineering and AI-driven products.
+        Software engineer working on <strong>backend systems</strong>, <strong>AI</strong>, and <strong>AI research</strong>.
+        I build <strong>REST APIs</strong> and <strong>microservices</strong> using <strong>Java</strong>, <strong>Spring Boot</strong>,
+        <strong>Python</strong>, and <strong>FastAPI</strong>, with <strong>SQL</strong> and <strong>NoSQL</strong> databases.
+        Open to <strong>SDE roles</strong> in backend engineering, AI, and AI research.
       </p>
 
       <div class="pixel-card block">
@@ -71,15 +77,37 @@ const education = [
         </div>
         <div class="exp-entry">
           <div class="entry-top">
-            <h3 class="entry-title">Cybotronics — Frontend Intern</h3>
-            <span class="entry-meta">Dec 2024 – Feb 2025</span>
+            <h3 class="entry-title">Global IT Services &amp; Consulting MNC — Assistant System Engineer</h3>
+            <span class="entry-meta">Nov 2026 – present</span>
           </div>
           <ul class="bullet-list">
-            <li>Developed <strong>10+ reusable ReactJS and Tailwind CSS components</strong>, reducing development time by 25%.</li>
-            <li>Integrated frontend and backend through <strong>REST APIs</strong> for seamless data exchange.</li>
-            <li>Built internal dashboards to improve team workflow efficiency.</li>
-            <li>Optimized component structure and state management, reducing rendering delays by <strong>20–30%</strong>.</li>
-            <li>Collaborated with <strong>3–5 team members</strong> to maintain UI consistency across modules.</li>
+            <li>Working within an enterprise software engineering environment.</li>
+            <li>Developing expertise in scalable software systems and enterprise technologies.</li>
+            <li>Learning industry-standard development practices, software architecture, and engineering workflows.</li>
+          </ul>
+        </div>
+        <div class="exp-entry exp-entry--sep">
+          <div class="entry-top">
+            <h3 class="entry-title">Cybotronics — Frontend Developer · Internship</h3>
+            <span class="entry-meta">Dec 2024 – May 2025 · 6 mos</span>
+          </div>
+          <p class="entry-loc">Pune City, Maharashtra, India · Remote</p>
+          <ul class="bullet-list">
+            <li>Built responsive web components using ReactJS and Tailwind CSS.</li>
+            <li>Developed data management and integration-based applications to streamline internal workflows.</li>
+            <li>Improved frontend performance and UI consistency across multiple modules.</li>
+          </ul>
+        </div>
+        <div class="exp-entry exp-entry--sep">
+          <div class="entry-top">
+            <h3 class="entry-title">Intrainz — Frontend Developer Intern · Internship</h3>
+            <span class="entry-meta">Mar 2023 – May 2023 · 3 mos</span>
+          </div>
+          <ul class="bullet-list">
+            <li>Developed responsive and interactive web interfaces using modern frontend technologies.</li>
+            <li>Built reusable UI components and improved cross-device compatibility.</li>
+            <li>Gained hands-on experience in frontend development, debugging, and version control.</li>
+            <li>Worked on translating design requirements into functional web applications.</li>
           </ul>
         </div>
       </div>
@@ -113,6 +141,13 @@ const education = [
                 <span>{ed.school}</span>
                 <span class="edu-score">{ed.score}</span>
               </div>
+              {'bullets' in ed && ed.bullets && (
+                <ul class="bullet-list">
+                  {ed.bullets.map((b) => (
+                    <li>{b}</li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ol>
@@ -148,9 +183,12 @@ const education = [
 <style>
   .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
   .page-lead { color: var(--text-secondary); font-size: 0.98rem; line-height: 1.65; margin-top: 0.65rem; }
+  .page-lead strong { font-weight: 600; color: var(--text-primary); }
   .block { padding: 1.25rem; margin-top: 1.25rem; display: grid; gap: 0.85rem; }
   .h2 { font-size: 1.35rem; }
-  .exp-entry { display: grid; gap: 0.5rem; }
+  .exp-entry { display: grid; gap: 0.45rem; }
+  .exp-entry--sep { padding-top: 0.85rem; border-top: 1px dashed var(--border-subtle); }
+  .entry-loc { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); margin: 0; }
   .entry-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 1rem; }
   .entry-title { font-size: 0.98rem; font-weight: 600; color: var(--text-primary); }
   .entry-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); white-space: nowrap; }
