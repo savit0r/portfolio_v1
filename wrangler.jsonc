@@ -1,0 +1,16 @@
+{
+  "name": "rohitsatre",
+  "main": "./worker.ts",
+  "compatibility_date": "2025-04-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "VISITS_KV",
+      "id": "683410ada5274d3f96c4814af726fb54"
+    }
+  ]
+}
