@@ -1,0 +1,1352 @@
+---
+export interface Props {
+  repoUrl?: string;
+}
+
+const { repoUrl = 'https://github.com/savit0r/Huffman_hashing' } = Astro.props;
+---
+
+<article class="corner-box hf-shell" data-huffman>
+  <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+  <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+  <!-- Top bar -->
+  <div class="hf-topbar">
+    <div class="hf-title-group">
+      <span class="hf-chip">PLAYGROUND · 01</span>
+      <h3 class="hf-title">Huffman Encoder Visualizer</h3>
+      <p class="hf-sub">Greedy min-heap tree builder with prefix-free codes, step-by-step merges, and live bitstream sync.</p>
+    </div>
+    <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="hf-src">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="6" cy="6" r="2.5" />
+        <circle cx="18" cy="6" r="2.5" />
+        <circle cx="12" cy="18" r="2.5" />
+        <path d="M6 8.5v2a3.5 3.5 0 0 0 3.5 3.5H12v1.5M18 8.5v2a3.5 3.5 0 0 1-3.5 3.5H12" />
+      </svg>
+      <span>Huffman_hashing</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <!-- Input & presets -->
+  <div class="hf-controls">
+    <div class="hf-input-row">
+      <label for="hf-text-input" class="hf-micro">INPUT TEXT</label>
+      <span class="hf-micro" data-hf-charcount>6 / 48 chars</span>
+    </div>
+    <input
+      id="hf-text-input"
+      type="text"
+      class="hf-input"
+      value="sakura"
+      maxlength="48"
+      spellcheck="false"
+      autocomplete="off"
+      placeholder="Type text to encode…"
+      data-hf-input
+    />
+    <div class="hf-presets" role="group" aria-label="Sample inputs">
+      <span class="hf-micro hf-preset-lbl">TRY:</span>
+      <button type="button" class="hf-preset is-active" data-hf-preset="sakura">sakura</button>
+      <button type="button" class="hf-preset" data-hf-preset="mississippi">mississippi</button>
+      <button type="button" class="hf-preset" data-hf-preset="hello world">hello world</button>
+      <button type="button" class="hf-preset" data-hf-preset="aaaaabbbbccde">aaaaabbbbccde</button>
+      <button type="button" class="hf-preset" data-hf-preset="rohit satre">rohit satre</button>
+    </div>
+  </div>
+
+  <!-- Compression stats -->
+  <div class="hf-stats" aria-live="polite">
+    <div class="hf-stat">
+      <span class="hf-micro">ASCII (8-BIT)</span>
+      <strong class="hf-stat-val" data-hf-orig>48 bits</strong>
+    </div>
+    <div class="hf-stat">
+      <span class="hf-micro">HUFFMAN</span>
+      <strong class="hf-stat-val hf-stat-val--pink" data-hf-comp>14 bits</strong>
+    </div>
+    <div class="hf-stat">
+      <span class="hf-micro">SAVED</span>
+      <strong class="hf-stat-val" data-hf-saved>70.8%</strong>
+    </div>
+    <div class="hf-stat">
+      <span class="hf-micro">AVG LEN</span>
+      <strong class="hf-stat-val" data-hf-avg>2.33 b/c</strong>
+    </div>
+  </div>
+
+  <!-- Comparison bar -->
+  <div class="hf-bar-wrap" aria-hidden="true">
+    <div class="hf-bar-row">
+      <span class="hf-bar-tag">ASCII</span>
+      <span class="hf-bar-track"><span class="hf-bar-fill hf-bar-fill--ascii" style="width: 100%"></span></span>
+      <span class="hf-bar-num" data-hf-orig-bar>48b</span>
+    </div>
+    <div class="hf-bar-row">
+      <span class="hf-bar-tag">HUFF</span>
+      <span class="hf-bar-track"><span class="hf-bar-fill hf-bar-fill--huff" data-hf-huff-bar style="width: 29%"></span></span>
+      <span class="hf-bar-num" data-hf-comp-bar>14b</span>
+    </div>
+  </div>
+
+  <!-- Tree canvas -->
+  <div class="hf-panel">
+    <div class="hf-panel-head">
+      <div class="hf-legend">
+        <span class="hf-micro">BINARY TREE</span>
+        <span class="hf-edge-key"><i class="hf-dot hf-dot--0"></i>0 left</span>
+        <span class="hf-edge-key"><i class="hf-dot hf-dot--1"></i>1 right</span>
+      </div>
+      <div class="hf-play-controls">
+        <button type="button" class="hf-btn" data-hf-build aria-label="Animate Huffman tree construction">
+          <span data-hf-build-icon aria-hidden="true">▷</span>
+          <span data-hf-build-text>BUILD</span>
+        </button>
+        <button type="button" class="hf-btn" data-hf-step aria-label="Advance one merge step">STEP</button>
+        <button type="button" class="hf-btn" data-hf-reset aria-label="Show complete tree">FULL</button>
+      </div>
+    </div>
+
+    <div class="hf-status-line" data-hf-status aria-live="polite">
+      Hover any leaf or table row to trace its root → leaf code path.
+    </div>
+
+    <div class="hf-tree-frame" data-hf-tree-frame>
+      <svg class="hf-tree-svg" data-hf-svg role="img" aria-label="Huffman binary tree diagram"></svg>
+      <p class="hf-empty" data-hf-empty hidden>Type at least one character to build a Huffman tree.</p>
+    </div>
+  </div>
+
+  <!-- Table + bitstream -->
+  <div class="hf-lower">
+    <div class="hf-table-wrap">
+      <div class="hf-panel-head">
+        <span class="hf-micro">CODE TABLE</span>
+        <span class="hf-micro" data-hf-uniq>5 symbols</span>
+      </div>
+      <div class="hf-table-scroll">
+        <table class="hf-table">
+          <caption class="visually-hidden">Huffman character frequencies and prefix-free binary codes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Char</th>
+              <th scope="col">Freq</th>
+              <th scope="col">Code</th>
+              <th scope="col" class="num">Bits</th>
+            </tr>
+          </thead>
+          <tbody data-hf-tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="hf-stream-wrap">
+      <div class="hf-panel-head">
+        <span class="hf-micro">ENCODED BITSTREAM</span>
+        <button type="button" class="hf-btn hf-btn--tiny" data-hf-copy>COPY BITS</button>
+      </div>
+      <div class="hf-stream" data-hf-stream aria-label="Encoded Huffman bitstream"></div>
+      <div class="hf-roundtrip" data-hf-roundtrip>
+        <span class="hf-micro">DECODED CHECK</span>
+        <span class="hf-decoded" data-hf-decoded>sakura</span>
+        <span class="hf-ok" data-hf-ok>✓ EXACT</span>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script is:inline>
+  (() => {
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const root = document.querySelector('[data-huffman]');
+    if (!root || root.dataset.hfInit) return;
+    root.dataset.hfInit = '1';
+
+    const inputEl = root.querySelector('[data-hf-input]');
+    const charCountEl = root.querySelector('[data-hf-charcount]');
+    const origEl = root.querySelector('[data-hf-orig]');
+    const compEl = root.querySelector('[data-hf-comp]');
+    const savedEl = root.querySelector('[data-hf-saved]');
+    const avgEl = root.querySelector('[data-hf-avg]');
+    const origBarNum = root.querySelector('[data-hf-orig-bar]');
+    const compBarNum = root.querySelector('[data-hf-comp-bar]');
+    const huffBar = root.querySelector('[data-hf-huff-bar]');
+    const svgEl = root.querySelector('[data-hf-svg]');
+    const emptyEl = root.querySelector('[data-hf-empty]');
+    const statusEl = root.querySelector('[data-hf-status]');
+    const tbodyEl = root.querySelector('[data-hf-tbody]');
+    const uniqEl = root.querySelector('[data-hf-uniq]');
+    const streamEl = root.querySelector('[data-hf-stream]');
+    const decodedEl = root.querySelector('[data-hf-decoded]');
+    const okEl = root.querySelector('[data-hf-ok]');
+    const copyBtn = root.querySelector('[data-hf-copy]');
+    const buildBtn = root.querySelector('[data-hf-build]');
+    const buildIcon = root.querySelector('[data-hf-build-icon]');
+    const buildText = root.querySelector('[data-hf-build-text]');
+    const stepBtn = root.querySelector('[data-hf-step]');
+    const resetBtn = root.querySelector('[data-hf-reset]');
+    const presetBtns = Array.from(root.querySelectorAll('[data-hf-preset]'));
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let state = null;
+    let activeChar = null;
+    let currentStep = 0;
+    let timer = null;
+    let copyTimer = null;
+
+    function fmtChar(ch) {
+      if (ch === ' ') return '␣';
+      if (ch === '\n') return '↵';
+      if (ch === '\t') return '⇥';
+      return ch;
+    }
+
+    function svgElNew(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    function stopAnim() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (buildIcon) buildIcon.textContent = '▷';
+      if (buildText) buildText.textContent = 'BUILD';
+    }
+
+    function buildHuffman(text) {
+      const chars = Array.from(text);
+      if (chars.length === 0) return null;
+
+      const freqMap = new Map();
+      for (const ch of chars) {
+        freqMap.set(ch, (freqMap.get(ch) || 0) + 1);
+      }
+
+      let idCounter = 0;
+      const leaves = Array.from(freqMap.entries())
+        .sort((a, b) => a[1] - b[1] || a[0].codePointAt(0) - b[0].codePointAt(0))
+        .map(([ch, freq]) => ({
+          id: ++idCounter,
+          char: ch,
+          freq,
+          left: null,
+          right: null,
+          createdAtStep: 0,
+        }));
+
+      const pq = leaves.slice();
+      const steps = [
+        {
+          desc: `Initialized ${leaves.length} leaf ${leaves.length === 1 ? 'node' : 'nodes'} sorted by frequency.`,
+          mergedId: null,
+          leftId: null,
+          rightId: null,
+          roots: pq.map((n) => n.id),
+        },
+      ];
+
+      let treeRoot = null;
+      if (pq.length === 1) {
+        treeRoot = pq[0];
+      } else {
+        let stepNum = 0;
+        while (pq.length > 1) {
+          pq.sort((a, b) => a.freq - b.freq || a.id - b.id);
+          const left = pq.shift();
+          const right = pq.shift();
+          stepNum += 1;
+          const parent = {
+            id: ++idCounter,
+            char: null,
+            freq: left.freq + right.freq,
+            left,
+            right,
+            createdAtStep: stepNum,
+          };
+          pq.push(parent);
+          const lName = left.char !== null ? `'${fmtChar(left.char)}'(${left.freq})` : `(${left.freq})`;
+          const rName = right.char !== null ? `'${fmtChar(right.char)}'(${right.freq})` : `(${right.freq})`;
+          steps.push({
+            desc: `Step ${stepNum}/${leaves.length - 1}: merge ${lName} + ${rName} → ${parent.freq}`,
+            mergedId: parent.id,
+            leftId: left.id,
+            rightId: right.id,
+            roots: pq.map((n) => n.id),
+          });
+        }
+        treeRoot = pq[0];
+      }
+
+      // Generate codes & parent/path lookup
+      const codes = new Map();
+      const pathMap = new Map(); // char -> Set of node ids & edge keys
+
+      function walk(node, prefix, nodeTrail, edgeTrail) {
+        if (!node) return;
+        const nextNodes = nodeTrail.concat(node.id);
+        if (node.char !== null) {
+          const code = prefix || '0';
+          codes.set(node.char, code);
+          pathMap.set(node.char, {
+            nodes: new Set(nextNodes),
+            edges: new Set(edgeTrail),
+          });
+          return;
+        }
+        walk(node.left, prefix + '0', nextNodes, edgeTrail.concat(`${node.id}->${node.left.id}`));
+        walk(node.right, prefix + '1', nextNodes, edgeTrail.concat(`${node.id}->${node.right.id}`));
+      }
+      walk(treeRoot, '', [], []);
+
+      // Layout coordinates using in-order leaf slots
+      const leafOrder = [];
+      let maxDepth = 0;
+      const layout = new Map();
+
+      function assignDepth(node, depth) {
+        if (!node) return;
+        if (depth > maxDepth) maxDepth = depth;
+        if (node.char !== null) {
+          leafOrder.push(node);
+          layout.set(node.id, { depth, slot: leafOrder.length - 1 });
+          return;
+        }
+        assignDepth(node.left, depth + 1);
+        assignDepth(node.right, depth + 1);
+        const lPos = layout.get(node.left.id);
+        const rPos = layout.get(node.right.id);
+        layout.set(node.id, { depth, slot: (lPos.slot + rPos.slot) / 2 });
+      }
+      assignDepth(treeRoot, 0);
+
+      const leafCount = Math.max(1, leafOrder.length);
+      const colGap = leafCount > 10 ? 50 : leafCount > 7 ? 56 : 66;
+      const rowGap = 54;
+      const padX = 36;
+      const padTop = 30;
+      const padBot = 34;
+      const svgW = Math.max(320, (leafCount - 1) * colGap + padX * 2);
+      const svgH = Math.max(130, maxDepth * rowGap + padTop + padBot);
+
+      const nodes = [];
+      const edges = [];
+
+      function collect(node) {
+        if (!node) return;
+        const pos = layout.get(node.id);
+        const x = leafCount === 1 ? svgW / 2 : padX + pos.slot * colGap;
+        const y = padTop + pos.depth * rowGap;
+        nodes.push({ node, x, y });
+        if (node.left) {
+          const lp = layout.get(node.left.id);
+          edges.push({
+            key: `${node.id}->${node.left.id}`,
+            fromId: node.id,
+            toId: node.left.id,
+            bit: '0',
+            createdAtStep: node.createdAtStep,
+            x1: x,
+            y1: y,
+            x2: padX + lp.slot * colGap,
+            y2: padTop + lp.depth * rowGap,
+          });
+          collect(node.left);
+        }
+        if (node.right) {
+          const rp = layout.get(node.right.id);
+          edges.push({
+            key: `${node.id}->${node.right.id}`,
+            fromId: node.id,
+            toId: node.right.id,
+            bit: '1',
+            createdAtStep: node.createdAtStep,
+            x1: x,
+            y1: y,
+            x2: padX + rp.slot * colGap,
+            y2: padTop + rp.depth * rowGap,
+          });
+          collect(node.right);
+        }
+      }
+      collect(treeRoot);
+
+      const tokens = chars.map((ch) => ({ char: ch, code: codes.get(ch) }));
+      const bitstream = tokens.map((t) => t.code).join('');
+
+      // Round-trip decode verification
+      let decoded = '';
+      if (treeRoot.char !== null) {
+        decoded = treeRoot.char.repeat(bitstream.length);
+      } else {
+        let cur = treeRoot;
+        for (const bit of bitstream) {
+          cur = bit === '0' ? cur.left : cur.right;
+          if (cur.char !== null) {
+            decoded += cur.char;
+            cur = treeRoot;
+          }
+        }
+      }
+
+      const origBits = chars.length * 8;
+      const compBits = bitstream.length;
+      const savedPct = origBits > 0 ? ((origBits - compBits) / origBits) * 100 : 0;
+      const avgLen = chars.length > 0 ? compBits / chars.length : 0;
+
+      const tableRows = Array.from(freqMap.entries())
+        .map(([char, freq]) => {
+          const code = codes.get(char);
+          return { char, freq, code, bits: freq * code.length };
+        })
+        .sort((a, b) => b.freq - a.freq || a.code.length - b.code.length || a.char.codePointAt(0) - b.char.codePointAt(0));
+
+      return {
+        text,
+        treeRoot,
+        nodes,
+        edges,
+        steps,
+        svgW,
+        svgH,
+        codes,
+        pathMap,
+        tableRows,
+        tokens,
+        bitstream,
+        decoded,
+        origBits,
+        compBits,
+        savedPct,
+        avgLen,
+      };
+    }
+
+    function renderTree() {
+      while (svgEl.firstChild) svgEl.removeChild(svgEl.firstChild);
+      if (!state) {
+        svgEl.setAttribute('hidden', '');
+        emptyEl.removeAttribute('hidden');
+        return;
+      }
+      svgEl.removeAttribute('hidden');
+      emptyEl.setAttribute('hidden', '');
+
+      svgEl.setAttribute('viewBox', `0 0 ${state.svgW} ${state.svgH}`);
+      svgEl.style.width = `${state.svgW}px`;
+      svgEl.style.height = `${state.svgH}px`;
+
+      const stepInfo = state.steps[Math.min(currentStep, state.steps.length - 1)];
+      const activePath = activeChar && state.pathMap.has(activeChar) ? state.pathMap.get(activeChar) : null;
+
+      // Edges
+      for (const edge of state.edges) {
+        const visible = edge.createdAtStep <= currentStep;
+        if (!visible) continue;
+        const isActive = activePath ? activePath.edges.has(edge.key) : false;
+        const isFresh = stepInfo.mergedId === edge.fromId && currentStep < state.steps.length - 1;
+        const edgeClass = [
+          'hf-edge',
+          `hf-edge--${edge.bit}`,
+          isActive ? 'is-active' : '',
+          isFresh ? 'is-fresh' : '',
+          activePath && !isActive ? 'is-dim' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        const line = svgElNew('line', {
+          x1: edge.x1,
+          y1: edge.y1,
+          x2: edge.x2,
+          y2: edge.y2,
+          class: edgeClass,
+        });
+        svgEl.appendChild(line);
+
+        const mx = (edge.x1 + edge.x2) / 2 + (edge.bit === '0' ? -8 : 8);
+        const my = (edge.y1 + edge.y2) / 2 - 2;
+        const label = svgElNew('text', {
+          x: mx,
+          y: my,
+          'text-anchor': 'middle',
+          class: `hf-bit-lbl hf-bit-lbl--${edge.bit} ${isActive ? 'is-active' : ''} ${activePath && !isActive ? 'is-dim' : ''}`,
+        });
+        label.textContent = edge.bit;
+        svgEl.appendChild(label);
+      }
+
+      // Nodes
+      for (const item of state.nodes) {
+        const { node, x, y } = item;
+        if (node.createdAtStep > currentStep) continue;
+        const isLeaf = node.char !== null;
+        const isActive = activePath ? activePath.nodes.has(node.id) : false;
+        const isMerged = stepInfo.mergedId === node.id && currentStep < state.steps.length - 1;
+        const isChildPick =
+          (stepInfo.leftId === node.id || stepInfo.rightId === node.id) && currentStep < state.steps.length - 1;
+
+        const g = svgElNew('g', {
+          transform: `translate(${x}, ${y})`,
+          class: [
+            'hf-node',
+            isLeaf ? 'hf-node--leaf' : 'hf-node--inner',
+            isActive ? 'is-active' : '',
+            isMerged || isChildPick ? 'is-fresh' : '',
+            activePath && !isActive ? 'is-dim' : '',
+          ]
+            .filter(Boolean)
+            .join(' '),
+        });
+
+        if (isLeaf) {
+          g.setAttribute('tabindex', '0');
+          g.setAttribute('role', 'button');
+          g.setAttribute('aria-label', `Character ${fmtChar(node.char)}, frequency ${node.freq}, code ${state.codes.get(node.char)}`);
+          const rect = svgElNew('rect', {
+            x: -20,
+            y: -15,
+            width: 40,
+            height: 30,
+            rx: 5,
+            class: 'hf-node-box',
+          });
+          g.appendChild(rect);
+
+          const chTxt = svgElNew('text', {
+            x: 0,
+            y: -1,
+            'text-anchor': 'middle',
+            class: 'hf-node-char',
+          });
+          chTxt.textContent = fmtChar(node.char);
+          g.appendChild(chTxt);
+
+          const fTxt = svgElNew('text', {
+            x: 0,
+            y: 11,
+            'text-anchor': 'middle',
+            class: 'hf-node-freq',
+          });
+          fTxt.textContent = `f:${node.freq}`;
+          g.appendChild(fTxt);
+
+          g.addEventListener('pointerenter', () => setActiveChar(node.char));
+          g.addEventListener('pointerleave', () => setActiveChar(null));
+          g.addEventListener('focus', () => setActiveChar(node.char));
+          g.addEventListener('blur', () => setActiveChar(null));
+          g.addEventListener('click', () => setActiveChar(activeChar === node.char ? null : node.char));
+        } else {
+          const circle = svgElNew('circle', {
+            cx: 0,
+            cy: 0,
+            r: 14,
+            class: 'hf-node-circle',
+          });
+          g.appendChild(circle);
+
+          const fTxt = svgElNew('text', {
+            x: 0,
+            y: 4,
+            'text-anchor': 'middle',
+            class: 'hf-node-sum',
+          });
+          fTxt.textContent = String(node.freq);
+          g.appendChild(fTxt);
+        }
+
+        svgEl.appendChild(g);
+      }
+
+      updateStatus();
+    }
+
+    function updateStatus() {
+      if (!state) {
+        statusEl.textContent = 'Type text above to build a Huffman tree.';
+        return;
+      }
+      if (activeChar && state.codes.has(activeChar)) {
+        const row = state.tableRows.find((r) => r.char === activeChar);
+        statusEl.textContent = `Path '${fmtChar(activeChar)}' → ${row.code} (${row.code.length} ${row.code.length === 1 ? 'bit' : 'bits'}, freq ${row.freq})`;
+        return;
+      }
+      const stepInfo = state.steps[Math.min(currentStep, state.steps.length - 1)];
+      if (currentStep < state.steps.length - 1) {
+        statusEl.textContent = stepInfo.desc;
+      } else {
+        statusEl.textContent = `Complete (${state.steps.length - 1} ${state.steps.length - 1 === 1 ? 'merge' : 'merges'}) — hover any leaf, row, or token to trace its path.`;
+      }
+    }
+
+    function setActiveChar(ch) {
+      if (activeChar === ch) return;
+      activeChar = ch;
+      renderTree();
+      for (const tr of tbodyEl.querySelectorAll('tr')) {
+        tr.classList.toggle('is-active', activeChar !== null && tr.dataset.char === activeChar);
+      }
+      for (const sp of streamEl.querySelectorAll('[data-char]')) {
+        sp.classList.toggle('is-active', activeChar !== null && sp.dataset.char === activeChar);
+      }
+    }
+
+    function renderAll(jumpToEnd = true) {
+      const raw = inputEl.value;
+      const chars = Array.from(raw);
+      charCountEl.textContent = `${chars.length} / 48 chars`;
+
+      for (const btn of presetBtns) {
+        btn.classList.toggle('is-active', btn.dataset.hfPreset === raw);
+      }
+
+      state = buildHuffman(raw);
+      activeChar = null;
+
+      if (!state) {
+        origEl.textContent = '0 bits';
+        compEl.textContent = '0 bits';
+        savedEl.textContent = '0%';
+        avgEl.textContent = '0 b/c';
+        origBarNum.textContent = '0b';
+        compBarNum.textContent = '0b';
+        huffBar.style.width = '0%';
+        uniqEl.textContent = '0 symbols';
+        while (tbodyEl.firstChild) tbodyEl.removeChild(tbodyEl.firstChild);
+        while (streamEl.firstChild) streamEl.removeChild(streamEl.firstChild);
+        decodedEl.textContent = '—';
+        okEl.textContent = 'IDLE';
+        currentStep = 0;
+        renderTree();
+        return;
+      }
+
+      origEl.textContent = `${state.origBits} bits`;
+      compEl.textContent = `${state.compBits} bits`;
+      savedEl.textContent = `${state.savedPct.toFixed(1)}%`;
+      avgEl.textContent = `${state.avgLen.toFixed(2)} b/c`;
+      origBarNum.textContent = `${state.origBits}b`;
+      compBarNum.textContent = `${state.compBits}b`;
+      huffBar.style.width = `${Math.max(4, Math.min(100, (state.compBits / state.origBits) * 100)).toFixed(1)}%`;
+      uniqEl.textContent = `${state.tableRows.length} ${state.tableRows.length === 1 ? 'symbol' : 'symbols'}`;
+
+      if (jumpToEnd) {
+        currentStep = state.steps.length - 1;
+      }
+
+      // Code table rows
+      while (tbodyEl.firstChild) tbodyEl.removeChild(tbodyEl.firstChild);
+      for (const row of state.tableRows) {
+        const tr = document.createElement('tr');
+        tr.dataset.char = row.char;
+        tr.tabIndex = 0;
+
+        const tdChar = document.createElement('td');
+        const chBadge = document.createElement('span');
+        chBadge.className = 'hf-char-pill';
+        chBadge.textContent = fmtChar(row.char);
+        tdChar.appendChild(chBadge);
+
+        const tdFreq = document.createElement('td');
+        tdFreq.className = 'num';
+        tdFreq.textContent = String(row.freq);
+
+        const tdCode = document.createElement('td');
+        const codeEl = document.createElement('code');
+        codeEl.className = 'hf-code-seq';
+        for (const bit of row.code) {
+          const b = document.createElement('span');
+          b.className = bit === '1' ? 'hf-b1' : 'hf-b0';
+          b.textContent = bit;
+          codeEl.appendChild(b);
+        }
+        tdCode.appendChild(codeEl);
+
+        const tdBits = document.createElement('td');
+        tdBits.className = 'num';
+        tdBits.textContent = String(row.bits);
+
+        tr.append(tdChar, tdFreq, tdCode, tdBits);
+        tr.addEventListener('pointerenter', () => setActiveChar(row.char));
+        tr.addEventListener('pointerleave', () => setActiveChar(null));
+        tr.addEventListener('focus', () => setActiveChar(row.char));
+        tr.addEventListener('blur', () => setActiveChar(null));
+        tr.addEventListener('click', () => setActiveChar(activeChar === row.char ? null : row.char));
+        tbodyEl.appendChild(tr);
+      }
+
+      // Bitstream tokens
+      while (streamEl.firstChild) streamEl.removeChild(streamEl.firstChild);
+      for (const tok of state.tokens) {
+        const sp = document.createElement('span');
+        sp.className = 'hf-tok';
+        sp.dataset.char = tok.char;
+        sp.title = `'${fmtChar(tok.char)}' → ${tok.code}`;
+        sp.textContent = tok.code;
+        sp.addEventListener('pointerenter', () => setActiveChar(tok.char));
+        sp.addEventListener('pointerleave', () => setActiveChar(null));
+        streamEl.appendChild(sp);
+      }
+
+      decodedEl.textContent = state.decoded;
+      const exact = state.decoded === state.text;
+      okEl.textContent = exact ? '✓ EXACT' : 'MISMATCH';
+      okEl.classList.toggle('is-bad', !exact);
+
+      renderTree();
+    }
+
+    inputEl.addEventListener('input', () => {
+      stopAnim();
+      renderAll(true);
+    });
+
+    for (const btn of presetBtns) {
+      btn.addEventListener('click', () => {
+        stopAnim();
+        inputEl.value = btn.dataset.hfPreset || '';
+        renderAll(true);
+      });
+    }
+
+    buildBtn.addEventListener('click', () => {
+      if (!state || state.steps.length <= 1) return;
+      if (timer) {
+        stopAnim();
+        return;
+      }
+      if (reduceMotion) {
+        currentStep = state.steps.length - 1;
+        renderTree();
+        return;
+      }
+      currentStep = 0;
+      activeChar = null;
+      renderTree();
+      buildIcon.textContent = '⏸';
+      buildText.textContent = 'PAUSE';
+      timer = setInterval(() => {
+        if (!state || currentStep >= state.steps.length - 1) {
+          stopAnim();
+          return;
+        }
+        currentStep += 1;
+        renderTree();
+      }, 780);
+    });
+
+    stepBtn.addEventListener('click', () => {
+      if (!state || state.steps.length <= 1) return;
+      stopAnim();
+      activeChar = null;
+      currentStep = currentStep >= state.steps.length - 1 ? 0 : currentStep + 1;
+      renderTree();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (!state) return;
+      stopAnim();
+      activeChar = null;
+      currentStep = state.steps.length - 1;
+      renderTree();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!state || !state.bitstream) return;
+      try {
+        await navigator.clipboard.writeText(state.bitstream);
+        copyBtn.textContent = 'COPIED ✓';
+      } catch {
+        copyBtn.textContent = 'SELECT & COPY';
+      }
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyBtn.textContent = 'COPY BITS';
+      }, 1500);
+    });
+
+    renderAll(true);
+  })();
+</script>
+
+<style>
+  .hf-shell {
+    display: grid;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .hf-micro {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* Header */
+  .hf-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px dashed var(--border-subtle);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent-pop) 7%, var(--surface-muted)),
+      color-mix(in srgb, var(--surface-primary) 82%, transparent)
+    );
+  }
+  .hf-title-group {
+    display: grid;
+    gap: 0.28rem;
+    flex: 1;
+    min-width: 220px;
+  }
+  .hf-chip {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    color: var(--accent-pop);
+  }
+  .hf-title {
+    font-family: var(--font-sans);
+    font-size: 1.12rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  .hf-sub {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    margin: 0;
+    max-width: 50ch;
+  }
+  .hf-src {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.62rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    text-decoration: none;
+    background: var(--surface-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .hf-src:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+
+  /* Controls */
+  .hf-controls {
+    padding: 1rem 1.25rem;
+    display: grid;
+    gap: 0.55rem;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .hf-input-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .hf-input {
+    width: 100%;
+    padding: 0.58rem 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    background: var(--surface-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  }
+  .hf-input:focus {
+    outline: none;
+    border-color: var(--accent-pop);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pop) 22%, transparent);
+  }
+  .hf-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .hf-preset-lbl {
+    margin-right: 0.15rem;
+  }
+  .hf-preset {
+    padding: 0.18rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--text-secondary);
+    background: var(--surface-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  }
+  .hf-preset:hover {
+    color: var(--text-primary);
+    border-color: var(--border-strong);
+  }
+  .hf-preset.is-active {
+    color: var(--text-primary);
+    border-color: var(--accent-pop);
+    background: color-mix(in srgb, var(--accent-pop) 12%, var(--surface-primary));
+  }
+
+  /* Stats strip */
+  .hf-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .hf-stat {
+    padding: 0.72rem 0.9rem;
+    display: grid;
+    gap: 0.18rem;
+  }
+  .hf-stat + .hf-stat {
+    border-left: 1px dashed var(--border-subtle);
+  }
+  .hf-stat-val {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .hf-stat-val--pink {
+    color: var(--accent-pop);
+  }
+
+  /* Comparison bar */
+  .hf-bar-wrap {
+    padding: 0.65rem 1.25rem;
+    display: grid;
+    gap: 0.36rem;
+    border-bottom: 1px dashed var(--border-subtle);
+    background: color-mix(in srgb, var(--surface-muted) 42%, transparent);
+  }
+  .hf-bar-row {
+    display: grid;
+    grid-template-columns: 38px 1fr 38px;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .hf-bar-tag,
+  .hf-bar-num {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .hf-bar-num {
+    text-align: right;
+  }
+  .hf-bar-track {
+    height: 6px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--border-subtle) 85%, transparent);
+    overflow: hidden;
+  }
+  .hf-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    transition: width 320ms var(--ease-out);
+  }
+  .hf-bar-fill--ascii {
+    background: var(--text-dim);
+    opacity: 0.5;
+  }
+  .hf-bar-fill--huff {
+    background: var(--accent-pop);
+  }
+
+  /* Tree panel */
+  .hf-panel {
+    padding: 0.95rem 1.25rem 1.05rem;
+    display: grid;
+    gap: 0.55rem;
+    border-bottom: 1px dashed var(--border-subtle);
+  }
+  .hf-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .hf-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .hf-edge-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text-secondary);
+  }
+  .hf-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+  }
+  .hf-dot--0 {
+    background: var(--accent-primary);
+  }
+  .hf-dot--1 {
+    background: var(--accent-pop);
+  }
+  .hf-play-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .hf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.26rem;
+    padding: 0.22rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    background: var(--surface-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  }
+  .hf-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-pop);
+  }
+  .hf-btn--tiny {
+    padding: 0.14rem 0.44rem;
+    font-size: 0.58rem;
+  }
+  .hf-status-line {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    padding: 0.34rem 0.6rem;
+    border-left: 2px solid var(--accent-pop);
+    background: color-mix(in srgb, var(--surface-muted) 65%, transparent);
+    border-radius: 0 4px 4px 0;
+  }
+  .hf-tree-frame {
+    width: 100%;
+    overflow-x: auto;
+    padding: 0.35rem 0;
+    display: grid;
+    justify-items: center;
+    background: var(--surface-primary);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 5px;
+    min-height: 150px;
+  }
+  .hf-tree-svg {
+    display: block;
+    max-width: none;
+  }
+  .hf-empty {
+    padding: 2.5rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-dim);
+  }
+
+  /* SVG elements (global because created dynamically at runtime) */
+  :global(.hf-edge) {
+    stroke-width: 1.5;
+    fill: none;
+    transition: opacity 180ms var(--ease-out), stroke-width 180ms var(--ease-out);
+  }
+  :global(.hf-edge--0) {
+    stroke: var(--accent-primary);
+    opacity: 0.58;
+  }
+  :global(.hf-edge--1) {
+    stroke: var(--accent-pop);
+    opacity: 0.62;
+  }
+  :global(.hf-edge.is-active) {
+    opacity: 1;
+    stroke-width: 2.6;
+  }
+  :global(.hf-edge.is-fresh) {
+    opacity: 1;
+    stroke-width: 2.4;
+    stroke-dasharray: 4 2;
+  }
+  :global(.hf-edge.is-dim) {
+    opacity: 0.16;
+  }
+  :global(.hf-bit-lbl) {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    user-select: none;
+    transition: opacity 180ms var(--ease-out);
+  }
+  :global(.hf-bit-lbl--0) {
+    fill: var(--accent-primary);
+  }
+  :global(.hf-bit-lbl--1) {
+    fill: var(--accent-pop);
+  }
+  :global(.hf-bit-lbl.is-dim) {
+    opacity: 0.18;
+  }
+  :global(.hf-node) {
+    transition: opacity 180ms var(--ease-out);
+  }
+  :global(.hf-node--leaf) {
+    cursor: pointer;
+    outline: none;
+  }
+  :global(.hf-node.is-dim) {
+    opacity: 0.25;
+  }
+  :global(.hf-node-circle) {
+    fill: var(--surface-elevated);
+    stroke: var(--border-strong);
+    stroke-width: 1.4;
+  }
+  :global(.hf-node.is-active .hf-node-circle),
+  :global(.hf-node.is-fresh .hf-node-circle) {
+    stroke: var(--accent-pop);
+    stroke-width: 2.2;
+    fill: color-mix(in srgb, var(--accent-pop) 14%, var(--surface-elevated));
+  }
+  :global(.hf-node-sum) {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: var(--text-primary);
+    user-select: none;
+  }
+  :global(.hf-node-box) {
+    fill: var(--surface-elevated);
+    stroke: var(--border-strong);
+    stroke-width: 1.4;
+    transition: stroke 160ms var(--ease-out), fill 160ms var(--ease-out);
+  }
+  :global(.hf-node--leaf:hover .hf-node-box),
+  :global(.hf-node--leaf:focus-visible .hf-node-box),
+  :global(.hf-node--leaf.is-active .hf-node-box),
+  :global(.hf-node--leaf.is-fresh .hf-node-box) {
+    stroke: var(--accent-pop);
+    stroke-width: 2.2;
+    fill: color-mix(in srgb, var(--accent-pop) 15%, var(--surface-elevated));
+  }
+  :global(.hf-node-char) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--text-primary);
+    user-select: none;
+  }
+  :global(.hf-node-freq) {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    fill: var(--text-dim);
+    user-select: none;
+  }
+
+  /* Lower split: Code table + Bitstream */
+  .hf-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hf-table-wrap,
+  .hf-stream-wrap {
+    padding: 0.9rem 1.15rem 1.05rem;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+  .hf-stream-wrap {
+    border-left: 1px dashed var(--border-subtle);
+  }
+  .hf-table-scroll {
+    max-height: 220px;
+    overflow: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    background: var(--surface-primary);
+  }
+  .hf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .hf-table th {
+    position: sticky;
+    top: 0;
+    padding: 0.36rem 0.5rem;
+    text-align: left;
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    background: var(--surface-elevated);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .hf-table td {
+    padding: 0.34rem 0.5rem;
+    border-bottom: 1px dashed var(--border-subtle);
+    color: var(--text-secondary);
+  }
+  .hf-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .hf-table tbody tr {
+    cursor: pointer;
+    transition: background-color 120ms var(--ease-out);
+  }
+  .hf-table tbody tr:hover,
+  .hf-table tbody tr:focus-visible,
+  .hf-table tbody tr.is-active {
+    background: color-mix(in srgb, var(--accent-pop) 12%, transparent);
+    outline: none;
+  }
+  .hf-table .num {
+    text-align: right;
+  }
+  :global(.hf-char-pill) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    padding: 0.04rem 0.28rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--surface-muted);
+    border-radius: 3px;
+  }
+  :global(.hf-code-seq) {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  :global(.hf-b0) {
+    color: var(--accent-primary);
+  }
+  :global(.hf-b1) {
+    color: var(--accent-pop);
+  }
+
+  .hf-stream {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.26rem;
+    align-content: flex-start;
+    min-height: 76px;
+    max-height: 158px;
+    overflow-y: auto;
+    padding: 0.6rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+    background: var(--surface-primary);
+  }
+  :global(.hf-tok) {
+    padding: 0.08rem 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    background: var(--surface-muted);
+    border: 1px solid transparent;
+    border-radius: 3px;
+    cursor: default;
+    transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+  }
+  :global(.hf-tok:hover),
+  :global(.hf-tok.is-active) {
+    border-color: var(--accent-pop);
+    background: color-mix(in srgb, var(--accent-pop) 18%, var(--surface-primary));
+  }
+
+  .hf-roundtrip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.55rem;
+    padding: 0.42rem 0.6rem;
+    border: 1px dashed var(--border-subtle);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--surface-muted) 45%, transparent);
+  }
+  .hf-decoded {
+    flex: 1;
+    min-width: 80px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hf-ok {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    padding: 0.08rem 0.34rem;
+    border-radius: 3px;
+    background: var(--status-done-bg);
+    color: var(--status-done-fg);
+  }
+  .hf-ok.is-bad {
+    background: var(--status-hot-bg);
+    color: var(--status-hot-fg);
+  }
+
+  @media (max-width: 600px) {
+    .hf-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hf-stat:nth-child(3) {
+      border-left: 0;
+      border-top: 1px dashed var(--border-subtle);
+    }
+    .hf-stat:nth-child(4) {
+      border-top: 1px dashed var(--border-subtle);
+    }
+    .hf-lower {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hf-stream-wrap {
+      border-left: 0;
+      border-top: 1px dashed var(--border-subtle);
+    }
+  }
+</style>

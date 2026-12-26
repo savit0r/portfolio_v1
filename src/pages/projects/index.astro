@@ -39,6 +39,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
             status={p.data.status}
             stack={p.data.stack}
             repoUrl={p.data.repoUrl}
+            demoUrl={p.data.demoUrl}
           />
         ))}
       </div>

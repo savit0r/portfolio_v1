@@ -6,6 +6,7 @@ import GitMap from '../components/GitMap.astro';
 import PixelIcon from '../components/PixelIcon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import RouteIndexArt from '../components/RouteIndexArt.astro';
+import { EXPERIENCE_ROLES } from '../data/experience';
 
 const projects = (await getCollection('projects'))
   .sort((a, b) => a.data.order - b.data.order)
@@ -41,24 +42,14 @@ const routes = [
         <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
 
         <ol class="exp-list">
-          <li class="exp-item">
-            <div class="exp-row">
-              <h3 class="exp-role">IT Services &amp; Consulting MNC — Assistant System Engineer</h3>
-              <span class="exp-date">Nov 2026 – present</span>
-            </div>
-          </li>
-          <li class="exp-item">
-            <div class="exp-row">
-              <h3 class="exp-role">Cybotronics — Frontend Developer · Internship</h3>
-              <span class="exp-date">Dec 2024 – May 2025 · 6 mos</span>
-            </div>
-          </li>
-          <li class="exp-item">
-            <div class="exp-row">
-              <h3 class="exp-role">Intrainz — Frontend Developer Intern · Internship</h3>
-              <span class="exp-date">Mar 2023 – May 2023 · 3 mos</span>
-            </div>
-          </li>
+          {EXPERIENCE_ROLES.map((item) => (
+            <li class="exp-item">
+              <div class="exp-row">
+                <h3 class="exp-role">{item.homeLabel ?? `${item.org} — ${item.role}`}</h3>
+                <span class="exp-date">{item.homeDate ?? item.date}</span>
+              </div>
+            </li>
+          ))}
         </ol>
       </div>
 
@@ -100,6 +91,7 @@ const routes = [
             status={p.data.status}
             stack={p.data.stack}
             repoUrl={p.data.repoUrl}
+            demoUrl={p.data.demoUrl}
           />
         ))}
       </div>
@@ -118,7 +110,7 @@ const routes = [
     <section class="home-section" aria-labelledby="writing-heading">
       <div class="container">
         <h2 id="writing-heading" class="section-heading">Writing</h2>
-        <p class="sub-eyebrow">Engineering notes, pixel-art pipeline guides, and experiments.</p>
+        <p class="sub-eyebrow">Backend systems, Java, Linux, AI models, and learning notes.</p>
 
         <div class="corner-box">
           <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>

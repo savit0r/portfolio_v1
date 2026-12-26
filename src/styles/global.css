@@ -360,3 +360,43 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
     transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
   }
 }
+
+/* Liquid theme-switch View Transition layers (top-level / unscoped) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+html.is-theme-transitioning,
+html.is-theme-transitioning *,
+html.is-theme-transitioning *::before,
+html.is-theme-transitioning *::after {
+  transition-duration: 0ms !important;
+}
+
+.theme-liquid-rim {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%) scale(0.35);
+  border: 2.5px solid var(--liquid-rim, rgba(242, 158, 196, 0.7));
+  background: radial-gradient(circle, var(--liquid-core, rgba(242, 158, 196, 0.25)) 0%, transparent 72%);
+  will-change: transform, opacity;
+}
+
+.theme-liquid-fallback {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997;
+  will-change: clip-path, opacity;
+}

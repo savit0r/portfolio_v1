@@ -1,35 +1,282 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PixelIcon from '../components/PixelIcon.astro';
+import { EXPERIENCE_ROLES } from '../data/experience';
+
+const currentRole = EXPERIENCE_ROLES.find((r) => r.now);
+const readingBooks = (await getCollection('books')).filter((b) => b.data.status === 'reading');
+const readingPapers = (await getCollection('research')).filter((p) => p.data.status === 'reading');
 ---
 
-<BaseLayout title="Now" description="What Rohit Satre is currently building, learning, and reading.">
-  <section class="section">
-    <div class="prose-container">
-      <p class="eyebrow"><PixelIcon name="sparkles" size={14} /><span>Last updated: 2026-12-20</span></p>
+<BaseLayout title="Now" description="What Rohit Satre is currently building, working on, and reading.">
+  <section class="now-head">
+    <div class="container">
+      <p class="idx-eyebrow">
+        <span class="idx-dot" aria-hidden="true"></span>
+        <span>UPDATED 2026-12-26</span>
+      </p>
       <h1 class="pixel-heading page-title">Now</h1>
-      <p class="page-lead">A live snapshot of current focus areas.</p>
-
-      <div class="pixel-card block">
-        <h2 class="pixel-heading h2">Building</h2>
-        <p style="color: var(--text-secondary);">
-          Launching this dual-theme <code>384×216</code> pixel-art engineering portfolio (<code>portfolio_v1</code>) with Astro, MDX, WCAG AA contrast tokens, and interactive sprites.
-        </p>
+      <div class="wave-divider head-wave" aria-hidden="true">
+        <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+          <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+        </svg>
       </div>
+      <p class="page-lead">A concise snapshot of what I am focused on right now.</p>
+    </div>
+  </section>
 
-      <div class="pixel-card block">
-        <h2 class="pixel-heading h2">Learning &amp; Reading</h2>
-        <p style="color: var(--text-secondary);">
-          <em>[Owner to confirm current study topics, papers, and books — no placeholders invented.]</em>
+  <section class="now-body">
+    <div class="container now-grid">
+      <!-- 01 WORK -->
+      {currentRole && (
+        <article class="corner-box now-card">
+          <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+          <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+          <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+          <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+          <div class="rail-header">
+            <span class="rail-label">01 WORK</span>
+            <span class="rail-rule" aria-hidden="true"></span>
+            <span class="rail-meta">{currentRole.date}</span>
+          </div>
+          <h2 class="card-title">{currentRole.role}</h2>
+          <p class="card-org">{currentRole.org}</p>
+          <p class="card-desc">
+            Working within an enterprise software engineering environment, building fundamentals in scalable systems and software architecture.
+          </p>
+        </article>
+      )}
+
+      <!-- 02 BUILDING -->
+      <article class="corner-box now-card">
+        <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+        <div class="rail-header">
+          <span class="rail-label">02 BUILDING</span>
+          <span class="rail-rule" aria-hidden="true"></span>
+          <span class="rail-meta">in progress</span>
+        </div>
+        <h2 class="card-title">Portfolio &amp; Interactive Lab</h2>
+        <p class="card-desc">
+          Iterating on <code>portfolio_v1</code> with Astro 5, dual Day/Night sakura environments, and interactive CS/AI demos starting with the{' '}
+          <a href="/lab#playgrounds" class="inline-link">Huffman Encoder Visualizer</a>.
         </p>
-      </div>
+      </article>
+
+      <!-- 03 READING -->
+      <article class="corner-box now-card now-card--wide">
+        <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+        <div class="rail-header">
+          <span class="rail-label">03 READING</span>
+          <span class="rail-rule" aria-hidden="true"></span>
+          <span class="rail-meta">books &amp; papers</span>
+        </div>
+
+        <ul class="reading-list">
+          {readingPapers.map((p) => (
+            <li class="reading-row">
+              <span class="r-icon" aria-hidden="true"><PixelIcon name="flask" size={13} /></span>
+              <span class="r-body">
+                <a href="/lab#papers" class="r-title">{p.data.title}</a>
+                <span class="r-meta">Paper{p.data.year ? ` · ${p.data.year}` : ''}</span>
+              </span>
+              <span class="badge badge--reading">reading</span>
+            </li>
+          ))}
+          {readingBooks.map((b) => (
+            <li class="reading-row">
+              <span class="r-icon" aria-hidden="true"><PixelIcon name="book" size={13} /></span>
+              <span class="r-body">
+                <a href="/books" class="r-title">{b.data.title}</a>
+                <span class="r-meta">Book · {b.data.author}</span>
+              </span>
+              <span class="badge badge--reading">reading</span>
+            </li>
+          ))}
+        </ul>
+      </article>
+    </div>
+
+    <div class="container now-foot">
+      <a href="/lab" class="pill-cta">
+        <span>Open Lab</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="/works" class="pill-cta">
+        <span>Full timeline</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
-  .page-lead { color: var(--text-secondary); margin-top: 0.55rem; }
-  .block { padding: 1.35rem; margin-top: 1.25rem; display: grid; gap: 0.55rem; }
-  .h2 { font-size: 1.35rem; }
+  .now-head {
+    padding-top: 2rem;
+    padding-bottom: 0.75rem;
+  }
+  .idx-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    margin: 0 0 0.55rem;
+  }
+  .idx-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--accent-pop);
+  }
+  .page-title {
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    margin: 0;
+  }
+  .head-wave {
+    margin-block: 1rem 0.7rem;
+    padding-block: 0;
+  }
+  .page-lead {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  .now-body {
+    padding-block: 0.85rem 2rem;
+  }
+  .now-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  @media (min-width: 580px) {
+    .now-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .now-card--wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .now-card {
+    padding: 1.15rem 1.2rem;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+  .rail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 0.25rem;
+  }
+  .rail-label {
+    white-space: nowrap;
+  }
+  .rail-rule {
+    flex: 1;
+    border-top: 1px dashed var(--border-subtle);
+  }
+  .rail-meta {
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+
+  .card-title {
+    font-family: var(--font-sans);
+    font-size: 1.04rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+  }
+  .card-org {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    margin: 0;
+  }
+  .card-desc {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 0;
+  }
+  .inline-link {
+    color: var(--text-primary);
+    text-decoration-style: dashed;
+  }
+
+  .reading-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  .reading-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding-block: 0.65rem;
+  }
+  .reading-row + .reading-row {
+    border-top: 1px dashed var(--border-subtle);
+  }
+  .r-icon {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    background: var(--surface-primary);
+    color: var(--text-dim);
+  }
+  .r-body {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .r-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+  .r-title:hover {
+    text-decoration: underline;
+  }
+  .r-meta {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--text-dim);
+  }
+
+  .now-foot {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+  }
 </style>

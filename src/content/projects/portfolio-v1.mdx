@@ -1,23 +1,23 @@
 ---
 title: Pixel Portfolio v1
-summary: Dual-theme 384×216 pixel-art engineering portfolio built with Astro, TypeScript, MDX collections, WCAG AA contrast tokens, and interactive canvas sprites.
+summary: Dual-theme pixel-art engineering portfolio built with Astro 5, TypeScript, MDX collections, an animated sakura environment, interactive Lab demos, and live GitHub/LeetCode heatmaps.
 status: completed
 featured: true
 order: 4
-stack: ['Astro 5', 'TypeScript', 'MDX', 'CSS Variables', 'ImageMagick']
+stack: ['Astro 5', 'TypeScript', 'MDX', 'CSS Variables', 'Web Audio', 'Cloudflare Pages']
 repoUrl: 'https://github.com/savit0r/portfolio_v1'
-problem: Present engineering work, experiments, and writing inside an authentic retro pixel-art world without sacrificing readability, accessibility, or speed.
-architecture: Static-first Astro site with typed Zod MDX collections, zero-FOUC color-scheme switching using CSS light-dark(), lossless 384×216 indexed PNG scenes (~25–39 KB each), integer-grid canvas FX, and a native HTML dialog command palette.
-tradeoffs: Chose 384×216 nearest-neighbor pixel art over heavy WebGL or smooth hi-res illustrations to keep sprites razor-crisp and sub-40 KB, with reduced-motion fallbacks and stacked mobile framing.
-outcomes: Two distinct Day/Night pixel-art worlds plus a Starlight Library banner (~90 KB combined PNGs), verified WCAG AA contrast across UI tokens, and zero client framework bloat.
+problem: Present engineering work, writing, and experiments inside a calm, atmospheric pixel-art site without sacrificing readability, accessibility, or speed.
+architecture: Static-first Astro 5 site with typed Zod MDX collections, dark-default zero-FOUC color-scheme switching, liquid-fill View Transitions, layered Day/Night sakura environment, Cloudflare Pages API proxies for GitHub/LeetCode/visitor counts, and a native HTML dialog command palette.
+tradeoffs: Built with vanilla CSS, inline scripts, and lightweight SVG/canvas animations instead of a heavy client framework or WebGL engine, with prefers-reduced-motion fallbacks throughout.
+outcomes: Dual Day/Night cherry blossom environments, interactive Huffman Encoder Visualizer in /lab, 3D flip book cards, synced Medium blog archive, and zero client framework bloat.
 placeholder: false
-updatedAt: 2026-12-20
+updatedAt: 2026-12-26
 ---
 
-This very site (`portfolio_v1`) serves as an end-to-end engineering showcase combining retro indie pixel craft with modern semantic web standards.
+This very site (`portfolio_v1`) serves as a personal engineering showcase combining atmospheric pixel-art craft with modern semantic web standards.
 
 ## Key Engineering Highlights
-- **True 384×216 Pixel Art Pipeline**: Box-downscaled and palette-quantized via ImageMagick (`48` colors Day/Night, `52` colors Starlight Library), rendered with `image-rendering: pixelated` and `crisp-edges`.
-- **Zero-Flash Day / Night / System Theme**: Inline `<head>` script updates `<meta name="color-scheme">` before paint, paired with CSS `light-dark()` tokens and cross-tab `storage` sync.
-- **Interactive Hero Stage**: Integer-grid `<canvas>` ambient FX (drifting cyan moonlight motes, twinkling stars, waterfall droplets, pollen, coffee steam), clickable hotspots with live-region announcements, and subtle desktop pointer parallax.
+- **Dark-Default Liquid Theme Switch**: Inline `<head>` script sets `<meta name="color-scheme" content="dark">` before paint, paired with a View Transitions liquid-wave reveal pouring from beneath the toggle button.
+- **Layered Day / Night Sakura Environment**: Dedicated day and night pixel-art trees, sky life, shooting stars, fireflies, falling petals, and breeze-coupled Web Audio rustling.
+- **Interactive Lab & Heatmaps**: Includes a live Huffman Encoder Visualizer in `/lab` and a sliding GitHub / LeetCode contribution heatmap switch backed by Cloudflare Pages Functions.
 - **Native Command Palette**: Built directly on `<dialog>.showModal()` (`⌘K` / `Ctrl+K`) with `Esc` and light-dismiss support.

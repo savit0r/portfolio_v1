@@ -21,7 +21,7 @@ const {
   title = SITE.title,
   description = SITE.description,
   canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.siteUrl).href,
-  ogImage = '/assets/day/hero-scene.webp',
+  ogImage = '/assets/night/hero-scene.webp',
   preloadHero = false,
 } = Astro.props;
 
@@ -33,13 +33,12 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
     <script is:inline>
       try {
         const stored = localStorage.getItem('color-scheme');
-        if (stored === 'light' || stored === 'dark') {
-          document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', stored);
-        }
+        const next = stored === 'light' || stored === 'dark' ? stored : 'dark';
+        document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', next);
       } catch {}
     </script>
     <title>{fullTitle}</title>
@@ -64,10 +63,10 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     />
 
     {preloadHero && (
-      <link rel="preload" as="image" href="/assets/day/hero-scene.webp" media="(prefers-color-scheme: light)" />
+      <link rel="preload" as="image" href="/assets/night/hero-scene.webp" />
     )}
     {preloadHero && (
-      <link rel="preload" as="image" href="/assets/night/hero-scene.webp" media="(prefers-color-scheme: dark)" />
+      <link rel="preload" as="image" href="/assets/day/hero-scene.webp" />
     )}
     <link rel="preload" as="image" href="/assets/day/sakura-tree-l1.png" />
     <link rel="preload" as="image" href="/assets/day/sakura-tree-l2.png" />
@@ -110,14 +109,14 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
     <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
     <script is:inline>
-      // Sync theme across tabs + playful 'd' shortcut (like heyalok.com!)
+      // Sync theme across tabs + playful 'd' shortcut (defaults to dark on first load)
       window.addEventListener('storage', (e) => {
         if (e.key !== 'color-scheme') return;
         const meta = document.querySelector('meta[name="color-scheme"]');
         if (!meta) return;
-        const next = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'light dark';
+        const next = e.newValue === 'light' ? 'light' : 'dark';
         meta.setAttribute('content', next);
-        window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { mode: e.newValue || 'system' } }));
+        window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { mode: next } }));
       });
 
       window.addEventListener('keydown', (e) => {
@@ -126,8 +125,7 @@ const fullTitle = title === SITE.title ? title : `${title} | ${SITE.name}`;
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key.toLowerCase() === 'd') {
           const meta = document.querySelector('meta[name="color-scheme"]');
-          const cur = meta?.getAttribute('content');
-          const isDark = cur === 'dark' || (cur !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          const isDark = meta?.getAttribute('content') !== 'light';
           window.dispatchEvent(new CustomEvent('portfolio:set-theme', { detail: { mode: isDark ? 'light' : 'dark' } }));
         }
       });

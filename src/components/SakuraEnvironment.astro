@@ -176,9 +176,7 @@ const clientConfig = JSON.stringify({
 
     function isDarkNow() {
       const c = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
-      if (c === 'dark') return true;
-      if (c === 'light') return false;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return c !== 'light';
     }
 
     // ---- Realistic Low-Volume Leaf-Rustling Web Audio (pink-noise bed + stereo papery micro-grains) ----

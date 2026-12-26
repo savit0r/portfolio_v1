@@ -131,9 +131,7 @@ import MenuIcon from './MenuIcon.astro';
 
     function isDarkNow() {
       const content = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
-      if (content === 'dark') return true;
-      if (content === 'light') return false;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return content !== 'light';
     }
 
     function seedParticles() {

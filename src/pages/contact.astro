@@ -1,46 +1,293 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PixelIcon from '../components/PixelIcon.astro';
+import SocialIcon from '../components/SocialIcon.astro';
 import { SITE } from '../config/site';
+
+function formatHandle(href: string) {
+  if (href.startsWith('mailto:')) return href.replace('mailto:', '');
+  try {
+    const u = new URL(href);
+    return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/$/, '')}`;
+  } catch {
+    return href;
+  }
+}
+
+const directLinks = SITE.socials.filter((s) => s.icon !== 'mail');
 ---
 
 <BaseLayout title="Contact" description="Contact and social links for Rohit Satre.">
-  <section class="section">
-    <div class="prose-container">
-      <p class="eyebrow"><PixelIcon name="mail" size={14} /><span>Reach Out</span></p>
-      <h1 class="pixel-heading page-title">Contact</h1>
-      <p class="page-lead">
-        {SITE.availability}
+  <section class="contact-head">
+    <div class="container">
+      <p class="idx-eyebrow">
+        <span class="idx-dot" aria-hidden="true"></span>
+        <span>REACH OUT</span>
       </p>
+      <h1 class="pixel-heading page-title">Contact</h1>
+      <div class="wave-divider head-wave" aria-hidden="true">
+        <svg viewBox="0 0 640 10" preserveAspectRatio="none" fill="none">
+          <path d="M0 5 Q 10 0, 20 5 T 40 5 T 60 5 T 80 5 T 100 5 T 120 5 T 140 5 T 160 5 T 180 5 T 200 5 T 220 5 T 240 5 T 260 5 T 280 5 T 300 5 T 320 5 T 340 5 T 360 5 T 380 5 T 400 5 T 420 5 T 440 5 T 460 5 T 480 5 T 500 5 T 520 5 T 540 5 T 560 5 T 580 5 T 600 5 T 620 5 T 640 5" stroke="currentColor" stroke-width="1" />
+        </svg>
+      </div>
+      <p class="page-lead">{SITE.availability}</p>
+    </div>
+  </section>
 
-      <div class="pixel-card block">
-        <h2 class="pixel-heading h2">Verified Channels</h2>
-        <ul class="links">
-          <li>
-            <a href={`mailto:${SITE.email}`}>
-              Email — {SITE.email}
-            </a>
-          </li>
-          <li>
-            <a href={SITE.linkedinUrl} target="_blank" rel="noopener noreferrer">
-              LinkedIn — linkedin.com/in/rohit-satre
-            </a>
-          </li>
-          <li>
-            <a href={`https://github.com/${SITE.githubUsername}`} target="_blank" rel="noopener noreferrer">
-              GitHub — @{SITE.githubUsername}
-            </a>
-          </li>
+  <section class="contact-body">
+    <div class="container contact-wrap">
+      <!-- 01 Direct Email -->
+      <div class="corner-box email-box">
+        <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+        <div class="rail-header">
+          <span class="rail-label">01 EMAIL</span>
+          <span class="rail-rule" aria-hidden="true"></span>
+          <span class="rail-meta">direct</span>
+        </div>
+
+        <div class="email-row">
+          <a href={`mailto:${SITE.email}`} class="email-addr">
+            <SocialIcon name="mail" size={16} />
+            <span>{SITE.email}</span>
+          </a>
+          <button type="button" class="copy-btn" data-copy-email={SITE.email}>
+            <span data-copy-label>COPY</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 02 Verified Socials -->
+      <div class="corner-box socials-box">
+        <span class="corner-mark corner-mark--tl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--tr" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--bl" aria-hidden="true">+</span>
+        <span class="corner-mark corner-mark--br" aria-hidden="true">+</span>
+
+        <div class="rail-header">
+          <span class="rail-label">02 CHANNELS</span>
+          <span class="rail-rule" aria-hidden="true"></span>
+          <span class="rail-meta">{String(directLinks.length).padStart(2, '0')} links</span>
+        </div>
+
+        <ul class="social-list">
+          {directLinks.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" class="social-row">
+                <span class="s-icon" aria-hidden="true">
+                  <SocialIcon name={s.icon} size={15} />
+                </span>
+                <span class="s-body">
+                  <span class="s-name">{s.label}</span>
+                  <span class="s-handle">{formatHandle(s.href)}</span>
+                </span>
+                <span class="s-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
   </section>
 </BaseLayout>
 
+<script is:inline>
+  (() => {
+    const btn = document.querySelector('[data-copy-email]');
+    const label = btn?.querySelector('[data-copy-label]');
+    if (!btn || !label) return;
+    let timer = null;
+    btn.addEventListener('click', async () => {
+      const email = btn.getAttribute('data-copy-email') || '';
+      try {
+        await navigator.clipboard.writeText(email);
+        label.textContent = 'COPIED ✓';
+      } catch {
+        label.textContent = 'FAILED';
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        label.textContent = 'COPY';
+      }, 1600);
+    });
+  })();
+</script>
+
 <style>
-  .page-title { font-size: clamp(2rem, 4vw, 2.8rem); margin-top: 0.3rem; }
-  .page-lead { color: var(--text-secondary); margin-top: 0.6rem; }
-  .block { padding: 1.35rem; margin-top: 1.5rem; display: grid; gap: 1rem; }
-  .h2 { font-size: 1.35rem; }
-  .links { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.45rem; }
+  .contact-head {
+    padding-top: 2rem;
+    padding-bottom: 0.75rem;
+  }
+  .idx-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    margin: 0 0 0.55rem;
+  }
+  .idx-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--accent-pop);
+  }
+  .page-title {
+    font-size: clamp(2.1rem, 5vw, 3rem);
+    font-weight: 700;
+    line-height: 1;
+    margin: 0;
+  }
+  .head-wave {
+    margin-block: 1rem 0.7rem;
+    padding-block: 0;
+  }
+  .page-lead {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  .contact-body {
+    padding-block: 0.85rem 2.25rem;
+  }
+  .contact-wrap {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .email-box,
+  .socials-box {
+    padding: 1.15rem 1.2rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .rail-header {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+  .rail-label {
+    white-space: nowrap;
+  }
+  .rail-rule {
+    flex: 1;
+    border-top: 1px dashed var(--border-subtle);
+  }
+  .rail-meta {
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+
+  .email-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .email-addr {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .email-addr:hover {
+    text-decoration: underline;
+  }
+  .copy-btn {
+    padding: 0.28rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+    background: var(--surface-primary);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .copy-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent-pop);
+  }
+
+  .social-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  @media (min-width: 540px) {
+    .social-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .social-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.68rem 0.8rem;
+    text-decoration: none;
+    background: var(--surface-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .social-row:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+  .s-icon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    color: var(--text-primary);
+    background: var(--surface-elevated);
+  }
+  .s-body {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .s-name {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .s-handle {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--text-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
 </style>

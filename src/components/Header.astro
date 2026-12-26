@@ -120,37 +120,174 @@ const navItems = [
     const meta = document.querySelector('meta[name="color-scheme"]');
     const toggleBtn = document.querySelector('[data-toggle-theme]');
     const announcer = document.getElementById('live-announcer');
+    const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let activeTransition = null;
 
     function isDark() {
-      const c = meta?.getAttribute('content');
-      if (c === 'dark') return true;
-      if (c === 'light') return false;
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      return meta?.getAttribute('content') !== 'light';
     }
 
-    function applyTheme(mode, announce = false) {
-      const nextMeta = mode === 'light' || mode === 'dark' ? mode : 'light dark';
-      if (meta) meta.setAttribute('content', nextMeta);
+    function resolveMode(mode) {
+      if (mode === 'light' || mode === 'dark') return mode;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    function applyThemeDom(mode, announce = false) {
+      const resolved = resolveMode(mode);
+      if (meta) meta.setAttribute('content', resolved);
       try {
-        if (mode === 'light' || mode === 'dark') localStorage.setItem('color-scheme', mode);
-        else localStorage.removeItem('color-scheme');
+        localStorage.setItem('color-scheme', resolved);
       } catch {}
-      document.body.classList.add('theme-flash');
-      setTimeout(() => document.body.classList.remove('theme-flash'), 200);
-      window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { mode } }));
+      window.dispatchEvent(new CustomEvent('portfolio:theme-change', { detail: { mode: resolved } }));
       if (announce && announcer) {
-        announcer.textContent = mode === 'light' ? 'Day theme enabled' : mode === 'dark' ? 'Night theme enabled' : 'System theme enabled';
+        announcer.textContent = resolved === 'light' ? 'Day theme enabled' : 'Night theme enabled';
       }
     }
 
+    function getToggleOrigin() {
+      const btn = document.querySelector('[data-toggle-theme]');
+      if (!btn) return { x: window.innerWidth - 48, y: 40 };
+      const r = btn.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.bottom };
+    }
+
+    function liquidPolygon(ox, oy, baseR, amp, phase, gravityBias, count = 40) {
+      const pts = [];
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const down = Math.max(0, Math.sin(a));
+        const wave =
+          Math.sin(a * 3 + phase) * 0.55 +
+          Math.cos(a * 5 - phase * 1.4) * 0.3 +
+          Math.sin(a * 7 + phase * 0.8) * 0.15;
+        const r = Math.max(0, baseR * (1 + gravityBias * down) + amp * wave);
+        const px = ox + Math.cos(a) * r;
+        const py = oy + Math.sin(a) * r;
+        pts.push(`${px.toFixed(1)}px ${py.toFixed(1)}px`);
+      }
+      return `polygon(${pts.join(', ')})`;
+    }
+
+    function buildLiquidKeyframes(ox, oy, endR, targetMode) {
+      const edgeGlow =
+        targetMode === 'light'
+          ? 'drop-shadow(0 8px 28px rgba(99, 159, 227, 0.55))'
+          : 'drop-shadow(0 8px 28px rgba(242, 158, 196, 0.48))';
+      return [
+        { offset: 0, clipPath: liquidPolygon(ox, oy, 2, 1.5, 0, 0.65), filter: edgeGlow },
+        { offset: 0.18, clipPath: liquidPolygon(ox, oy, endR * 0.15, Math.min(30, endR * 0.032), 1.05, 0.42), filter: edgeGlow },
+        { offset: 0.44, clipPath: liquidPolygon(ox, oy, endR * 0.42, Math.min(48, endR * 0.048), 2.35, 0.25), filter: edgeGlow },
+        { offset: 0.72, clipPath: liquidPolygon(ox, oy, endR * 0.78, Math.min(34, endR * 0.03), 3.65, 0.1), filter: edgeGlow },
+        { offset: 1, clipPath: liquidPolygon(ox, oy, endR * 1.2, 0, 4.6, 0), filter: 'drop-shadow(0 0 0 rgba(0, 0, 0, 0))' },
+      ];
+    }
+
+    function spawnLiquidRim(ox, oy, targetMode) {
+      const rim = document.createElement('div');
+      rim.className = 'theme-liquid-rim';
+      rim.style.left = `${ox}px`;
+      rim.style.top = `${oy}px`;
+      if (targetMode === 'light') {
+        rim.style.setProperty('--liquid-rim', 'rgba(99, 159, 227, 0.75)');
+        rim.style.setProperty('--liquid-core', 'rgba(255, 240, 245, 0.45)');
+      } else {
+        rim.style.setProperty('--liquid-rim', 'rgba(242, 158, 196, 0.72)');
+        rim.style.setProperty('--liquid-core', 'rgba(18, 22, 42, 0.45)');
+      }
+      document.body.appendChild(rim);
+      const anim = rim.animate(
+        [
+          { transform: 'translate(-50%, -50%) scale(0.35)', opacity: 0.95 },
+          { transform: 'translate(-50%, -32%) scale(6.5)', opacity: 0.45, offset: 0.45 },
+          { transform: 'translate(-50%, -20%) scale(16)', opacity: 0 },
+        ],
+        { duration: 1050, easing: 'cubic-bezier(0.25, 0.9, 0.3, 1)', fill: 'forwards' }
+      );
+      anim.finished.finally(() => rim.remove());
+    }
+
+    function switchThemeWithLiquid(mode, announce = false) {
+      const resolved = resolveMode(mode);
+      const currentlyDark = isDark();
+      if ((resolved === 'dark') === currentlyDark) {
+        applyThemeDom(resolved, announce);
+        return;
+      }
+
+      if (reduceMotion()) {
+        applyThemeDom(resolved, announce);
+        return;
+      }
+
+      const { x, y } = getToggleOrigin();
+      const endR = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      const keyframes = buildLiquidKeyframes(x, y, endR, resolved);
+
+      if (typeof document.startViewTransition === 'function') {
+        if (activeTransition) {
+          try { activeTransition.skipTransition(); } catch {}
+          activeTransition = null;
+        }
+        document.documentElement.classList.add('is-theme-transitioning');
+
+        const vt = document.startViewTransition(() => {
+          applyThemeDom(resolved, announce);
+          // Flush layout/styles so ::view-transition-new(root) captures final theme colors immediately
+          void document.documentElement.offsetHeight;
+        });
+        activeTransition = vt;
+
+        vt.ready
+          .then(() => {
+            document.documentElement.animate(keyframes, {
+              duration: 1300,
+              easing: 'cubic-bezier(0.25, 0.9, 0.3, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            });
+          })
+          .catch(() => {});
+
+        vt.finished.finally(() => {
+          document.documentElement.classList.remove('is-theme-transitioning');
+          if (activeTransition === vt) activeTransition = null;
+        });
+        return;
+      }
+
+      // Fallback for browsers without View Transitions API
+      const veil = document.createElement('div');
+      veil.className = 'theme-liquid-fallback';
+      veil.style.background = resolved === 'dark' ? '#06070d' : '#f4f8ff';
+      document.body.appendChild(veil);
+      spawnLiquidRim(x, y, resolved);
+
+      const fill = veil.animate(keyframes, {
+        duration: 900,
+        easing: 'cubic-bezier(0.25, 0.9, 0.3, 1)',
+        fill: 'forwards',
+      });
+      fill.finished
+        .then(() => {
+          applyThemeDom(resolved, announce);
+          return veil.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 400,
+            easing: 'ease-out',
+            fill: 'forwards',
+          }).finished;
+        })
+        .finally(() => veil.remove());
+    }
+
     toggleBtn?.addEventListener('click', () => {
-      const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const target = isDark() ? 'light' : 'dark';
-      if ((target === 'dark') === sysDark) applyTheme('system', true);
-      else applyTheme(target, true);
+      switchThemeWithLiquid(isDark() ? 'light' : 'dark', true);
     });
 
-    window.addEventListener('portfolio:set-theme', (e) => applyTheme(e.detail?.mode || 'system', true));
+    window.addEventListener('portfolio:set-theme', (e) => {
+      switchThemeWithLiquid(e.detail?.mode || 'dark', true);
+    });
 
     const wrap = document.querySelector('[data-nav-links]');
     const line = document.querySelector('[data-nav-underline]');
